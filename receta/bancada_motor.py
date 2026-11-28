@@ -1,0 +1,214 @@
+import adsk.core, adsk.fusion, math, os
+
+def run(_context: str):
+    app = adsk.core.Application.get()
+    des = adsk.fusion.Design.cast(app.activeProduct)
+    root = des.rootComponent
+    tm = adsk.fusion.TemporaryBRepManager.get()
+    
+    XC = 38.38
+    O = (XC, 216.4, 332.0)
+    Z_BOCA = 332.88       # Boca real del fuselaje en la cola
+    Z1 = 366.0           # Fin del tunel
+    ANCHO = 40.0
+    PIEL, HOLG, PARED, CARA = 0.56, 0.20, 2.5, 4.5
+    Z_INSERTO, R_INSERTO, H_INSERTO, R_TETON = 356.0, 4.3 / 2, 5.0, 4.5
+    UNION, DIFF, INTER = (adsk.fusion.BooleanTypes.UnionBooleanType, adsk.fusion.BooleanTypes.DifferenceBooleanType,
+                          adsk.fusion.BooleanTypes.IntersectionBooleanType)
+
+    def P(x, y, z): return adsk.core.Point3D.create(x / 10, y / 10, z / 10)
+    def V(x, y, z): return adsk.core.Vector3D.create(x, y, z)
+    def obox(c, ax, ay, lx, ly, lz):
+        return tm.createBox(adsk.core.OrientedBoundingBox3D.create(P(*c), V(*ax), V(*ay), lx / 10, ly / 10, lz / 10))
+    def box(x0, x1, y0, y1, z0, z1):
+        return obox(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (1, 0, 0), (0, 1, 0), abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+    def mv(b, v):
+        m = adsk.core.Matrix3D.create()
+        m.translation = V(v[0] / 10, v[1] / 10, v[2] / 10)
+        tm.transform(b, m)
+        return b
+    def inset(b, d):
+        r = tm.copy(b)
+        k = d * math.sqrt(0.5)
+        for v in ((d, 0, 0), (-d, 0, 0), (0, d, 0), (0, -d, 0), (k, k, 0), (k, -k, 0), (-k, k, 0), (-k, -k, 0)):
+            tm.booleanOperation(r, mv(tm.copy(b), v), INTER)
+        return r
+    def cil(a, b, r): return tm.createCylinderOrCone(P(*a), r / 10, P(*b), r / 10)
+
+    occs = {o.component.name: o for o in root.occurrences}
+    f_master = occs['Fuselaje v3 maestro'].component.bRepBodies.itemByName('Fuselaje v3 macizo')
+    
+    # 1. TUNEL INTERIOR (paredes que entran en el fuselaje de Z=332 a 366)
+    z0, dz = 334.0, 0.2
+    s = tm.copy(f_master)
+    bx = box(XC - ANCHO / 2, XC + ANCHO / 2, 150.0, 300.0, z0 - dz / 2, z0 + dz / 2)
+    tm.booleanOperation(s, bx, INTER)
+    scale_z = (Z1 - 332.0) / dz
+    tz = (332.0 / 10.0) - ((z0 - dz / 2) / 10.0) * scale_z
+    mat = adsk.core.Matrix3D.create()
+    mat.setWithArray([1.0, 0.0, 0.0, 0.0,
+                      0.0, 1.0, 0.0, 0.0,
+                      0.0, 0.0, scale_z, tz,
+                      0.0, 0.0, 0.0, 1.0])
+    tm.transform(s, mat)
+    F = s
+    Fin = inset(F, PIEL + HOLG)
+    Fp = inset(Fin, PARED)
+
+    # Cara maciza del motor de CARA=4.5 mm (de Z=332.0 a 336.5 mm)
+    cara = box(XC - ANCHO / 2, XC + ANCHO / 2, 150.0, 300.0, 332.0, 332.0 + CARA)
+    tm.booleanOperation(cara, tm.copy(Fin), INTER)
+
+    # 2. MEJORA 1: Brida / Tapa con la forma aerodinamica exacta enrasada a ras de F01 (Z_COLA = 334.60 mm, 0 hueco!)
+    flange = tm.copy(f_master)
+    z_f0, z_f1 = 332.88, 334.60
+    dz_f = z_f1 - z_f0
+    tm.booleanOperation(flange, box(-100.0, 180.0, 150.0, 300.0, z_f0, z_f1), INTER)
+    scale_zf = (334.55 - 332.00) / dz_f
+    tz_f = (332.00 / 10.0) - (z_f0 / 10.0) * scale_zf
+    mat_f = adsk.core.Matrix3D.create()
+    mat_f.setWithArray([1.0, 0.0, 0.0, 0.0,
+                        0.0, 1.0, 0.0, 0.0,
+                        0.0, 0.0, scale_zf, tz_f,
+                        0.0, 0.0, 0.0, 1.0])
+    tm.transform(flange, mat_f)
+
+    # Paredes de arriba y abajo del cuerpo interior (de Z=332.0 a Z=366.0)
+    par = tm.copy(Fin)
+    tm.booleanOperation(par, Fp, DIFF)
+    tm.booleanOperation(par, box(XC - ANCHO / 2, XC + ANCHO / 2, 150.0, 300.0, 332.0, Z1), INTER)
+
+    pieza = cara
+    tm.booleanOperation(pieza, par, UNION)
+    tm.booleanOperation(pieza, flange, UNION)
+
+    # Base plana rigurosa en Z=332.0
+    tm.booleanOperation(pieza, box(-200.0, 200.0, 100.0, 350.0, 200.0, 332.0), DIFF)
+
+    # 3. MEJORA 3 (Imagen 3): Tetones de insertos M3 con CUÑA a 45 grados debajo
+    k = math.sqrt(0.5)
+    width = 2 * R_TETON
+    Z_tip = Z_INSERTO - R_TETON  # 351.5 mm
+    for sgn in (1, -1):
+        b = tm.copy(Fin)
+        tm.booleanOperation(b, box(XC - 0.05, XC + 0.05, 150.0, 300.0, Z_INSERTO - 0.05, Z_INSERTO + 0.05), INTER)
+        yb = b.boundingBox.maxPoint.y * 10 if sgn > 0 else b.boundingBox.minPoint.y * 10
+        y_tip = yb - sgn * (H_INSERTO + 2.0)
+        
+        # Cilindro principal del teton
+        tet = cil((XC, yb, Z_INSERTO), (XC, y_tip, Z_INSERTO), R_TETON)
+        tm.booleanOperation(tet, tm.copy(Fin), INTER)
+        tm.booleanOperation(pieza, tet, UNION)
+        
+        # CUÑA A 45 GRADOS DEBAJO DEL TETON
+        L_y = abs(yb - y_tip)
+        Z_bot = Z_tip - L_y
+        w_box = box(XC - width / 2, XC + width / 2, min(yb, y_tip), max(yb, y_tip), Z_bot, Z_INSERTO)
+        
+        cy = (y_tip + yb) / 2
+        cz = (Z_tip + Z_bot) / 2
+        n_out = (0, -sgn * k, -k)
+        t_ramp = (0, sgn * k, -k)
+        H = 50.0
+        c_cut_y = cy + n_out[1] * (H / 2)
+        c_cut_z = cz + n_out[2] * (H / 2)
+        
+        cutter = tm.createBox(adsk.core.OrientedBoundingBox3D.create(
+            P(XC, c_cut_y, c_cut_z),
+            V(1, 0, 0),
+            V(0, t_ramp[1], t_ramp[2]),
+            (width + 20.0) / 10,
+            (L_y * math.sqrt(2) + 20.0) / 10,
+            H / 10
+        ))
+        tm.booleanOperation(w_box, cutter, DIFF)
+        tm.booleanOperation(w_box, tm.copy(Fin), INTER)
+        tm.booleanOperation(pieza, w_box, UNION)
+        
+        # Agujero del inserto M3
+        tm.booleanOperation(pieza, cil((XC, yb + sgn * 2.0, Z_INSERTO), (XC, yb - sgn * H_INSERTO, Z_INSERTO), R_INSERTO), DIFF)
+
+    # 4. Agujeros del motor en la base plana Z=332.0 (INTEGROS, SIN ROMPER LA TAPA)
+    def pt(a, b_): return (O[0] + a, O[1] + b_, O[2])
+    for diag, giro in ((16.0, 45.0), (19.0, 0.0)):
+        r = diag / 2
+        for k_idx in range(4):
+            ang = math.radians(giro + 90.0 * k_idx)
+            c = pt(r * math.cos(ang), r * math.sin(ang))
+            tm.booleanOperation(pieza, cil((c[0], c[1], c[2] - 5.0), (c[0], c[1], c[2] + 10.0), 1.7), DIFF)
+            
+    # Agujero central O8 mm
+    tm.booleanOperation(pieza, cil((O[0], O[1], O[2] - 5.0), (O[0], O[1], O[2] + 10.0), 4.0), DIFF)
+
+    # 5. MEJORA 2 (Imagen 2): Ventana de cables en la pared inferior con forma CURVA (arco autoportante)
+    # IMPORTANTE: Se ubica en Y entre 196.0 y 203.0 (en la pared inferior del tunel).
+    # NO invade la tapa del motor (los agujeros de tornillo mas bajos estan en Y >= 206.9).
+    # Ancho en X: 14.0 mm (XC +- 7.0 mm)
+    # Tramo recto en Z: de Z=332.0 a Z=344.0 mm
+    # Remate superior en arco curvo (cilindro horizontal en Y de R=7.0 mm centrado en Z=344.0 mm, alcanza Z=351.0 mm)
+    W_CABLE_X = 14.0
+    R_ARCO = W_CABLE_X / 2.0  # 7.0 mm
+    Z_RECTO = 344.0
+    
+    # Caja recta en la pared inferior
+    w_cable_rect = box(XC - R_ARCO, XC + R_ARCO, 195.0, 203.2, 330.0, Z_RECTO)
+    # Arco semicircular en la parte superior (eje Y)
+    arco_cable = cil((XC, 195.0, Z_RECTO), (XC, 203.2, Z_RECTO), R_ARCO)
+    tm.booleanOperation(w_cable_rect, arco_cable, UNION)
+    tm.booleanOperation(pieza, w_cable_rect, DIFF)
+
+    # Corte plano estricto final en Z=332.0
+    tm.booleanOperation(pieza, box(-200.0, 200.0, 100.0, 350.0, 200.0, 332.0), DIFF)
+
+    # Actualizar FP01 directamente en '00. BLUE BULLET v3 - DEFINITIVO' y auditar 0 colision con F01!
+    occ_top = [o for o in root.occurrences if o.component.name == '00. BLUE BULLET v3 - DEFINITIVO'][0]
+    occ_fus = [c for c in occ_top.childOccurrences if '01. FUSELAJE' in c.component.name][0]
+    occ_fus_lw = [c for c in occ_fus.childOccurrences if '01A.' in c.component.name][0]
+    occ_fus_pla = [c for c in occ_fus.childOccurrences if '01B.' in c.component.name][0]
+
+    b_f01 = tm.copy([c for c in occ_fus_lw.childOccurrences if c.component.name.startswith('F01.')][0].component.bRepBodies.item(0))
+    c_col = tm.copy(b_f01)
+    try:
+        tm.booleanOperation(c_col, tm.copy(pieza), INTER)
+        vol_col = c_col.volume
+    except Exception:
+        vol_col = 0.0
+    print(f"COLISION FP01 (completa con brida Z=332..334.55) vs F01: {vol_col:.6f} cm3")
+
+    for c in list(occ_fus_pla.childOccurrences):
+        if c.component.name.startswith('FP01.'):
+            c.deleteMe()
+    nc = occ_fus_pla.component.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    nc.component.name = 'FP01. Bancada motor (PETG)'
+    bf = nc.component.features.baseFeatures.add()
+    bf.startEdit()
+    b_oficial = nc.component.bRepBodies.add(tm.copy(pieza), bf)
+    b_oficial.name = 'FP01 Bancada motor PETG'
+    bf.finishEdit()
+
+    bb = b_oficial.boundingBox
+    print(f"FP01 actualizada: vol={b_oficial.volume:.3f} cm3 | X=[{bb.minPoint.x*10:.2f},{bb.maxPoint.x*10:.2f}] Y=[{bb.minPoint.y*10:.2f},{bb.maxPoint.y*10:.2f}] Z=[{bb.minPoint.z*10:.2f},{bb.maxPoint.z*10:.2f}]")
+
+    # Exportar STL definitivo (cara Z=332 plana en cama Z_stl=0, det=+1)
+    p = tm.copy(pieza)
+    pb = p.boundingBox
+    mv(p, (-(pb.minPoint.x + pb.maxPoint.x) * 5.0, -(pb.minPoint.y + pb.maxPoint.y) * 5.0, -pb.minPoint.z * 10.0))
+    to = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    to.component.name = 'TEMP_EXP_FP01'
+    bf2 = to.component.features.baseFeatures.add()
+    bf2.startEdit(); to.component.bRepBodies.add(p, bf2); bf2.finishEdit()
+    fp_stl = r"C:\Users\felip\Documents\Blue Bullet\STL_DEFINITIVO_v3\01. FUSELAJE\01B. Piezas Auxiliares Fuselaje (PETG y PLA)\FP01. Bancada motor (PETG).stl"
+    o_ = des.exportManager.createSTLExportOptions(to.component.bRepBodies.item(0), fp_stl)
+    o_.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
+    o_.sendToPrintUtility = False
+    des.exportManager.execute(o_)
+    to.deleteMe()
+    print(f"STL FP01 OK ({os.path.getsize(fp_stl)/1024:.1f} KB)")
+
+    # Captura de enrase FP01 vs F01 desde arriba
+    vp = app.activeViewport; cam = vp.camera; cam.isSmoothTransition = False
+    cam.target = P(XC, 217.5, 345.0)
+    cam.eye = P(XC + 22.0, 295.0, 342.0)
+    cam.upVector = V(0, 0, -1)
+    vp.camera = cam; vp.refresh()
+    vp.saveAsImageFile(r'C:\Users\felip\.gemini\antigravity\brain\98f6aafa-72d9-4173-b7a2-7f76a5cd1a2c\fp01_enrase_f01.png', 1400, 950)

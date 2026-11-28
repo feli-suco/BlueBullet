@@ -1,0 +1,19 @@
+# Configuración interna de agentes
+.agents/
+.gemini/
+AGENTS.md
+
+# Caché y logs de Python / scripts
+__pycache__/
+*.py[cod]
+*_log.txt
+
+# Piezas y scripts opcionales puntuales (no forman parte de la v3 estándar)
+*_OPCIONAL*
+receta/crear_adaptador_macho_a02_existente.py
+receta/crear_macho_lwpla_a02_existente.py
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

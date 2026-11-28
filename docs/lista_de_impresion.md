@@ -1,0 +1,102 @@
+# Blue Bullet v3 — Lista de Impresión y Ajustes
+
+Última actualización: **26/11/2026** (Versión definitiva v3).
+
+Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **orientados en posición de impresión (`Z = 0` sobre la cama)** y auditados en **OrcaSlicer / Anycubic Slicer Next** (generadores *Arachne* y *Classic*). **No gires ninguna pieza y no se requiere ningún modificador (`R100`/`S3`/`S4`).**
+
+---
+
+## 1. Perfiles de impresión (Anycubic Kobra 3 · Boquilla 0,4 mm)
+
+| Perfil | Material | Capa | Paredes | Relleno | Capas sup. / inf. | Flujo / Temp. | Soportes |
+|---|---|---:|---:|---:|---:|---:|---|
+| **LW-PLA Espiral** | eSUN ePLA-LW | **0,20 mm** *(fija, sin capa variable)* | **1** *(Modo Espiral, `0,45 mm`)* | **0 %** | **0 sup.** / **0 inf.** *(o 2–3 en base cerrada)* | **55 %** · 235 °C | **Ninguno** *(Brim 5–8 mm)* |
+| **PLA Precisión** *(tapas servo `AP05`, `AP02`, `AP04`, `AP06`, `AP07`, `FP07`, `FP08`, `FP09`, `FP12`, `FP14`)* | PLA estándar | **0,16 – 0,20 mm** | 2–4 | 25–100 % | 3–5 / 3–5 | 100 % · 205–215 °C | **Ninguno** |
+| **PLA Auxiliar** *(placas raíz, trineo, bandejas, rejilla, etc.)* | PLA estándar | **0,20 mm** | 3 | 20–30 % | 4 / 4 | 100 % · 205–215 °C | **Ninguno** |
+| **PETG Bancada** (`FP01`) | PETG | **0,20 mm** | 4–5 | 60–100 % | 5 / 5 | 100 % · 235–245 °C | **Ninguno** |
+| **TPU GPS** (`FP18`) | TPU 95A | **0,20 mm** | 3 | 20 % | 4 / 4 | 100 % · 220–230 °C | **Ninguno** |
+
+> **Ajustes clave en LW-PLA Espiral (Anycubic Slicer Next / OrcaSlicer):**
+> - **Ancho de línea `Outer wall = 0,45 mm`** (garantiza fusión limpia de costillas contra la piel tanto en alas/winglets `LIG = 0,70 mm` como en fuselaje `LIG = 0,80–0,85 mm` y holguras perfectas en todos los machihembrados), **`Slice gap closing radius = 0`**, **`Resolution = 0,005 mm`**, generador *Arachne* (o *Classic*).
+> - **Altura de capa fija `0,20 mm` (NO usar altura de capa variable):** en LW-PLA espumante cambiar la altura de capa altera el caudal volumétrico y provoca bandas sobre-espumadas.
+> - **Cooling y temperatura:** misma temperatura en capa 1 y demás capas (`235 °C`), ventilador `Min 30 % (60 s)` → `Max 60 % (5 s)` con **`Slow printing down for better layer cooling = OFF`** (frenar en capas cortas hace sobre-espumar el LW-PLA).
+> - **Capas inferiores (`Bottom shell layers`):** usar **`0`** en **`A01`**, **`A02`** y **`A06`** (muy importante en **`A06`** para no tapar su boca hembra). En piezas donde quieras **`2–3` capas inferiores** (p. ej. `A07`), usa patrón **`Concentric`** en `Bottom surface` y `Internal solid infill`, flujo `0,85` en ambas, `Apply gap fill = Nowhere` y `Number of slow layers = 1` para evitar acumulaciones en las capas 1–2.
+> - **PLA Precisión (`0,16 mm`)**: especialmente recomendado en **`AP05`** (`5 × 0,16 = 0,80 mm` exactos de placa, avellanados M2 y agujeros en gota del `MG90S` mucho más nítidos).
+> - **Brim exterior**: `5–8 mm` en piezas LW-PLA altas y esbeltas (`A01`, `A02`, `A04`, `A05`, `F05`, `A06`, `A07`) para garantizar adhesión perfecta.
+
+---
+
+## 2. Fuselaje — Estructura en LW-PLA (`STL_DEFINITIVO_v3/01. FUSELAJE/01A. Estructura Fuselaje (LW-PLA)/`)
+
+| ID | Archivo STL | Cant. | Medidas en cama (mm) | Peso est. (g) | Notas de impresión |
+|---|---|---:|---|---:|---|
+| **F01** | `F01. Fuselaje Anillo 1 - Cola (LW-PLA costillado).stl` | 1 | `210,3 × 56,1 × 126,9` | ~44 | Cara delantera (macho) en cama. Incluye 4 pozos M2 + pasacables GPS (abrir membranas con cúter) |
+| **F02** | `F02. Fuselaje Anillo 2 - Centro (LW-PLA costillado).stl` | 1 | `210,3 × 65,7 × 104,5` | ~50 | Bahía trasera y escalón de tapa |
+| **F03** | `F03. Fuselaje Anillo 3 - Delantero (LW-PLA costillado).stl` | 1 | `210,3 × 70,1 × 111,5` | ~51 | Bahía delantera y bolsillos `FP08` para morro y clips Matek |
+| **F04** | `F04. Morro desmontable (LW-PLA costillado).stl` | 1 | `138,9 × 72,7 × 79,5` | ~23 | Boca trasera plana en cama. Conos laterales para `FP09` |
+| **F05** | `F05. Tapa bahia superior (LW-PLA costillado).stl` | 1 | `75,2 × 23,5 × 197,8` | ~21 | De pie (`197,8 mm` alto). **Usar Brim 8 mm** |
+
+---
+
+## 3. Fuselaje — Piezas Auxiliares (`STL_DEFINITIVO_v3/01. FUSELAJE/01B. Piezas Auxiliares Fuselaje (PETG y PLA)/`)
+
+| ID | Archivo STL | Mat. | Cant. | Medidas en cama (mm) | Relleno | Notas |
+|---|---|---|---:|---|---:|---|
+| **FP01** | `FP01. Bancada motor (PETG).stl` | **PETG** | 1 | `64,2 × 34,2 × 34,0` | 60–100 % | Cara trasera plana en cama. Lleva 2 insertos M3 HANGLIFE |
+| **FP02** | `FP02. Placas raiz fuselaje izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `259,3 × 31,2 × 9,6` | 30 % | Colocar en diagonal si tu cama es de 250 mm (`259,3 mm` de largo) |
+| **FP04** | `FP04. Pletina frontal cierre tapa (PLA).stl` | PLA | 1 | `75,6 × 23,3 × 7,9` | 30 % | Apoya plana |
+| **FP05** | `FP05. Lengueta trasera tapa (PLA).stl` | PLA | 1 | `21,5 × 11,0 × 18,8` | 50 % | Tope trasero de `F05` |
+| **FP06** | `FP06. Caja guia pestillo tapa (PLA).stl` | PLA | 1 | `21,0 × 43,4 × 9,6` | 30 % | Aloja muelle `Ø4,5 × 20 mm` |
+| **FP07** | `FP07. Pestillo deslizante muelle O4.5 (PLA).stl` | PLA | 1 | `36,3 × 10,8 × 12,0` | 50 % | Orientado para máxima resistencia a cizalladura |
+| **FP08** | `FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `10,7 × 8,0 × 9,5` | 100 % | 1 inserto M3 HANGLIFE por pieza |
+| **FP09** | `FP09. Refuerzos conicos morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `8,4 × 8,4 × 6,4` | 100 % | Cara plana trasera en cama |
+| **FP10** | `FP10. Trineo FPV DJI O3 unificado (PLA).stl` | PLA | 1 | `51,6 × 66,1 × 33,4` | 25 % | Base plana en cama |
+| **FP11** | `FP11. Rejilla antenas DJI (PLA).stl` | PLA | 1 | `39,2 × 56,5 × 14,4` | 30 % | Ventilación superior DJI |
+| **FP12** | `FP12. Orejeta rosca M2 rejilla (PLA).stl` | PLA | 1 | `10,4 × 11,5 × 5,6` | 100 % | Rosca directa M2 |
+| **FP13** | `FP13. Tapa frontal aerodinamica camara (PLA).stl` | PLA | 1 | `62,0 × 36,6 × 7,3` | 30 % | Cara plana en cama |
+| **FP14A/B** | `FP14A / FP14B. Vaina antena DJI izq / der a 45 deg (PLA).stl` | PLA | 2 | `6,5 × 6,6 × 16,1` | 100 % | Usar Brim pequeño (piezas ligeras) |
+| **FP15** | `FP15. Pestana delantera rejilla antenas (PLA).stl` | PLA | 1 | `13,3 × 7,1 × 7,0` | 100 % | Enganche delantero de `FP11` |
+| **FP16** | `FP16. Bandeja Matek F405-Wing V2 (PLA).stl` | PLA | 1 | `76,4 × 57,7 × 28,4` | 25 % | 3 paredes para elasticidad ideal de los 2 clips |
+| **FP17** | `FP17. Bandeja bateria (PLA).stl` | PLA | 1 | `70,2 × 118,0 × 9,0` | 25 % | 100 % plana en cama (`0` puentes, `0` soportes). Apoya de raíl a raíl (`Y = 205,1`) dejando `5,1 mm` libres debajo para velcros y cables |
+| **FP18** | `FP18. Soporte GPS GEP-M10-DQ (TPU).stl` | **TPU** | 1 | `31,6 × 30,1 × 10,7` | 20 % | Orejetas planas apoyadas en `Z = 0`, 4 taladros M2 |
+
+*(Nota: `FP03` se eliminó en v3 al integrarse el enrase de la tapa directamente en `F01`.)*
+
+---
+
+## 4. Alas, Elevones y Winglets — Estructura en LW-PLA (`STL_DEFINITIVO_v3/02. ALAS, ELEVONES Y WINGLETS/02A. Estructura Alas y Superficies (LW-PLA costillado)/`)
+
+| ID | Archivo STL | Cant. | Medidas en cama (mm) | Peso est. par (g) | Notas de impresión |
+|---|---|---:|---|---:|---|
+| **A01** | `A01. Ala tramo raiz izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `339,5 × 31,1 × 243,7` | ~128 | **Girar en diagonal (~45°)** en cama de 250×250 mm (`243,7 mm` alto). `Bottom = 0`. Cono del perno `C02` unido a la costilla diagonal piel a piel; borde de fuga `1,15 mm` |
+| **A02** | `A02. Ala tramo punta izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `251,8 × 24,4 × 255,3` | ~68 | Girar ligeramente en diagonal (`255,3 mm` alto; entra en camas de 256–260 mm). `Bottom = 0`, Brim 8 mm. Incluye macho superior hueco (`3,60 mm`) para `A06` |
+| **A04** | `A04. Elevon mitad A interior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `83,0 × 7,0 × 119,2` | ~7 | Incluye rebaje a 45° para patilla `AP04` y borde de fuga `1,15 mm`. Usar Brim 8 mm |
+| **A05** | `A05. Elevon mitad B exterior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `77,4 × 6,0 × 135,1` | ~6 | Apoya plano en la punta exterior (lengüeta arriba). Usar Brim 8 mm |
+| **A06** | `A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `151,1 × 26,1 × 37,0` | ~10 | **Imprimir con `Bottom shell layers = 0`** + Brim 6 mm (base abierta hembra para `A02`). Corte superior plano a 45° con 2 pozos `Ø2,50 mm` (conos elípticos) para pines carbono `Ø2,3 × 12 mm` |
+| **A07** | `A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `135,6 × 40,3 × 68,1` | ~14 | Base 100 % plana sobre el corte a 45° (`Bottom = 0` o `2–3` en `Concentric`), 9 costillas piel a piel (`LIG = 0,70 mm`) y 2 pozos verticales `Ø2,50 mm`. Usar Brim 6 mm |
+
+---
+
+## 5. Alas — Piezas Auxiliares en PLA (`STL_DEFINITIVO_v3/02. ALAS, ELEVONES Y WINGLETS/02B. Piezas Auxiliares Alas (PLA)/`)
+
+| ID | Archivo STL | Cant. | Medidas en cama (mm) | Relleno | Notas |
+|---|---|---:|---|---:|---|
+| **AP01** | `AP01. Placas raiz ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `258,7 × 31,1 × 12,0` | 30 % | Colocar en diagonal en cama de 250 mm. Alojan 2 tuercas M3 cada una |
+| **AP02** | `AP02. Clips centrales elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `10,1 × 7,8 × 4,8` | 100 % | Refuerzo central de bisagra |
+| **AP04** | `AP04. Patillas elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `6,0 × 21,3 × 15,1` | 100 % | Apoya plana sobre su base (`Z = 0`). 1 agujero central `Ø1,60 mm` |
+| **AP05** | `AP05. Tapa servo ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `65,5 × 61,0 × 12,1` | 100 % *(3–4 paredes)* | **Capa `0,16 mm` recomendada** (`5` capas = `0,80 mm` exactos). Placa 100 % plana en cama (`Z = 0`), torres del MG90S macizas hacia arriba |
+| **AP06** | `AP06. Cuña refuerzo bisagra A01 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `27,2 × 5,7 × 10,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra interior `C02` dentro del hueco trasero de `A01` |
+| **AP07** | `AP07. Cuña refuerzo bisagra A06 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `15,3 × 4,5 × 8,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra exterior `C02` dentro de la boca trasera abierta de `A06` |
+
+*(Nota: las antiguas pletinas `AP03` se eliminaron en la v3 definitiva al pasar la unión `A02` ↔ `A06` a machihembrado directo sin piezas auxiliares.)*
+
+---
+
+## 6. Orden de impresión recomendado
+
+1. **Bloque 1 — Fuselaje LW-PLA**: `F01`, `F02`, `F03`, `F04`, `F05`.
+2. **Bloque 2 — Auxiliares Fuselaje (PETG / PLA / TPU)**: `FP01` (PETG), `FP18` (TPU), y el resto de `FP02..FP17` (PLA, puedes agrupar varias piezas pequeñas en una sola cama).
+3. **Bloque 3 — Alas LW-PLA**: `A01` (IZQ/DER), `A02` (IZQ/DER), `A04` (IZQ/DER), `A05` (IZQ/DER), `A06` (IZQ/DER, **`Bottom = 0`**), `A07` (IZQ/DER).
+4. **Bloque 4 — Auxiliares Alas (PLA)**: `AP01`, `AP02`, `AP04`, `AP05`, `AP06`, `AP07` (IZQ/DER).
+
+> **Proyecto preconfigurado**: tienes también [Blue Bullet slicer project.3mf](../Blue%20Bullet%20slicer%20project.3mf) en la raíz del proyecto para abrirlo directamente en Anycubic Slicer Next.
