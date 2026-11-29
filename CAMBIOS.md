@@ -2,6 +2,71 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 29/11/2026: Refuerzo integral de `F01` — 7+7 costillas longitudinales alineadas piel a piel y ligamento isotrópico `0,79 mm` (0 voladizos, 0 islas en 635 capas)
+
+- **Script:** [receta/costillar_f01_anillo1.py](receta/costillar_f01_anillo1.py).
+- **Problemas corregidos:** el antiguo costillado diagonal `±45°` en los tocones traseros dejaba 3 saltos en el aire de `2,95 mm` (`L355`, `L461`, `L567`) y 3 pinzamientos en cruces X (`L535`, `L543`, `L573`); las almas delanteras cortaban en plano en `Z = 412,5` (`L246`, salto de `4,16 mm`); el cierre de `FP05` (`L76`), las costillas sobre `Ø32` (`L79`) y el salto de `pozo_guard` GPS (`L269`, `3,40 mm`) producían escalones en el aire; y el ligamento antiguo `LIG = 0,85 mm` con `inset_xy4` dejaba holgura sin soldadura en curvas.
+- **Solución aplicada (`F01` — `210,3 × 56,1 × 126,9 mm`, `~41 g` LW-PLA):**
+  - **7 + 7 costillas longitudinales alineadas (`X = XC ± 24,0; 35,5; 47,0; 58,5; 70,0; 81,5; 93,0 mm`)** con **ligamento isotrópico `LIG_T = 0,79 mm` (`inset_xy8`)** → **`+0,11 mm` de fusión física real** en pared `0,45 mm` (`+0,05 mm` en `0,42 mm`): las delanteras nacen desde Capa 1 siguiendo el macho y chaflán sin escalones y se retiran simétricamente a 45° dentro del túnel pasacables servo (`Z = 405,5`), y las traseras nacen en rampa exacta a 45° desde el intradós (`Z = 401,5`) hasta el borde de fuga en flecha (sin ninguna diagonal `±45°`).
+  - **Cierres y rampas 100 % limpios:** cierre de `FP05` extendido a 45° hasta la curvatura real del túnel `Ø32` (elimina `L76`), rampas de costillas sobre `Ø32` ancladas al techo curvo exacto (elimina `L79`), `pozo_guard` continuo en las 2 costillas de refuerzo GPS con retirada a 45° (elimina `L269`) y resguardo de membrana `1,15 mm` (`gc_guard`) en la costilla central superior bajo la marca guía del pasacables GPS.
+  - Intactos el enrase integrado de `F05`, las cajas `FP02`, el tubo carbono `Ø8`, los pasacables servo, los 4 pozos romboidales M2 + pasacables GPS, la bancada `FP01` y la simetría de la panza.
+  - **Colisiones en Fusion 360 (`lumps = 1`):** `0,000000 cm³` frente a `F02` (enrase), `F05`, `FP01`, `FP02` (`IZQ`/`DER`) y `FP05`.
+- **Auditoría OrcaSlicer (`0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0` y `Bottom = 2`):** `635` capas, **`multi = 0`, `travs = 0`, `0` islas perdidas y `maxOv = 0,69 mm`** en las 635 capas (frente a `4,24 mm` anteriores).
+
+## 29/11/2026: Refuerzo de fusión de costillas en `F05` — ligamento isotrópico `0,79 mm` (0 voladizos, 0 pinzamientos en 989 capas)
+
+- **Script:** [receta/costillar_f05_tapa.py](receta/costillar_f05_tapa.py).
+- **Problema corregido:** el antiguo ligamento `LIG = 0,90 mm` con desplazamientos diagonales sin factor $\sqrt{0,5}$ (`1,27 mm` efectivos en la curva del techo) dejaba las 21 costillas radiales despegadas de la piel exterior al laminar con pared de `0,45 mm`.
+- **Solución aplicada (`F05` — `75,2 × 23,5 × 197,8 mm`, `~20 g` LW-PLA):**
+  - **Ligamento isotrópico `LIG = 0,79 mm`** (aplicando factor $\sqrt{0,5}$ en diagonales y desplazamientos laterales `(±LIG, 0, 0)`) en todo el techo curvo y faldas laterales → **`+0,11 mm` de soldadura física real** en pared `0,45 mm` (`+0,05 mm` en `0,42 mm`).
+  - **Tope radial `r_max = 41,15 mm` únicamente en el par `±63°`** para evitar el pico de inglete (`41°`) al cruzar la esquina techo-falda en `L865`, manteniendo las 21 costillas continuas de Capa 1 a Capa 989 sin escalones.
+  - Intactos los cajeados de `FP06`/`FP05` y la guía exterior del tirador (`0,35 mm`).
+  - **Colisiones en Fusion 360:** `0,000000 cm³` frente a `F01`, `F02`, `F03`, `FP04`, `FP05` y `FP06`.
+- **Auditoría OrcaSlicer (`0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0` y `Bottom = 2`):** `989` capas, **`multi = 0`, `travs = 0`, `drops = 0`, `maxOv = 0,40 mm`** en las 989 capas (cero impresiones en el aire).
+
+## 29/11/2026: Refuerzo integral de `F02` — 17 costillas longitudinales completas piel a piel (0 voladizos, 0 huecos)
+
+- **Script:** [receta/costillar_f02_anillo2.py](receta/costillar_f02_anillo2.py).
+- **Problemas corregidos:** el antiguo costillado diagonal `±45°` dejaba 7 capas con arranques en el aire de `6,6–7,1 mm` (`L76`, `L204`, `L331`, `L458`) y ligamentos de `0,85–1,25 mm` sin buena fusión.
+- **Solución aplicada (`F02` — `210,26 × 65,66 × 104,50 mm`, `~42 g` LW-PLA):**
+  - **5 costillas longitudinales completas en la panza (`X = XC, XC ± 12,5, XC ± 25,0 mm`, `LIG = 0,76 mm`)** y **6 + 6 costillas longitudinales completas en mejillas/tocones (`X = −5,5; −16,5; −27,5; −38,5; −49,5; −60,0 mm` y espejos, `LIG_T = 0,79 mm`)**, arrancando las 17 enteras desde Capa 1 (`Z = 560,5 mm`) hasta el inicio de la camisa hembra trasera (`Z = 461,5 mm`, `5,5 mm` libres para `F01`).
+  - **Cuello macho delantero (`Z = 555,0 → 560,5 mm`, `MACHO_IN = 0,60 mm`):** transición suave por Loft (`1,20 mm`, idéntica a `F03`).
+  - **Colisiones en Fusion 360:** `0,000000 cm³` frente a `F05`, `FP02` (`IZQ`/`DER`), `FP05` y `FP17`.
+- **Auditoría OrcaSlicer (`0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0` y `Bottom = 2`):** `522` capas, **`multi = 0`, `travs = 0`, `drops = 0`, `maxOv = 0,50 mm`** en las 522 capas (cero impresiones en el aire).
+
+## 29/11/2026: Refuerzo integral de `F03` — costillas longitudinales completas piel a piel (0 voladizos, 0 huecos y cuello delantero liso)
+
+- **Script:** [receta/costillar_f03_anillo3.py](receta/costillar_f03_anillo3.py).
+- **Problemas corregidos:** el antiguo rebaje guía exterior de `0,30 mm` (`guia_m3`) en el cuello macho dificultaba taladrar limpio hacia `FP08`; el antiguo costillado diagonal `±45°` dejaba costillas sueltas, huecos triangulares en la panza/mejillas y voladizos en el aire en capas `L14` y `L102` (aviso de *floating cantilever*).
+- **Solución aplicada (`F03` — `210,3 × 70,1 × 111,5 mm`, `~44 g` LW-PLA):**
+  - **Cuello macho delantero 100 % liso:** eliminado el rebaje exterior `guia_m3` (`Z = 661,2..666,5 mm`) manteniendo intacto por dentro el bolsillo oblicuo de `FP08`.
+  - **5 costillas longitudinales completas en la panza (`X = XC, XC ± 12,5, XC ± 25,0 mm`):** arrancan de altura completa en Capa 1 (`Z = 666,5 mm`) hasta `Z = 560,5 mm`, sin recortes triangulares en los bordes y soldadas a `LIG = 0,76 mm` (`+0,14 mm` de fusión real con pared `0,45 mm`).
+  - **6 + 6 costillas longitudinales completas en mejillas y tocones (`X = −5,5; −15,5; −27,2; −37,0; −46,5; −56,0 mm` y espejos):** las 2 interiores arrancan completas en Capa 1 por debajo y por encima del bolsillo `FP08` (remontando suavemente a 45° detrás de `h_caja` hasta la piel exterior), y las 4 exteriores nacen en rampa limpia a 45° desde el intradós, todas soldadas a piel exterior con **`LIG_T = 0,79 mm`** (`+0,11 mm` de fusión real).
+  - **Colisiones en Fusion 360:** `0,000000 cm³` frente a `F05`, `FP02` (`IZQ`/`DER`), `FP04`, `FP08` (`IZQ`/`DER`), `FP16` y `FP17`.
+- **Auditoría OrcaSlicer (`0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0` y `Bottom = 2`):** `557` capas, **`multi = 0`, `travs = 0`, `drops = 0`, `maxOv = 0,52 mm`** en las 557 capas (cero impresiones en el aire).
+
+## 28/11/2026: Costillado simétrico a 45° desde ambas pieles en `A06` (soldadura central `LIG = 0,70 mm`)
+
+- **Script:** [receta/reconstruir_camino2_a02_a06_a07.py](receta/reconstruir_camino2_a02_a06_a07.py) (`UPDATE_A02 = False`, `UPDATE_A07 = False`).
+- **Problema corregido:** al arrancar las 7 costillas delanteras de `A06` a 45° solo desde el intradós sobre la boca hembra (`Z = 4,20 mm`), tardaban `16–22 mm` en cruzar hasta el extradós, dejando casi toda la cara del extradós hueca antes del corte superior a 45°.
+- **Solución aplicada (`A06 DER` e `IZQ` — `151,10 × 26,10 × 37,03 mm`, `~3,9 g` LW-PLA):**
+  - Las **7 costillas delanteras** (`Z = 238, 252, 267, 283, 290, 305, 320 mm`) arrancan ahora **simétricamente a 45° desde ambas pieles** (intradós `-Y` y extradós `+Y`) a partir de `Z = 4,20 mm`, se encuentran en la superficie media cilíndrica del winglet (`r = R_mid`) a la **mitad de altura (`Z ≈ 11–15 mm`)** y se **sueldan `0,20 mm` en el centro** mediante un ligamento central de **`0,70 mm`** (mismo `LIG_WL = 0,70 mm` que en la piel) sin dividir el lazo espiral.
+  - En las 2 costillas con pozo de pin carbono (`Z = 252` y `290 mm`), la media costilla de extradós respeta un escudo de `+0,70 mm` alrededor del pozo `Ø2,50 mm` (soldándose a su pared superior sin abrir doble camino), y al acercarse al corte `t = 0,85 mm` la rama de extradós termina limpiamente mientras la de intradós continúa a 45° hasta la cara de pegado.
+  - Intactas la boca hembra (`Z = 0..4,20 mm`), las 2 costillas traseras de Capa 1 (`Z = 211` y `C02`), el borde de fuga `1,15 mm` y el encaje de `AP07`.
+- **Auditoría OrcaSlicer (`DER` e `IZQ`, `0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0`):** `185` capas, **`multi = 0`, `travs = 0`** en las 4 configuraciones, `0,000000 cm³` de colisión con `A02`, `A05`, `A07`, `AP07`, `C02` y los 2 pines carbono `Ø2,3 mm`.
+
+## 28/11/2026: Refuerzo integral de elevones `A04` y `A05` (macho-hembra hueco de 5,8 mm, taladros `C02` Ø2,55 mm y costillado denso paso 20 mm)
+
+- **Script unificado:** [receta/reconstruir_elevones_v3.py](receta/reconstruir_elevones_v3.py).
+- **Problemas corregidos:** la antigua pestaña plana de unión `0,80 mm` entre `A05` y `A04` era frágil, los taladros `Ø2,20 mm` quedaban demasiado justos para la varilla de carbono `Ø2,30 mm` (`C02`) en LW-PLA espumante a `0,45 mm` y el costillado con paso de ala (`40 mm`) resultaba escaso para la rigidez torsional del elevón.
+- **Solución aplicada (`A04` y `A05`, `IZQ` y `DER`):**
+  1. **Unión `A04` ↔ `A05` machihembrada hueca gruesa (sin pestaña fina de `0,80 mm`):**
+     - **`A05` (`77,45 × 5,98 × 131,40 mm`, punta en cama, `Bottom = 2`):** sustituye la pestaña plana por un **macho hueco aerodinámico cerrado de `5,80 mm` de longitud** (`X = −435,40 → −429,60 mm`, `inset = 0,68 mm`, sección cajón cerrado de `~4,3 × 20 mm` detrás del bolsillo del clip `AP02`, con rampa compacta de transición a 45° en `X = −436,00 → −435,32 mm` y 1 costilla interna longitudinal piel a piel).
+     - **`A04` (`82,99 × 6,99 × 119,20 mm`, junta en cama, imprimir con `Bottom shell layers = 0` + brim):** **hembra abierta de `6,60 mm` libres** en la base (`X = −435,40 → −428,80 mm`), perno central `C02` arrancando desde Capa 1 y costillas internas entrando en rampa limpia a 45° justo encima de la hembra (`0,000000 cm³` de roce contra la pared impresa de `0,48 mm` y la vaina de `C02`).
+  2. **4 taladros `C02` ampliados de `Ø2,20 mm` → `Ø2,55 mm` (`R = 1,275 mm`):** encaje suave a mano con CA para varilla de carbono `Ø2,30 mm` en LW-PLA a `0,45 mm`, conos suaves `≤ 42°` y raja frontal única (`0,14 mm`) con rampas a 45° que mantiene la nariz redondeada **100 % cerrada los 360°** en los 4 extremos.
+  3. **Costillado denso en celosía `±45°` (paso `20 mm`, >2× densidad) + `LIG = 0,70 mm`:** `11` costillas en `A04` y `11 + 1` (en el macho) en `A05`, soldando `0,20 mm` contra ambas pieles con pared de `0,45 mm`, manteniendo intactos el borde de fuga de `1,15 mm`, el rebaje a 45° de `AP04` y el bolsillo del clip `AP02`.
+- **Auditoría OrcaSlicer (`A04` y `A05`, `DER` e `IZQ`, `0,45 mm` y `0,42 mm`, *Arachne* y *Classic*):** `A04` (`596` capas, `~3,1 g` LW-PLA) y `A05` (`657` capas, `~2,9 g` LW-PLA), **`multi = 0`, `travs = 0` en las 8 configuraciones**, nariz 360° cerrada y `0,000000 cm³` de colisión frente a `A01`, `A02`, `A06`, `AP02` y `C02`.
+
 ## 26/11/2026: Refuerzo del cono del perno de elevón `C02` en `A01` (unido a costilla diagonal + alma piel a piel)
 
 - **Script:** [receta/reforzar_cono_a01.py](receta/reforzar_cono_a01.py).

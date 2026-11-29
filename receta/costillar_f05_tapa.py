@@ -11,7 +11,7 @@ def run(_context):
     z_tapa_back = 461.8
     z_tapa_front = 659.6
     RAJA = 0.08
-    LIG = 0.90
+    LIG = 0.79      # ligamento isotropico 0.79 mm (techo curvo + faldas laterales) -> +0.11 mm soldadura real en 0.45 mm (+0.05 mm en 0.42 mm)
     K = math.sqrt(0.5)
 
     UNION = adsk.fusion.BooleanTypes.UnionBooleanType
@@ -95,24 +95,29 @@ def run(_context):
     tm.booleanOperation(guia_tirador, mv(tm.copy(f_front_sl), 0, -0.35, 0), DIFF)
     tm.booleanOperation(tapa_base, guia_tirador, DIFF)
 
-    print("2. Generando 21 costillas radiales continuas de abajo a arriba (Z=659.6 -> 461.8) cubriendo TODO el arco y AMBOS laterales...")
-    # Limite interior de la piel exterior (ligamento 3D >= 0.90 mm en techo curvo, laterales exteriores y base Y=234.4)
+    print("2. Generando 21 costillas radiales continuas de abajo a arriba (Z=659.6 -> 461.8) con LIG=0.79 mm isotropico...")
+    # Limite interior ISOTROPICO exacto de la piel exterior (0.79 mm en techo curvo, laterales exteriores y base Y=234.4)
     tapa_open_bot = tm.copy(f_tapa_z)
     for dy in (-3.0, -7.0, -14.0):
         tm.booleanOperation(tapa_open_bot, mv(tm.copy(f_tapa_z), 0, dy, 0), UNION)
-    techo_tapa = mv(tm.copy(tapa_open_bot), 0, -LIG, 0)
-    techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), +LIG, -LIG, 0), INTER)
-    techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), -LIG, -LIG, 0), INTER)
-    techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), 0, -LIG, -LIG), INTER)
-    techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), 0, -LIG, +LIG), INTER)
+    techo_tapa = mv(tm.copy(tapa_open_bot), 0.0, -LIG, 0.0)
+    for dx, dy, dz in (
+        ( LIG,       0.0,       0.0),
+        (-LIG,       0.0,       0.0),
+        ( LIG * K,  -LIG * K,   0.0),
+        (-LIG * K,  -LIG * K,   0.0),
+        ( 0.0,      -LIG * K,  -LIG * K),
+        ( 0.0,      -LIG * K,   LIG * K),
+    ):
+        techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), dx, dy, dz), INTER)
 
-    # Region valida para las costillas: todo el interior de la tapa hasta 0.90 mm de cualquier piel exterior!
+    # Region valida para las costillas: todo el interior de la tapa hasta 0.79 mm de cualquier piel exterior!
     reg_tapa = box(x_tapa0 + 0.40 + LIG, x_tapa1 - 0.40 - LIG, 234.40 + LIG, 265.0, z_tapa_back - 1.0, z_tapa_front + 1.0)
     tm.booleanOperation(reg_tapa, techo_tapa, INTER)
 
     # Abanico radial desde (XC, Y_fan = 225.0) dentro del hueco de la bahia:
     # - Ninguna costilla cruza a otra (0 islas cerradas posibles!)
-    # - Cada costilla abre SIEMPRE a la pared interior y llega a 0.90 mm de la piel exterior (pared-a-pared!)
+    # - Cada costilla abre SIEMPRE a la pared interior y llega a 0.79/0.80 mm de la piel exterior (soldadura real pared-a-pared!)
     # - Recorren de abajo (cama Z=659.6) hasta arriba del todo (Z=461.8) sin cortes ni escalones!
     # - Solo la costilla central (0 deg) deja libre el hueco del tirador (Z > 615.5) naciendo a 45 deg en la rampa de cajeado_p7.
     Y_fan = 225.0
@@ -129,10 +134,12 @@ def run(_context):
         ux, uy = math.sin(rad), math.cos(rad)
         # Normal perpendicular al plano radial
         nx, ny = math.cos(rad), -math.sin(rad)
-        # Caja radial de 55 mm de radio (empieza en r=2 mm -> siempre dentro de cav_tapa_arco!)
-        r_mid = 29.5
+        # Caja radial desde r=2 mm: en +-63 deg se acota a r_max=41.15 mm (0.94 mm a falda lateral) para evitar el pico de inglete 41 deg en esquina techo-falda (L865)
+        r_max = 41.15 if abs(abs(ang) - 63.0) < 0.5 else 57.0
+        r_len = r_max - 2.0
+        r_mid = 2.0 + r_len / 2.0
         c_pt = (XC + ux * r_mid, Y_fan + uy * r_mid, z_mid)
-        s = obox(c_pt, (nx, ny, 0.0), (ux, uy, 0.0), RAJA, 55.0, L_z)
+        s = obox(c_pt, (nx, ny, 0.0), (ux, uy, 0.0), RAJA, r_len, L_z)
         tm.booleanOperation(s, tm.copy(reg_tapa), INTER)
         if abs(ang) < 1.0:
             # La costilla central (0 deg) deja libre el tirador (Z >= 615.5) y nace suavemente a 45 deg en la rampa de cajeado_p7

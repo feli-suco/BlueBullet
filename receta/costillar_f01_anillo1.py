@@ -16,7 +16,8 @@ def run(_context):
     MACHO_IN = 0.60
     CHAFLAN = 0.80
     RAJA = 0.08
-    LIG = 0.85
+    LIG = 0.76      # ligamento en zonas planas / tunel central -> +0.14 mm soldadura real en pared 0.45 mm
+    LIG_T = 0.79    # ligamento isotropico en piel exterior curva -> +0.11 mm soldadura real en 0.45 mm (+0.05 mm en 0.42 mm)
     K = math.sqrt(0.5)
 
     UNION = adsk.fusion.BooleanTypes.UnionBooleanType
@@ -125,6 +126,8 @@ def run(_context):
     enrase_tapa = tm.copy(F)
     tm.booleanOperation(enrase_tapa, box(0.60, 76.16, 238.0, 260.0, C1 - MACHO_IN - 0.2, Z_CAMA), INTER)
     tm.booleanOperation(a1, enrase_tapa, UNION)
+    # Guardar piel exterior exacta (con macho + chaflan + enrase) para calcular ligamentos exactos desde Capa 1!
+    a1_shell = tm.copy(a1)
 
     # =========================================================================
     # 2. CAVIDAD CENTRAL UNIFICADA (1 SOLO LAZO, 0 ISLAS PERDIDAS, 0 VOLADIZOS!)
@@ -165,10 +168,10 @@ def run(_context):
     tm.booleanOperation(tunel_motor, box(XC - 25.0, XC + 25.0, 190.0, 245.0, 331.0, 366.05), INTER)
     tm.booleanOperation(cav, tunel_motor, UNION)
 
-    # C) Hueco hembra para lengueta trasera de tapa FP05 (Z = 446.6 .. 462.0, X = XC +- 10.5, Y = 232.0 .. 238.0)
-    #    Abre directamente al techo del tunel O32 (Y_top = 233.6) -> CERO raja en la piel superior!
-    #    Cierre limpio a 45 deg hacia el tunel O32 (Z = 451.0 -> 446.6): 0 voladizo!
-    h_tapa = box(XC - 10.5, XC + 10.5, 232.0, 238.0, 446.5, Z_CAMA + 1.0)
+    # C) Hueco hembra para lengueta trasera de tapa FP05 (Z = 446.6 .. 462.0, X = XC +- 10.5, Y = 228.0 .. 238.0)
+    #    Abre directamente al techo curvo del tunel O32 (Y_top = 229.7 en X=XC+-10.5) -> CERO escalon en L76!
+    #    Cierre limpio a 45 deg hacia el tunel O32 desde (Y=238.0, Z=451.0): 0 voladizo en todo el ancho!
+    h_tapa = box(XC - 10.5, XC + 10.5, 228.0, 238.0, 440.5, Z_CAMA + 1.0)
     tm.booleanOperation(h_tapa, semi((XC, 238.0, 451.0), (0.0, K, -K)), DIFF)
     tm.booleanOperation(cav, h_tapa, UNION)
 
@@ -216,73 +219,94 @@ def run(_context):
     tm.booleanOperation(alma_long, mirror_x(prot_caja_l), DIFF)
     tm.booleanOperation(cav, alma_long, UNION)
 
-    # G) Almas transversales verticales (X = cte, cada 13 mm) desde cama (Z=461.5) hasta Z=413.0 (justo encima del pasacables!)
-    #    Pre-recortamos F a Z=[411..463] para que inset_xy tarde 10x menos!
-    F_del = tm.copy(F)
-    tm.booleanOperation(F_del, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 411.0, Z_CAMA + 2.0), INTER)
-    reg_almas = inset_xy4(F_del, LIG)
-    tm.booleanOperation(reg_almas, box(-100.0, 180.0, 150.0, 300.0, 412.5, C1 - MACHO_IN), INTER)
-    reg_almas_m = inset_xy4(F_del, LIG + MACHO_IN + CHAFLAN + 0.10)
-    tm.booleanOperation(reg_almas_m, box(-100.0, 180.0, 150.0, 300.0, C1 - MACHO_IN - 0.1, Z_CAMA + 1.0), INTER)
-    tm.booleanOperation(reg_almas, reg_almas_m, UNION)
+    # G) Almas longitudinales completas (7+7 estaciones X = XC +- [24.0..93.0], alineadas con tocones traseros!)
+    #    Desde cama (Z=461.5, siguiendo el macho y chaflan suavemente a LIG_T=0.79 mm exactos) hasta el pasacables servo (Z=405.5),
+    #    retirandose suavemente a 45 deg hacia Y_SV en vez de cortarse en plano en Z=412.5 (elimina salto L246!)
+    def band_inset(src, x0, x1, y0, y1, za, zb, ins, fast4=False):
+        b = tm.copy(src)
+        tm.booleanOperation(b, box(x0, x1, y0, y1, za - 0.3, zb + 0.3), INTER)
+        b = inset_xy4(b, ins) if fast4 else inset_xy8(b, ins)
+        tm.booleanOperation(b, box(x0, x1, y0, y1, za, zb), INTER)
+        return b
 
+    reg_almas = band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 404.0, C1 - MACHO_IN + 0.05, LIG_T)
+    for za, zb, ins in (
+        (C1 - MACHO_IN - 0.05,          Z_CAMA - CHAFLAN + 0.05,        LIG_T + MACHO_IN),
+        (Z_CAMA - CHAFLAN - 0.05,       Z_CAMA - CHAFLAN * 0.5 + 0.05,  LIG_T + MACHO_IN + CHAFLAN * 0.5),
+        (Z_CAMA - CHAFLAN * 0.5 - 0.05, Z_CAMA + 1.0,                   LIG_T + MACHO_IN + CHAFLAN),
+    ):
+        tm.booleanOperation(reg_almas, band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, za, zb, ins, fast4=True), UNION)
+    # En el enrase integrado de la tapa (X=[0.60..76.16], Y>=238, Z>=455.4) NO hay rebaje de macho ni chaflan -> LIG_T normal desde Capa 1!
+    reg_enrase_top = band_inset(F, 0.0, 77.0, 232.0, 260.0, C1 - MACHO_IN - 0.05, Z_CAMA + 1.0, LIG_T)
+    tm.booleanOperation(reg_enrase_top, box(0.60 + LIG_T, 76.16 - LIG_T, 236.0, 260.0, C1 - MACHO_IN - 0.05, Z_CAMA + 1.0), INTER)
+    tm.booleanOperation(reg_almas, reg_enrase_top, UNION)
+
+    DX_STATIONS = (24.0, 35.5, 47.0, 58.5, 70.0, 81.5, 93.0)
     n_almas = 0
     for sgn in (-1, 1):
-        for dx in (21.0, 34.0, 47.0, 60.0, 73.0, 86.0):
+        for dx in DX_STATIONS:
             xl = XC + sgn * dx
             if xl < -57.5 or xl > 134.3:
                 continue
-            al = box(xl - RAJA / 2.0, xl + RAJA / 2.0, 180.0, 260.0, 412.5, Z_CAMA + 1.0)
+            al = box(xl - RAJA / 2.0, xl + RAJA / 2.0, 180.0, 260.0, 405.5, Z_CAMA + 1.0)
+            # Retirada simetrica a 45 deg hacia el tunel pasacables servo (Y_SV=217.24, Z=405.5): 0 escalon en L246!
+            tm.booleanOperation(al, semi((xl, Y_SV, 405.5), (0.0,  K, -K)), DIFF)
+            tm.booleanOperation(al, semi((xl, Y_SV, 405.5), (0.0, -K, -K)), DIFF)
             tm.booleanOperation(al, tm.copy(reg_almas), INTER)
             if al.volume > 0.0005:
                 tm.booleanOperation(cav, al, UNION)
                 n_almas += 1
 
-    # H) Costillas verticales limpias arriba y abajo del gran tunel O32 (Z = 366.5 .. 461.5), NACIENDO EN LA CAMA!
-    F_cen = tm.copy(F)
-    tm.booleanOperation(F_cen, box(XC - 20.0, XC + 20.0, 180.0, 260.0, 365.0, Z_CAMA + 2.0), INTER)
-    reg_rad_tun = inset_xy4(F_cen, LIG)
-    tm.booleanOperation(reg_rad_tun, box(XC - 16.0, XC + 16.0, 180.0, 260.0, 366.5, C1 - MACHO_IN), INTER)
-    # En la zona del macho (Z >= 455.4), usar un ligamento unico seguro (LIG + MACHO_IN + CHAFLAN = 2.25 mm) abajo
-    # para que nazcan planas en la cama Z=461.5 sin ningun escalon en h=1.0 mm!
-    reg_rad_bot_m = inset_xy4(F_cen, LIG + MACHO_IN + CHAFLAN + 0.10)
-    tm.booleanOperation(reg_rad_bot_m, box(XC - 16.0, XC + 16.0, 180.0, Y_TUN, C1 - MACHO_IN - 0.1, Z_CAMA + 1.0), INTER)
-    # Arriba (Y > 234) la piel esta enrasada sin rebaje -> LIG normal!
-    reg_rad_top_m = inset_xy4(F_cen, LIG)
-    tm.booleanOperation(reg_rad_top_m, box(XC - 16.0, XC + 16.0, 233.0, 260.0, C1 - MACHO_IN - 0.1, Z_CAMA + 1.0), INTER)
-    tm.booleanOperation(reg_rad_tun, reg_rad_bot_m, UNION)
-    tm.booleanOperation(reg_rad_tun, reg_rad_top_m, UNION)
+    # H) Costillas verticales limpias arriba y abajo del gran tunel O32 (Z = 376.5 .. 461.5), NACIENDO EN LA CAMA!
+    #    Reutiliza reg_almas (que ya incluye reg_enrase_top en Z>=455.4!) + solo 1 band_inset en Z=366..405
+    reg_rad_tun = tm.copy(reg_almas)
+    tm.booleanOperation(reg_rad_tun, box(XC - 16.0, XC + 16.0, 180.0, 260.0, 404.0, Z_CAMA + 1.0), INTER)
+    tm.booleanOperation(reg_rad_tun, band_inset(F, XC - 20.0, XC + 20.0, 180.0, 260.0, 366.5, 404.2, LIG_T), UNION)
+
+    # Guarda de membrana bajo marca_gc (Z=403.5..408.5, X=XC+-5.2): evita que rb_ar(0) perfore la marca exterior de 0.30 mm en L284-L288!
+    F_gc_sl = tm.copy(F)
+    tm.booleanOperation(F_gc_sl, box(XC - 8.0, XC + 8.0, 230.0, 260.0, 401.0, 411.0), INTER)
+    gc_guard = box(XC - 5.2, XC + 5.2, 230.0, 260.0, 403.4, 408.6)
+    tm.booleanOperation(gc_guard, mv(tm.copy(F_gc_sl), 0.0, -1.15, 0.0), DIFF)
 
     for dx_r in (-7.6, 0.0, 7.6):
         xr_c = XC + dx_r
-        # Abajo del tunel O32 (nacen en cama Z=461.5 -> hasta Z=376.5, antes de la transicion del motor!)
+        dy_tun = math.sqrt(R_TUN * R_TUN - dx_r * dx_r)
+        y_tun_top = Y_TUN + dy_tun
+        y_tun_bot = Y_TUN - dy_tun
+        # Abajo del tunel O32 (nacen en cama Z=461.5 -> retirada suave 45 deg al tunel en Z=376.5)
         rb_ab = box(xr_c - RAJA / 2.0, xr_c + RAJA / 2.0, 180.0, Y_TUN, 376.5, Z_CAMA + 1.0)
+        tm.booleanOperation(rb_ab, semi((xr_c, y_tun_bot + 0.5, 376.5), (0.0, -K, -K)), DIFF)
         tm.booleanOperation(rb_ab, tm.copy(reg_rad_tun), INTER)
         if rb_ab.volume > 0.0005:
             tm.booleanOperation(cav, rb_ab, UNION)
-        # Arriba del tunel O32 (nacen con rampa 45 deg tras FP05 en Z=446.0 -> hasta Z=376.5)
+        # Arriba del tunel O32 (nacen con rampa 45 deg anclada al techo CURVO exacto del tunel -> 0 salto en L79!)
         rb_ar = box(xr_c - RAJA / 2.0, xr_c + RAJA / 2.0, Y_TUN, 260.0, 376.5, 446.0)
-        tm.booleanOperation(rb_ar, semi((xr_c, 233.5, 446.0), (0.0, K, K)), DIFF)
+        tm.booleanOperation(rb_ar, semi((xr_c, y_tun_top - 0.5, 445.5), (0.0, K, K)), DIFF)
+        tm.booleanOperation(rb_ar, semi((xr_c, y_tun_top - 0.5, 376.5), (0.0, K, -K)), DIFF)
         tm.booleanOperation(rb_ar, tm.copy(reg_rad_tun), INTER)
+        if abs(dx_r) < 1.0:
+            tm.booleanOperation(rb_ar, tm.copy(gc_guard), DIFF)
         if rb_ar.volume > 0.0005:
             tm.booleanOperation(cav, rb_ar, UNION)
 
     # H2) 2 COSTILLAS DE REFUERZO GPS EN X = XC +- 13.0 mm (25.38 y 51.38 mm, coincidiendo con los 4 tornillos M2!)
-    #     Nacen desde el tunel O32 con rampa 45 deg y dejan espacio limpio debajo de los 4 pozos M2 (Y <= Y_piel - 7.0)
-    #     para que nunca comuniquen con el exterior (wires == 1 garantizado!)
+    #     Nacen desde el tunel O32 con rampa 45 deg, respetan 7.2 mm bajo los 4 pozos M2 en todo su recorrido (0 salto en L269!)
+    #     y se retiran suavemente a 45 deg en Z=398.0 (0 cierre plano!)
     print("2a. Anadiendo 2 costillas de refuerzo GPS (X=XC+-13.0) y conducto pasacables GPS interno...")
     F_gps = tm.copy(F)
     tm.booleanOperation(F_gps, box(XC - 16.0, XC + 16.0, 222.0, 260.0, 395.0, 452.0), INTER)
-    reg_gps_rib = inset_xy4(F_gps, LIG)
-    # Parar 7.2 mm por debajo del lomo exterior en toda la zona de pozos+cunas (Z=408..452) para 0 comunicacion!
+    reg_gps_rib = inset_xy8(F_gps, LIG_T)
     reg_gps_under = mv(tm.copy(F_gps), 0.0, -7.2, 0.0)
-    pozo_guard = box(XC - 16.0, XC + 16.0, 222.0, 260.0, 408.0, 452.0)
+    pozo_guard = box(XC - 16.0, XC + 16.0, 222.0, 260.0, 395.0, 452.0)
     tm.booleanOperation(pozo_guard, reg_gps_under, DIFF)
     tm.booleanOperation(reg_gps_rib, pozo_guard, DIFF)
+    y_tun_g = Y_TUN + math.sqrt(R_TUN * R_TUN - 13.0 * 13.0)  # 226.93
     for dx_g in (-13.0, 13.0):
         xg = XC + dx_g
         rb_g = box(xg - RAJA / 2.0, xg + RAJA / 2.0, Y_TUN, 260.0, 398.0, 449.0)
-        tm.booleanOperation(rb_g, semi((xg, 226.8, 449.0), (0.0, K, K)), DIFF)
+        tm.booleanOperation(rb_g, semi((xg, y_tun_g - 0.5, 449.0), (0.0, K,  K)), DIFF)
+        tm.booleanOperation(rb_g, semi((xg, y_tun_g - 0.5, 398.0), (0.0, K, -K)), DIFF)
         tm.booleanOperation(rb_g, tm.copy(reg_gps_rib), INTER)
         if rb_g.volume > 0.0005:
             tm.booleanOperation(cav, rb_g, UNION)
@@ -312,7 +336,7 @@ def run(_context):
     tm.booleanOperation(a1, cav, DIFF)
 
     # Linea simetrica derecha en X = XC + 15.2 (100% simetrica en toda la panza desde Z=461.5 hasta Z=334.1!):
-    # - De Z=377.0 a 461.5: pliegue estructural real de 0.08 mm parando 0.95 mm antes del tunel O32 (wires == 1)
+    # - De Z=377.0 a 461.5: pliegue estructural real de 0.08 mm parando 0.95 mm antes del tunel O32 (evita pico de inglete 18 deg en L284, wires == 1)
     # - De Z=334.0 a 377.0: surco exterior simetrico de 0.18 mm en la panza (deja 0.38+ mm de pared, nunca perfora el tunel motor!)
     raja_sim_r = box(X_RAJA_R - RAJA / 2.0, X_RAJA_R + RAJA / 2.0, 180.0, Y_TUN, 377.0, Z_CAMA + 1.0)
     tm.booleanOperation(raja_sim_r, cil((XC, Y_TUN, 370.0), (XC, Y_TUN, Z_CAMA + 2.0), R_TUN + 0.95), DIFF)
@@ -411,48 +435,66 @@ def run(_context):
     x_l = XC - 21.0
     Hb = tm.copy(F)
     tm.booleanOperation(Hb, box(x_l - 8.0, x_l + 3.0, 150.0, 300.0, 325.0, 372.0), INTER)
-    Hb_up = mv(tm.copy(Hb), 0.0, LIG, 0.0)
+    Hb_up = mv(tm.copy(Hb), 0.0, LIG_T, 0.0)
     s_abrazo = box(x_l - RAJA / 2.0, x_l + RAJA / 2.0, 150.0, 300.0, 331.0, 366.0)
     tm.booleanOperation(s_abrazo, tm.copy(Hb), INTER)
     tm.booleanOperation(s_abrazo, Hb_up, INTER)
-    # Rampa 45 deg de nacimiento desde el extrados (Y=235 en Z=366 hacia abajo al avanzar hacia Z=331): 0 voladizo!
+    # Rampa 45 deg de nacimiento desde el extrados (Y=234.5 en Z=366 hacia abajo al avanzar hacia Z=331): 0 voladizo!
     tm.booleanOperation(s_abrazo, semi((x_l, 234.5, 366.0), (0.0, -K, K)), DIFF)
     if s_abrazo.volume > 0.0005:
         tm.booleanOperation(a1, tm.copy(s_abrazo), DIFF)
         tm.booleanOperation(a1, mirror_x(s_abrazo), DIFF)
 
     # =========================================================================
-    # 5. COSTILLADO CRUZADO +-45 DEG COMPLETO PARED-A-PARED EN TOCONES TRASEROS (Z = 335 .. 399.5 mm)!
+    # 5. COSTILLADO LONGITUDINAL COMPLETO PIEL-A-PIEL EN TOCONES TRASEROS (Z = 335 .. 401.5 mm, 0 VOLADIZOS)!
+    #    Reemplaza las antiguas diagonales +-45 deg que causaban voladizos de 2.95 mm (L355/L461/L567) y cruces X (L535/L543/L573)!
     # =========================================================================
-    print("5. Generando costillado cruzado +-45 deg pared-a-pared en tocones traseros (Z=335..399.5)...")
+    print("5. Generando 7+7 costillas longitudinales completas en tocones traseros (Z=335..401.5, LIG_T=0.79 mm)...")
     f_tras = tm.copy(F)
-    tm.booleanOperation(f_tras, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 330.0, 403.0), INTER)
-    techo_tras = mv(tm.copy(f_tras), 0.0, -LIG, 0.0)
-    techo_tras = b_op(techo_tras, mv(tm.copy(f_tras), +LIG * K, -LIG * K, 0.0), INTER)
-    techo_tras = b_op(techo_tras, mv(tm.copy(f_tras), -LIG * K, -LIG * K, 0.0), INTER)
+    tm.booleanOperation(f_tras, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 330.0, 405.0), INTER)
+    # Abrir f_tras por abajo (intrados) para que las costillas abran limpias al intrados y paren exactamente a LIG_T del extrados y del borde de fuga!
+    f_tras_bot = tm.copy(f_tras)
+    for dy in (-4.0, -10.0):
+        tm.booleanOperation(f_tras_bot, mv(tm.copy(f_tras), 0.0, dy, 0.0), UNION)
+    techo_tras = mv(tm.copy(f_tras_bot), 0.0, -LIG_T, 0.0)
+    for dx_s, dy_s, dz_s in (
+        ( LIG_T,       0.0,        0.0),
+        (-LIG_T,       0.0,        0.0),
+        ( LIG_T * K,  -LIG_T * K,  0.0),
+        (-LIG_T * K,  -LIG_T * K,  0.0),
+        ( 0.0,         0.0,        LIG_T),
+        ( 0.0,        -LIG_T * K,  LIG_T * K),
+        ( LIG_T * K,   0.0,        LIG_T * K),
+        (-LIG_T * K,   0.0,        LIG_T * K),
+    ):
+        techo_tras = b_op(techo_tras, mv(tm.copy(f_tras_bot), dx_s, dy_s, dz_s), INTER)
 
-    # Region izquierda: X = [X_RAIZ_IZQ + 1.2 .. XC - 22.4] uniforme en todo el tramo trasero Z=335..399.5
-    # (asi no hay ningun escalon lateral en Z=368 al pasar junto a la bancada, y deja 2.4 mm limpios junto al tunel motor y 6 mm junto al O32!)
-    reg_tras_izq = box(X_RAIZ_IZQ + 1.2, XC - 22.4, 180.0, 260.0, 335.0, 399.5)
+    reg_tras_izq = box(X_RAIZ_IZQ + 1.2, XC - 22.8, 180.0, 260.0, 335.0, 401.5)
     tm.booleanOperation(reg_tras_izq, techo_tras, INTER)
-    # Rampa 45 deg delantera desde el intrados real (Y=202 en Z=399.5) -> cada costilla trasera nace desde la piel con 0 voladizo!
-    tm.booleanOperation(reg_tras_izq, semi((XC - 40.0, 202.0, 399.5), (0.0, K, K)), DIFF)
 
     n_tras = 0
     u_tras_izq = None
-    for nrm in ((K, 0.0, K), (K, 0.0, -K)):
-        for kk in range(-10, 11):
-            off = 15.0 * kk
-            p0 = (XC - 45.0 + nrm[0] * off, 218.0, 368.0 + nrm[2] * off)
-            s = obox(p0, nrm, (0, 1, 0), RAJA, 80.0, 260.0)
-            tm.booleanOperation(s, tm.copy(reg_tras_izq), INTER)
-            if s.volume > 0.0005:
-                if u_tras_izq is None: u_tras_izq = s
-                else: tm.booleanOperation(u_tras_izq, s, UNION)
-                n_tras += 2
+    for dx in DX_STATIONS:
+        xl = XC - dx
+        if xl < X_RAIZ_IZQ + 2.0:
+            continue
+        # Medir Y_intrados exacto en (xl, 401.5) para que la rampa 45 deg nazca exactamente desde la piel inferior (0 voladizo!)
+        pr_t = tm.copy(f_tras)
+        tm.booleanOperation(pr_t, box(xl - 0.1, xl + 0.1, 180.0, 230.0, 401.2, 401.8), INTER)
+        if pr_t.volume <= 0.0:
+            continue
+        y_int = pr_t.boundingBox.minPoint.y * 10.0
+        s = box(xl - RAJA / 2.0, xl + RAJA / 2.0, 180.0, 260.0, 335.0, 401.5)
+        tm.booleanOperation(s, semi((xl, y_int - 0.3, 401.5), (0.0, K, K)), DIFF)
+        tm.booleanOperation(s, tm.copy(reg_tras_izq), INTER)
+        if s.volume > 0.0005:
+            if u_tras_izq is None: u_tras_izq = s
+            else: tm.booleanOperation(u_tras_izq, s, UNION)
+            n_tras += 2
     if u_tras_izq is not None:
         tm.booleanOperation(a1, u_tras_izq, DIFF)
         tm.booleanOperation(a1, mirror_x(u_tras_izq), DIFF)
+    print(f"   Costillas longitudinales traseras creadas: {n_tras} (7+7 estaciones alineadas)")
 
     tm.booleanOperation(a1, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, Z_COLA, Z_CAMA), INTER)
     print(f"   F01 Anillo 1 v2 generado: vol={a1.volume:.2f} cm3, caras={a1.faces.count}, lumps={a1.lumps.count}")

@@ -305,8 +305,8 @@ def run(_context):
     # hasta X_MA_R1=-435.32 (dX=0.68 mm = INSET_MA!) y sigue recto hasta X_MA_TOP=-429.60!
     # Nota importante: en la zona del borde de fuga (detras de za), recortamos A05 a X_JNT_B (-435.60) normalmente,
     # y el macho sale suavemente desde X_MA_R0 (-436.00) -> X_MA_R1 (-435.32) -> X_MA_TOP (-429.60)!
-    p_anc = male_poly_at_x(X_MA_R0 - 0.35, 0.25, 10.0, 0.25)
-    p_r0  = male_poly_at_x(X_MA_R0,        0.06, 9.5,  0.10)
+    p_anc = male_poly_at_x(X_MA_R0 - 0.35, 0.25, 10.2, 0.25)
+    p_r0  = male_poly_at_x(X_MA_R0,        0.06, 10.2, 0.10)
     p_r1  = male_poly_at_x(X_MA_R1,        INSET_MA, 10.5, INSET_MA)
     p_mid = male_poly_at_x(-432.50,        INSET_MA, 10.5, INSET_MA)
     p_top = male_poly_at_x(X_MA_TOP,       INSET_MA, 10.5, INSET_MA)
@@ -343,19 +343,17 @@ def run(_context):
     # =========================================================================
     # 4. HELPER TECHO(LIG=0.70) LOCAL SOBRE EL SOLIDO REAL (con TE 1.15 y macho!)
     # =========================================================================
-    def make_techo(body_src, x_lo, x_hi, lig_v):
-        # Extender en X 1.5 mm para evitar bordes
-        b_loc = tm.copy(body_src)
-        bop(b_loc, box(x_lo - 1.0, x_hi + 1.0), INTER, "t_loc")
-        r = mv(tm.copy(b_loc), 0.0, -lig_v, 0.0)
-        for ang in (25.0, 45.0, 60.0):
+    def make_techo(x_lo, x_hi, lig_v):
+        b_loc = tm.copy(H_ala)
+        bop(b_loc, box(x_lo - 2.0, x_hi + 2.0, 195.0, 245.0, 190.0, 335.0), INTER, "t_loc")
+        b_open = tm.copy(b_loc)
+        for dy in (-2.0, -5.0):
+            bop(b_open, mv(tm.copy(b_loc), 0.0, dy, 0.0), UNION, f"t_ob_{dy}")
+        r = mv(tm.copy(b_open), 0.0, -lig_v, 0.0)
+        for ang in (30.0, 55.0):
             ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
             for sg in (1.0, -1.0):
-                bop(r, mv(tm.copy(b_loc), 0.0, -lig_v*ca, sg*lig_v*sa), INTER, f"t_{ang}_{sg}")
-        banda = mv(tm.copy(b_loc), 0.0, -lig_v, 0.0)
-        bop(banda, mv(tm.copy(b_loc), 0.0, 0.60, 0.0), DIFF, "t_band")
-        bop(r, banda, UNION, "t_u_band")
-        bop(r, mv(tm.copy(banda), 0.0, -3.5, 0.0), UNION, "t_bot_ext")
+                bop(r, mv(tm.copy(b_open), 0.0, -lig_v*ca, sg*lig_v*sa), INTER, f"t_{ang}_{sg}")
         return r
 
     # =========================================================================
@@ -375,38 +373,36 @@ def run(_context):
     p_le_m = (-435.60, 220.0, 272.20)   # ~3.0 mm detras del eje del perno C02 (Z=275.25)
     zona_le = semi(p_le_m, n_fwd)
 
-    # Helper para cortar un taladro O2.55 mm con cono suave + alma piel a piel (LIG=0.70)
+    # Helper para cortar un taladro O2.55 mm con cono suave + UNA UNICA raja frontal (+Z nariz, 9 en punto):
+    # CRITICO: los solidos maestros Elevon v5 ya traen la raja frontal horizontal de 0.08 mm en la punta de la nariz.
+    # Cortando nuestra raja de 0.14 mm en la MISMA posicion frontal (+u_fwd centrada en Y_pin) con rampas a 45 deg
+    # en ambos extremos, absorbemos 100% la raja original (cero doble-raja, cero cuadrante desconectado) y la nariz
+    # queda 360 deg cerrada y perfectamente simetrica extrados/intrados!
+    RAJA_PIN = 0.14
     def add_pin_bore(body, techo_b, tag, x_mouth, x_cyl_end, cone_starts_first):
-        """cone_starts_first=True cuando el cono se imprime ANTES que el cilindro (+X sube).
-           En ese caso, dS_cono = 2.30 mm (<= 42 deg en los 360 deg) y las rajas inferior/superior
-           empiezan a 45 deg desde el intrados antes del vertice del cono!"""
         o, a, _, _ = pins_c02[tag]
-        ah = unit((a[0], 0.0, a[2]))
+        u_fwd = unit((-a[2], 0.0, a[0]))   # estrictamente ortogonal a 'a' en 3D, apunta +Z (nariz)
         if cone_starts_first:
-            # x_cyl_end < x_mouth (cono abajo en -X, boca arriba en +X)
             p_m = pin_pt(tag, x_mouth + 1.2)
             p_e = pin_pt(tag, x_cyl_end)
-            # dS = 2.30 mm hacia -a (dX ~ 2.15 mm) -> pendiente <= 44 deg incluso en lado +Z!
             p_apx = (p_e[0] - a[0]*2.30, p_e[1] - a[1]*2.30, p_e[2] - a[2]*2.30)
             p_e_ov = (p_e[0] + a[0]*0.03, p_e[1] + a[1]*0.03, p_e[2] + a[2]*0.03)
             bore = cil(p_m, p_e, R_PIN)
             cone = tm.createCylinderOrCone(P(*p_e_ov), R_PIN/10.0, P(*p_apx), 0.0005)
             bop(bore, cone, UNION, f"bu_{tag}")
             bop(body, bore, DIFF, f"bdiff_{tag}")
-            # Raja inferior + alma superior naciendo en rampa a 45 deg desde el intrados (p_apx hacia -X/-Y)!
-            # Para +Z_bed = +X: al subir +X, la ranura avanza de intrados (-Y) hacia extrados (+Y) a 45 deg:
-            # mantener (X - p_apx[0]) - (Y - p_apx[1]) >= 0 -> descartar lado (-K45, +K45, 0)!
-            m0 = pin_pt(tag, p_apx[0] - 5.5)
+            # Raja frontal (+u_fwd) naciendo a 45 deg desde la punta de la nariz hasta p_apx
+            m0 = pin_pt(tag, p_apx[0] - 4.5)
             m1 = pin_pt(tag, x_mouth + 1.2)
-            mid = ((m0[0]+m1[0])/2.0, 220.0, (m0[2]+m1[2])/2.0)
-            L = math.hypot(m1[0]-m0[0], m1[2]-m0[2])
-            slit = obox(mid, ah, (0,1,0), L, 35.0, RAJA)
-            bop(slit, semi(p_apx, (-K45, K45, 0.0)), DIFF, f"sl_r_{tag}")
-            bop(slit, tm.copy(techo_b), INTER, f"sl_t_{tag}")
+            mid = ((m0[0]+m1[0])/2.0 + u_fwd[0]*2.95,
+                   (m0[1]+m1[1])/2.0 + u_fwd[1]*2.95,
+                   (m0[2]+m1[2])/2.0 + u_fwd[2]*2.95)
+            L = math.sqrt((m1[0]-m0[0])**2 + (m1[1]-m0[1])**2 + (m1[2]-m0[2])**2)
+            slit = obox(mid, a, u_fwd, L, 6.0, RAJA_PIN)
+            bop(slit, semi(p_apx, (-K45, 0.0, -K45)), DIFF, f"sl_r_{tag}")
             bop(body, slit, DIFF, f"sdiff_{tag}")
             return p_apx[0]
         else:
-            # x_mouth < x_cyl_end (boca en la cama -X, cono de cierre arriba en +X)
             p_m = pin_pt(tag, x_mouth - 1.2)
             p_e = pin_pt(tag, x_cyl_end)
             p_apx = (p_e[0] + a[0]*2.00, p_e[1] + a[1]*2.00, p_e[2] + a[2]*2.00)
@@ -415,13 +411,15 @@ def run(_context):
             cone = tm.createCylinderOrCone(P(*p_e_ov), R_PIN/10.0, P(*p_apx), 0.0005)
             bop(bore, cone, UNION, f"bu_{tag}")
             bop(body, bore, DIFF, f"bdiff_{tag}")
-            # Raja + alma desde la cama hasta p_apx (sin rampa abajo: nace en la cama!)
+            # Raja frontal (+u_fwd) desde la cama hasta p_apx, saliendo suavemente a 45 deg hacia la nariz!
             m0 = pin_pt(tag, x_mouth - 1.2)
-            m1 = pin_pt(tag, p_apx[0])
-            mid = ((m0[0]+m1[0])/2.0, 220.0, (m0[2]+m1[2])/2.0)
-            L = math.hypot(m1[0]-m0[0], m1[2]-m0[2])
-            slit = obox(mid, ah, (0,1,0), L, 35.0, RAJA)
-            bop(slit, tm.copy(techo_b), INTER, f"sl_t_{tag}")
+            m1 = pin_pt(tag, p_apx[0] + 4.5)
+            mid = ((m0[0]+m1[0])/2.0 + u_fwd[0]*2.95,
+                   (m0[1]+m1[1])/2.0 + u_fwd[1]*2.95,
+                   (m0[2]+m1[2])/2.0 + u_fwd[2]*2.95)
+            L = math.sqrt((m1[0]-m0[0])**2 + (m1[1]-m0[1])**2 + (m1[2]-m0[2])**2)
+            slit = obox(mid, a, u_fwd, L, 6.0, RAJA_PIN)
+            bop(slit, semi(p_apx, ( K45, 0.0, -K45)), DIFF, f"sl_r_{tag}")
             bop(body, slit, DIFF, f"sdiff_{tag}")
             return p_apx[0]
 
@@ -491,7 +489,7 @@ def run(_context):
     # --- CONSTRUIR A04 DER ---
     print("   Construyendo A04 DER (hembra abierta 6.6mm en cama + costillas paso 20mm + O2.55mm)...")
     a04_der = tm.copy(a04_ext)
-    techo_a04 = make_techo(a04_ext, X_JNT_A - 1.0, -315.5, LIG)
+    techo_a04 = make_techo(X_JNT_A - 1.0, -315.5, LIG)
     # Zonas sin costillas en A04: TE (4 mm), LE/nariz (3 mm), rebaje AP04 (+0.8 mm margen)
     reb_zone = box(x0_r - PROF_BASE - 1.2, x1_r + PROF_BASE + 1.2, 200.0, 240.0, z0_r - 1.0, z1_r + 1.0)
     # Proteger tambien la zona del perno raiz en el extremo superior (X > -330) detras de zona_le ya esta cubierto!
@@ -506,19 +504,18 @@ def run(_context):
     # --- CONSTRUIR A05 DER ---
     print("   Construyendo A05 DER (macho hueco gordo 5.8mm arriba + costillas paso 20mm + O2.55mm)...")
     a05_der = tm.copy(a05_ext)
-    techo_a05 = make_techo(a05_ext, -562.0, X_MA_TOP + 1.0, LIG)
-    # En A05, las costillas nacen directamente en la cama X=-561.00 (sin hembra abajo) y llegan hasta X_MA_R0 (-436.00)
-    # Ademas, anadimos 1 costilla recta longitudinal de refuerzo dentro del macho hueco gordo (X=-439 -> X_MA_TOP)!
+    techo_a05 = make_techo(-561.0, X_MA_R0 + 2.0, LIG)
     zona_clip_rib = box(X_CLIP_LO - 1.5, X_MA_TOP + 2.0, 200.0, 240.0, 268.0, 290.0)
     n5 = cut_dense_ribs(a05_der, E_full, techo_a05, -561.00, X_MA_R0 - 0.5, [zona_te, zona_le, zona_clip_rib], x_start_ribs=None)
-    # Costilla interna dentro del macho hueco gordo de A05 (paralela al eje del macho, centrada en Z_male_mid ~ Z_cb - 8 mm):
-    # Arranca a 45 deg desde el intrados en X = -440.0 y sube recta hasta X_MA_TOP (-429.60), dando rigidez extra al macho!
+    # Costilla interna dentro del macho hueco gordo de A05 (paralela al eje del macho, centrada en Z_male_mid ~ Z_cb - 9 mm):
     p_mrib_0 = (-440.0, 220.0, 272.35 + (a_mid[2]/a_mid[0])*(-440.0 + 435.60) - 9.0)
     p_mrib_1 = (X_MA_TOP, 220.0, 272.35 + (a_mid[2]/a_mid[0])*(X_MA_TOP + 435.60) - 9.0)
     mid_mr = ((p_mrib_0[0]+p_mrib_1[0])/2.0, 220.0, (p_mrib_0[2]+p_mrib_1[2])/2.0)
     sl_mr = obox(mid_mr, ah_mid, (0,1,0), math.hypot(p_mrib_1[0]-p_mrib_0[0], p_mrib_1[2]-p_mrib_0[2]) + 1.0, 30.0, RAJA)
     bop(sl_mr, semi((-440.0, 217.5, p_mrib_0[2]), (-K45, K45, 0.0)), DIFF, "mr_ramp")
-    bop(sl_mr, tm.copy(techo_a05), INTER, "mr_techo")
+    m_prot = mv(tm.copy(a05_ext), 0.0, -LIG, 0.0)
+    bop(m_prot, mv(tm.copy(a05_ext), 0.0, -LIG - 2.5, 0.0), UNION, "mr_p_bot")
+    bop(sl_mr, m_prot, INTER, "mr_techo")
     bop(sl_mr, box(-441.0, X_MA_TOP + 0.5), INTER, "mr_x")
     if sl_mr.volume > 1e-6:
         bop(a05_der, sl_mr, DIFF, "cut_mr")

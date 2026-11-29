@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Lista de Impresión y Ajustes
 
-Última actualización: **26/11/2026** (Versión definitiva v3).
+Última actualización: **29/11/2026** (Versión definitiva v3).
 
 Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **orientados en posición de impresión (`Z = 0` sobre la cama)** y auditados en **OrcaSlicer / Anycubic Slicer Next** (generadores *Arachne* y *Classic*). **No gires ninguna pieza y no se requiere ningún modificador (`R100`/`S3`/`S4`).**
 
@@ -17,10 +17,10 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 | **TPU GPS** (`FP18`) | TPU 95A | **0,20 mm** | 3 | 20 % | 4 / 4 | 100 % · 220–230 °C | **Ninguno** |
 
 > **Ajustes clave en LW-PLA Espiral (Anycubic Slicer Next / OrcaSlicer):**
-> - **Ancho de línea `Outer wall = 0,45 mm`** (garantiza fusión limpia de costillas contra la piel tanto en alas/winglets `LIG = 0,70 mm` como en fuselaje `LIG = 0,80–0,85 mm` y holguras perfectas en todos los machihembrados), **`Slice gap closing radius = 0`**, **`Resolution = 0,005 mm`**, generador *Arachne* (o *Classic*).
+> - **Ancho de línea `Outer wall = 0,45 mm`** (garantiza fusión limpia de costillas contra la piel tanto en alas/winglets `LIG = 0,70 mm` como en fuselaje `LIG = 0,76–0,79 mm` en `F01`/`F02`/`F03`/`F05` y pliegues dobles en `F04`, además de holguras perfectas en todos los machihembrados), **`Slice gap closing radius = 0`**, **`Resolution = 0,005 mm`**, generador *Arachne* (o *Classic*).
 > - **Altura de capa fija `0,20 mm` (NO usar altura de capa variable):** en LW-PLA espumante cambiar la altura de capa altera el caudal volumétrico y provoca bandas sobre-espumadas.
 > - **Cooling y temperatura:** misma temperatura en capa 1 y demás capas (`235 °C`), ventilador `Min 30 % (60 s)` → `Max 60 % (5 s)` con **`Slow printing down for better layer cooling = OFF`** (frenar en capas cortas hace sobre-espumar el LW-PLA).
-> - **Capas inferiores (`Bottom shell layers`):** usar **`0`** en **`A01`**, **`A02`** y **`A06`** (muy importante en **`A06`** para no tapar su boca hembra). En piezas donde quieras **`2–3` capas inferiores** (p. ej. `A07`), usa patrón **`Concentric`** en `Bottom surface` y `Internal solid infill`, flujo `0,85` en ambas, `Apply gap fill = Nowhere` y `Number of slow layers = 1` para evitar acumulaciones en las capas 1–2.
+> - **Capas inferiores (`Bottom shell layers`):** usar **`0`** en **`A01`**, **`A02`**, **`A04`** y **`A06`** (muy importante en **`A04`** y **`A06`** para no tapar sus bocas hembra abiertas). En piezas donde quieras **`2–3` capas inferiores** (p. ej. `A05`, `A07`), usa patrón **`Concentric`** en `Bottom surface` y `Internal solid infill`, flujo `0,85` en ambas, `Apply gap fill = Nowhere` y `Number of slow layers = 1` para evitar acumulaciones en las capas 1–2.
 > - **PLA Precisión (`0,16 mm`)**: especialmente recomendado en **`AP05`** (`5 × 0,16 = 0,80 mm` exactos de placa, avellanados M2 y agujeros en gota del `MG90S` mucho más nítidos).
 > - **Brim exterior**: `5–8 mm` en piezas LW-PLA altas y esbeltas (`A01`, `A02`, `A04`, `A05`, `F05`, `A06`, `A07`) para garantizar adhesión perfecta.
 
@@ -30,11 +30,11 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 
 | ID | Archivo STL | Cant. | Medidas en cama (mm) | Peso est. (g) | Notas de impresión |
 |---|---|---:|---|---:|---|
-| **F01** | `F01. Fuselaje Anillo 1 - Cola (LW-PLA costillado).stl` | 1 | `210,3 × 56,1 × 126,9` | ~44 | Cara delantera (macho) en cama. Incluye 4 pozos M2 + pasacables GPS (abrir membranas con cúter) |
-| **F02** | `F02. Fuselaje Anillo 2 - Centro (LW-PLA costillado).stl` | 1 | `210,3 × 65,7 × 104,5` | ~50 | Bahía trasera y escalón de tapa |
-| **F03** | `F03. Fuselaje Anillo 3 - Delantero (LW-PLA costillado).stl` | 1 | `210,3 × 70,1 × 111,5` | ~51 | Bahía delantera y bolsillos `FP08` para morro y clips Matek |
-| **F04** | `F04. Morro desmontable (LW-PLA costillado).stl` | 1 | `138,9 × 72,7 × 79,5` | ~23 | Boca trasera plana en cama. Conos laterales para `FP09` |
-| **F05** | `F05. Tapa bahia superior (LW-PLA costillado).stl` | 1 | `75,2 × 23,5 × 197,8` | ~21 | De pie (`197,8 mm` alto). **Usar Brim 8 mm** |
+| **F01** | `F01. Fuselaje Anillo 1 - Cola (LW-PLA costillado).stl` | 1 | `210,3 × 56,1 × 126,9` | ~41 | Cara delantera (macho) en cama. 7+7 costillas longitudinales alineadas (`0,79 mm`, 0 voladizos en 635 capas), 4 pozos M2 + pasacables GPS (abrir membranas con cúter). Imprimir con `Bottom = 0` + Brim 5 mm |
+| **F02** | `F02. Fuselaje Anillo 2 - Centro (LW-PLA costillado).stl` | 1 | `210,3 × 65,7 × 104,5` | ~42 | Bahía trasera, escalón de tapa y 17 costillas longitudinales completas soldadas piel a piel (`0,76–0,79 mm`, 0 voladizos). Imprimir con `Bottom = 0` + Brim 5 mm |
+| **F03** | `F03. Fuselaje Anillo 3 - Delantero (LW-PLA costillado).stl` | 1 | `210,3 × 70,1 × 111,5` | ~44 | Bahía delantera, cuello liso (sin rebaje guía), 17 costillas longitudinales completas soldadas piel a piel (`0,76–0,79 mm`, 0 voladizos) y bolsillos `FP08`. Imprimir con `Bottom = 0` + Brim 5 mm |
+| **F04** | `F04. Morro desmontable (LW-PLA costillado).stl` | 1 | `138,9 × 72,7 × 79,5` | ~16 | Punta delantera plana en cama (`Bottom = 0` + Brim 5 mm). Costillas y carriles `FP10` por pliegue doble directo desde la piel (`0,08 mm`, 100 % fusionados) + conos laterales para `FP09` |
+| **F05** | `F05. Tapa bahia superior (LW-PLA costillado).stl` | 1 | `75,2 × 23,5 × 197,8` | ~20 | De pie (`197,8 mm` alto). 21 costillas radiales continuas con ligamento isotrópico `0,79 mm` (fusión real `+0,11 mm`, 0 voladizos en 989 capas). **Usar Brim 8 mm** |
 
 ---
 
@@ -70,9 +70,9 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 |---|---|---:|---|---:|---|
 | **A01** | `A01. Ala tramo raiz izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `339,5 × 31,1 × 243,7` | ~128 | **Girar en diagonal (~45°)** en cama de 250×250 mm (`243,7 mm` alto). `Bottom = 0`. Cono del perno `C02` unido a la costilla diagonal piel a piel; borde de fuga `1,15 mm` |
 | **A02** | `A02. Ala tramo punta izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `251,8 × 24,4 × 255,3` | ~68 | Girar ligeramente en diagonal (`255,3 mm` alto; entra en camas de 256–260 mm). `Bottom = 0`, Brim 8 mm. Incluye macho superior hueco (`3,60 mm`) para `A06` |
-| **A04** | `A04. Elevon mitad A interior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `83,0 × 7,0 × 119,2` | ~7 | Incluye rebaje a 45° para patilla `AP04` y borde de fuga `1,15 mm`. Usar Brim 8 mm |
-| **A05** | `A05. Elevon mitad B exterior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `77,4 × 6,0 × 135,1` | ~6 | Apoya plano en la punta exterior (lengüeta arriba). Usar Brim 8 mm |
-| **A06** | `A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `151,1 × 26,1 × 37,0` | ~10 | **Imprimir con `Bottom shell layers = 0`** + Brim 6 mm (base abierta hembra para `A02`). Corte superior plano a 45° con 2 pozos `Ø2,50 mm` (conos elípticos) para pines carbono `Ø2,3 × 12 mm` |
+| **A04** | `A04. Elevon mitad A interior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `83,0 × 7,0 × 119,2` | ~6,3 | **Imprimir con `Bottom shell layers = 0`** + Brim 8 mm (base abierta hembra `6,6 mm` para el macho de `A05`). Costillado denso `±45°` paso `20 mm`, taladros `C02` `Ø2,55 mm`, rebaje a 45° para `AP04` y TE `1,15 mm` |
+| **A05** | `A05. Elevon mitad B exterior izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `77,5 × 6,0 × 131,4` | ~5,8 | Apoya plano en la punta exterior (`Bottom = 2` en `Concentric` + Brim 8 mm). **Macho hueco cerrado de `5,8 mm`** arriba con costilla interna, costillado denso paso `20 mm`, taladros `C02` `Ø2,55 mm` y TE `1,15 mm` |
+| **A06** | `A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `151,1 × 26,1 × 37,0` | ~8 | **Imprimir con `Bottom shell layers = 0`** + Brim 6 mm (base abierta hembra para `A02`). 7 costillas delanteras con **doble rampa simétrica a 45° desde ambas pieles** (soldadas en el centro `LIG = 0,70 mm`) + 2 costillas traseras desde Capa 1 y corte superior plano a 45° con 2 pozos `Ø2,50 mm` |
 | **A07** | `A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - IZQ / DER.stl` | 2 | `135,6 × 40,3 × 68,1` | ~14 | Base 100 % plana sobre el corte a 45° (`Bottom = 0` o `2–3` en `Concentric`), 9 costillas piel a piel (`LIG = 0,70 mm`) y 2 pozos verticales `Ø2,50 mm`. Usar Brim 6 mm |
 
 ---
@@ -96,7 +96,7 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 
 1. **Bloque 1 — Fuselaje LW-PLA**: `F01`, `F02`, `F03`, `F04`, `F05`.
 2. **Bloque 2 — Auxiliares Fuselaje (PETG / PLA / TPU)**: `FP01` (PETG), `FP18` (TPU), y el resto de `FP02..FP17` (PLA, puedes agrupar varias piezas pequeñas en una sola cama).
-3. **Bloque 3 — Alas LW-PLA**: `A01` (IZQ/DER), `A02` (IZQ/DER), `A04` (IZQ/DER), `A05` (IZQ/DER), `A06` (IZQ/DER, **`Bottom = 0`**), `A07` (IZQ/DER).
+3. **Bloque 3 — Alas LW-PLA**: `A01` (IZQ/DER), `A02` (IZQ/DER), `A04` (IZQ/DER, **`Bottom = 0`**), `A05` (IZQ/DER), `A06` (IZQ/DER, **`Bottom = 0`**), `A07` (IZQ/DER).
 4. **Bloque 4 — Auxiliares Alas (PLA)**: `AP01`, `AP02`, `AP04`, `AP05`, `AP06`, `AP07` (IZQ/DER).
 
 > **Proyecto preconfigurado**: tienes también [Blue Bullet slicer project.3mf](../Blue%20Bullet%20slicer%20project.3mf) en la raíz del proyecto para abrirlo directamente en Anycubic Slicer Next.

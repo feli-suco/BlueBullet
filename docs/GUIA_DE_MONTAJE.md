@@ -232,9 +232,9 @@ Repite estos pasos para el ala izquierda (`IZQ`) y el ala derecha (`DER`):
 
 Repite para ambos lados (`IZQ` y `DER`):
 
-1. **Montar el elevón en 2 piezas (`A04` + `A05`)**:
-   - Encaja la mitad interior **`A04`** con la mitad exterior **`A05`** por su lengüeta de unión y pégalas con CA asegurando que el borde de fuga queda completamente recto sobre una mesa plana.
-   - Pega el clip central **`AP02`** en su alojamiento central del borde de ataque del elevón (refuerza la articulación central).
+1. **Montar el elevón en 2 piezas (`A04` + `A05`) y el clip central (`AP02`)**:
+   - **Presentación en seco (macho-hembra hueco de `5,8 mm`)**: introduce el **macho hueco aerodinámico de `A05`** dentro de la **base hembra abierta de `A04`** *(impresa con `Bottom = 0`)* y ensarta provisionalmente el **perno central `C02` (`Ø2,3 × 15 mm`)** a través de los taladros `Ø2,55 mm` pasando por el clip **`AP02`** en su bolsillo central para asegurar la coaxialidad exacta de la bisagra.
+   - Comprueba sobre una mesa plana que el borde de fuga queda completamente recto y sin alabeo, y pega la unión macho-hembra `A05 → A04` y el perno central en `A04`/`A05` con CA medio *(sin echar pegamento dentro del agujero de giro del clip **`AP02`**, que debe girar libre sobre el perno central)*.
 2. **Pegar la patilla de mando (`AP04`) en `A04`**:
    - Encaja la base biselada de **`AP04`** en el **rebaje a 45°** de la cara inferior de **`A04`** (solo tiene una posición posible, centrada a `X = ±360,3 mm` en línea con el brazo del servo). Pégala con CA.
 3. **Articular el elevón al ala con los pernos de carbono (`C02`)**:
