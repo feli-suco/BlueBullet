@@ -1,4 +1,4 @@
-import adsk.core, adsk.fusion, os, math
+import adsk.core, adsk.fusion, os, math, struct
 
 def run(_context):
     app = adsk.core.Application.get()
@@ -10,8 +10,8 @@ def run(_context):
     x_tapa0, x_tapa1 = XC - 38.0, XC + 38.0
     z_tapa_back = 461.8
     z_tapa_front = 659.6
-    RAJA = 0.08
-    LIG = 0.79      # ligamento isotropico 0.79 mm (techo curvo + faldas laterales) -> +0.11 mm soldadura real en 0.45 mm (+0.05 mm en 0.42 mm)
+    RAJA = 0.04     # ranura estrecha 0.04 mm (2x mas junta que 0.08 mm -> ambas paredes de cada costilla sueldan entre si en LW-PLA; abierta 100% con slice_closing_radius=0)
+    LIG = 0.74      # ligamento isotropico 0.74 mm -> soldadura real +0.16 mm en 0.45 mm (+0.10 mm en 0.42 mm, +0.26 mm en 0.50 mm) sin pinzamientos al incidir a 72-90 deg
     K = math.sqrt(0.5)
 
     UNION = adsk.fusion.BooleanTypes.UnionBooleanType
@@ -95,8 +95,8 @@ def run(_context):
     tm.booleanOperation(guia_tirador, mv(tm.copy(f_front_sl), 0, -0.35, 0), DIFF)
     tm.booleanOperation(tapa_base, guia_tirador, DIFF)
 
-    print("2. Generando 21 costillas radiales continuas de abajo a arriba (Z=659.6 -> 461.8) con LIG=0.79 mm isotropico...")
-    # Limite interior ISOTROPICO exacto de la piel exterior (0.79 mm en techo curvo, laterales exteriores y base Y=234.4)
+    print("2. Generando 13 costillas verticales de techo (72-90 deg) + 6 horizontales de falda (90 deg) con RAJA=0.04, LIG=0.74...")
+    # Limite interior ISOTROPICO exacto de la piel exterior (0.74 mm en techo curvo, laterales exteriores y base Y=234.4)
     tapa_open_bot = tm.copy(f_tapa_z)
     for dy in (-3.0, -7.0, -14.0):
         tm.booleanOperation(tapa_open_bot, mv(tm.copy(f_tapa_z), 0, dy, 0), UNION)
@@ -111,44 +111,56 @@ def run(_context):
     ):
         techo_tapa = b_op(techo_tapa, mv(tm.copy(tapa_open_bot), dx, dy, dz), INTER)
 
-    # Region valida para las costillas: todo el interior de la tapa hasta 0.79 mm de cualquier piel exterior!
+    # Region valida para las costillas: todo el interior de la tapa hasta LIG=0.74 mm de cualquier piel exterior
     reg_tapa = box(x_tapa0 + 0.40 + LIG, x_tapa1 - 0.40 - LIG, 234.40 + LIG, 265.0, z_tapa_back - 1.0, z_tapa_front + 1.0)
     tm.booleanOperation(reg_tapa, techo_tapa, INTER)
 
-    # Abanico radial desde (XC, Y_fan = 225.0) dentro del hueco de la bahia:
-    # - Ninguna costilla cruza a otra (0 islas cerradas posibles!)
-    # - Cada costilla abre SIEMPRE a la pared interior y llega a 0.79/0.80 mm de la piel exterior (soldadura real pared-a-pared!)
-    # - Recorren de abajo (cama Z=659.6) hasta arriba del todo (Z=461.8) sin cortes ni escalones!
-    # - Solo la costilla central (0 deg) deja libre el hueco del tirador (Z > 615.5) naciendo a 45 deg en la rampa de cajeado_p7.
-    Y_fan = 225.0
-    angulos_deg = [-73.0, -68.0, -63.0, -58.0, -51.0, -44.0, -36.0, -28.0, -20.0, -12.0,
-                   0.0,
-                   12.0, 20.0, 28.0, 36.0, 44.0, 51.0, 58.0, 63.0, 68.0, 73.0]
-    z_mid = (z_tapa_back + z_tapa_front) / 2.0
-    L_z = (z_tapa_front - z_tapa_back) + 6.0
-
-    n_ribs = 0
-    for ang in angulos_deg:
-        rad = math.radians(ang)
-        # Vector radial desde (XC, Y_fan) hacia la piel de la tapa
-        ux, uy = math.sin(rad), math.cos(rad)
-        # Normal perpendicular al plano radial
-        nx, ny = math.cos(rad), -math.sin(rad)
-        # Caja radial desde r=2 mm: en +-63 deg se acota a r_max=41.15 mm (0.94 mm a falda lateral) para evitar el pico de inglete 41 deg en esquina techo-falda (L865)
-        r_max = 41.15 if abs(abs(ang) - 63.0) < 0.5 else 57.0
-        r_len = r_max - 2.0
-        r_mid = 2.0 + r_len / 2.0
-        c_pt = (XC + ux * r_mid, Y_fan + uy * r_mid, z_mid)
-        s = obox(c_pt, (nx, ny, 0.0), (ux, uy, 0.0), RAJA, r_len, L_z)
+    # A) 13 costillas VERTICALES en el techo curvo (incidencia 72-90 deg, NUNCA cruzan la esquina techo-falda!)
+    #    - 0.0: nace a 45 deg tras el cajeado delantero FP06 (Z < 615.5) evitando guia_tirador (XC +- 5.4)
+    #    - +-6.5: 1.1 mm fuera de guia_tirador, cruza techo de 2.2 mm sobre FP06 y 2.8 mm sobre FP05 sin escalones
+    #    - +-12.2, +-17.6, +-23.0, +-28.4, +-33.0: altura completa L1..L989 dentro de cav_tapa_arco (XC +- 34.8)
+    xs_techo = [-33.0, -28.4, -23.0, -17.6, -12.2, -6.5, 0.0, 6.5, 12.2, 17.6, 23.0, 28.4, 33.0]
+    n_ribs_v = 0
+    for dx_rib in xs_techo:
+        xr = XC + dx_rib
+        s = box(xr - RAJA / 2.0, xr + RAJA / 2.0, 232.0, 265.0, z_tapa_back - 2.0, z_tapa_front + 2.0)
         tm.booleanOperation(s, tm.copy(reg_tapa), INTER)
-        if abs(ang) < 1.0:
-            # La costilla central (0 deg) deja libre el tirador (Z >= 615.5) y nace suavemente a 45 deg en la rampa de cajeado_p7
+        if abs(dx_rib) < 0.5:
+            # La costilla central deja libre el tirador (Z >= 615.5) y nace a 45 deg en la rampa de cajeado_p7
             tm.booleanOperation(s, semi((XC, 250.5, 615.5), (0.0, K, K)), DIFF)
             tm.booleanOperation(s, box(XC - 2.0, XC + 2.0, 230.0, 265.0, 617.0, z_tapa_front + 2.0), DIFF)
         if s.volume > 0.0005:
             tm.booleanOperation(tapa_base, s, DIFF)
-            n_ribs += 1
-    print(f"   Costillas radiales continuas creadas: {n_ribs}")
+            n_ribs_v += 1
+
+    # B) 3+3 costillas HORIZONTALES en las faldas laterales (incidencia EXACTA 90 deg contra la pared vertical!)
+    #    Retraen suavemente a 45 deg hacia el interior (x_inner = XC +- 34.8) >= 2.5 mm antes de que el arco interior
+    #    baje hasta su altura -> 0 cruces con la esquina techo-falda (L686/L867 geometricamente imposibles!)
+    x_in_L = x_tapa0 + 3.20   # XC - 34.80
+    x_in_R = x_tapa1 - 3.20   # XC + 34.80
+    falda_specs = [
+        (236.8, 492.0),   # 2.4 mm sobre base -> activa L1..L838 (168 mm), 2.5 mm bajo arco interior al retraer
+        (239.6, 522.0),   # 5.2 mm sobre base -> activa L1..L688 (138 mm), 3.0 mm bajo arco interior al retraer
+        (242.4, 562.0),   # 8.0 mm sobre base -> activa L1..L488 ( 98 mm), 3.3 mm bajo arco interior al retraer
+    ]
+    n_ribs_h = 0
+    for y_rib, z_end in falda_specs:
+        # Lado izquierdo (X < XC): desde x_tapa0 hasta x_in_L + 1.0 (entra en cavidad interior)
+        sL = box(x_tapa0, x_in_L + 1.0, y_rib - RAJA / 2.0, y_rib + RAJA / 2.0, z_end - 1.0, z_tapa_front + 2.0)
+        tm.booleanOperation(sL, tm.copy(reg_tapa), INTER)
+        tm.booleanOperation(sL, semi((x_in_L, y_rib, z_end), (-K, 0.0, -K)), DIFF)
+        if sL.volume > 0.0005:
+            tm.booleanOperation(tapa_base, sL, DIFF)
+            n_ribs_h += 1
+        # Lado derecho (X > XC): simetrico
+        sR = box(x_in_R - 1.0, x_tapa1, y_rib - RAJA / 2.0, y_rib + RAJA / 2.0, z_end - 1.0, z_tapa_front + 2.0)
+        tm.booleanOperation(sR, tm.copy(reg_tapa), INTER)
+        tm.booleanOperation(sR, semi((x_in_R, y_rib, z_end), (K, 0.0, -K)), DIFF)
+        if sR.volume > 0.0005:
+            tm.booleanOperation(tapa_base, sR, DIFF)
+            n_ribs_h += 1
+
+    print(f"   Costillas creadas: {n_ribs_v} verticales techo + {n_ribs_h} horizontales falda = {n_ribs_v + n_ribs_h} total")
 
     tm.booleanOperation(tapa_base, box(x_tapa0, x_tapa1, 234.0, 265.0, z_tapa_back, z_tapa_front), INTER)
     print(f"3. F05 costillado: vol={tapa_base.volume:.3f} cm3, caras={tapa_base.faces.count}, lumps={tapa_base.lumps.count}")
@@ -181,14 +193,39 @@ def run(_context):
     to = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     to.component.name = 'TEMP_EXP_F05'
     bf2 = to.component.features.baseFeatures.add()
-    bf2.startEdit(); to.component.bRepBodies.add(bc, bf2); bf2.finishEdit()
+    bf2.startEdit(); tb = to.component.bRepBodies.add(bc, bf2); bf2.finishEdit()
     fpath = r"C:\Users\felip\Documents\Blue Bullet\STL_DEFINITIVO_v3\01. FUSELAJE\01A. Estructura Fuselaje (LW-PLA)\F05. Tapa bahia superior (LW-PLA costillado).stl"
-    opts = des.exportManager.createSTLExportOptions(to.component.bRepBodies.item(0), fpath)
-    opts.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
-    opts.sendToPrintUtility = False
-    des.exportManager.execute(opts)
+    # Exportacion con teselador B-Rep de alta resolucion (0.002 mm tolerancia, arista max 2.5 mm):
+    # evita triangulos largos de 13 mm en puntas de ranura RAJA=0.04 mm que inducirian biseles de 45 deg en el slicer.
+    mc = tb.meshManager.createMeshCalculator()
+    mc.surfaceTolerance = 0.0002   # 0.002 mm (cm)
+    mc.maxNormalDeviation = 0.05   # ~2.8 deg
+    mc.maxSideLength = 0.25        # 2.5 mm (cm)
+    mesh = mc.calculate()
+    coords = mesh.nodeCoordinatesAsDouble
+    idx = mesh.nodeIndices
+    ntri = mesh.triangleCount
+    buf = bytearray(84 + 50 * ntri)
+    buf[0:80] = b'F05 Tapa Bahia Costillada LW-PLA (High-Res Mesh 0.002mm)'.ljust(80, b' ')
+    struct.pack_into('<I', buf, 80, ntri)
+    off = 84
+    for t in range(ntri):
+        i0 = idx[3 * t] * 3; i1 = idx[3 * t + 1] * 3; i2 = idx[3 * t + 2] * 3
+        ax, ay, az = coords[i0] * 10.0, coords[i0 + 1] * 10.0, coords[i0 + 2] * 10.0
+        bx, by, bz = coords[i1] * 10.0, coords[i1 + 1] * 10.0, coords[i1 + 2] * 10.0
+        cx, cy, cz = coords[i2] * 10.0, coords[i2 + 1] * 10.0, coords[i2 + 2] * 10.0
+        ux, uy, uz = bx - ax, by - ay, bz - az
+        vx, vy, vz = cx - ax, cy - ay, cz - az
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if nl > 1e-12:
+            nx /= nl; ny /= nl; nz /= nl
+        struct.pack_into('<12fH', buf, off, nx, ny, nz, ax, ay, az, bx, by, bz, cx, cy, cz, 0)
+        off += 50
+    with open(fpath, 'wb') as f:
+        f.write(buf)
     to.deleteMe()
-    print(f"   STL F05 OK ({os.path.getsize(fpath)/1024:.1f} KB): {os.path.basename(fpath)}")
+    print(f"   STL F05 OK ({ntri} tris, {os.path.getsize(fpath)/1024:.1f} KB): {os.path.basename(fpath)}")
 
 if __name__ == '__main__':
     run(None)

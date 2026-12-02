@@ -11,7 +11,9 @@ def run(_context):
 
     XC = 38.38
     c3 = 660.0
+    c3_macho = 666.50
     z_morro_front = 739.5
+    UPDATE_FP09 = False  # Solo actualizar FP08 sin tocar FP09 existente
     K = 1.0 / math.sqrt(2.0)
 
     def P(x, y, z): return adsk.core.Point3D.create(x/10.0, y/10.0, z/10.0)
@@ -115,48 +117,44 @@ def run(_context):
     ref_der = mirror_x(ref_izq)
 
     # =========================================================================
-    # 3. NUEVO FP08 AUTOCENTRADO CONTRA LA ESQUINA DE F03 + INSERTO HANGLIFE M3xD5xL4
+    # 3. NUEVO FP08 A RAS DEL BORDE DELANTERO DE F03 (Z = 666.50 mm) + ESQUINA 45 DEG + INSERTO HANGLIFE M3xD5xL4
     # =========================================================================
     # En F03, el cajeado h_caja tiene 5 caras de apoyo:
     #   - Suelo / Techo:    Y = 211.80 .. 220.20 mm  -> FP08 en Y = 212.00 .. 220.00 (holgura 0.20 mm/lado)
     #   - Pared frontal:    t = 6.80 mm (f[540])     -> FP08 en t = 7.00 mm (holgura 0.20 mm a F03, 0.10 mm a FP09)
     #   - Pared lateral -s: s = -4.70 mm (f[538])    -> FP08 en s = -4.50 mm (holgura 0.20 mm) hasta el quiebro t=11.45
     #   - Rampa esquina 45: X + Z = 633.57 (f[537])  -> FP08 en X + Z >= 633.853 (0.20 mm normal de holgura!)
-    #   - Espalda plana:    t = 16.50 mm (largo 9.50 mm: 5.3 mm de apoyo diagonal en la esquina + 100% compatible M3x16!)
-    #   - Cara opuesta +s:  s = +4.50 mm (recta, igual que el dibujo del usuario)
+    #   - Espalda plana:    t = 16.50 mm (largo 9.50 mm perpendicular al eje M3, 100% compatible M3x16!)
+    #   - Cara delantera:   Z = 666.50 mm (100% A RAS con el borde delantero del cuello macho de F03 -> maxima rigidez y colocacion intuitiva!)
+    # Nota convencion aeronautica (mirando desde cola hacia +Z): X < XC es DER (estribor), X > XC es IZQ (babor).
     T_MIN_FP08 = 7.00
     T_MAX_FP08 = 16.50
-    # Bloque envolvente generoso en -s (s = -9.0..+4.5) para luego tallar la esquina exacta con s >= -4.50 U rampa 45 deg
     u_perp = unit((-ax_m3_in[2], 0.0, ax_m3_in[0]))  # (+0.436, 0, +0.900) apunta a +s
     t_mid = (T_MIN_FP08 + T_MAX_FP08) / 2.0
     len_t = T_MAX_FP08 - T_MIN_FP08
-    # Centro desplazado en s para cubrir s in [-9.0, +4.5] -> ancho 13.5 mm, s_mid = -2.25 mm
+    # Bloque envolvente generoso en s in [-9.0, +15.0] (ancho 24.0 mm, s_mid = +3.0) para llegar limpio hasta Z = 666.50 mm!
     c_base = pt_m3(t_mid)
-    c_sop = (c_base[0] + u_perp[0]*(-2.25), y_pc, c_base[2] + u_perp[2]*(-2.25))
-    sop_izq = obox(c_sop, ax_m3_in, (0, 1, 0), len_t, 8.0, 13.5)
+    c_sop = (c_base[0] + u_perp[0]*3.0, y_pc, c_base[2] + u_perp[2]*3.0)
+    sop_der = obox(c_sop, ax_m3_in, (0, 1, 0), len_t, 8.0, 24.0)
 
-    # Tallar la esquina exacta (interseccion de los dos semiespacios prohibidos: detras de s=-4.50 Y detras de la rampa 45 deg!)
-    # Un punto de FP08 es VALIDO si cumple: (s >= -4.50) OR (X + Z >= 633.853)
-    # Por De Morgan, el volumen a RESTAR es: (s < -4.50) AND (X + Z < 633.853)!
-    # Comprobacion en t=7.0..11.45: en esa zona X+Z < 633.853 cerca de s=-4.50, asi que corta por s=-4.50!
-    # En t=11.45..16.50: s=-4.50 esta en X+Z > 633.853, asi que sigue la rampa exacta X+Z = 633.853 hasta t=16.50!
+    # Tallar la esquina trasera exacta: valido si (s >= -4.50) OR (X + Z >= 633.853)
     p_s_lim = (p_surf[0] + u_perp[0]*(-4.50), y_pc, p_surf[2] + u_perp[2]*(-4.50))
     cut_s = semi(p_s_lim, (-u_perp[0], 0.0, -u_perp[2]))   # s < -4.50
-    # Rampa f[537] de F03 pasa por (-21.01, 216, 654.58), X+Z = 633.57; con 0.20 mm de holgura normal (+K,0,+K):
-    # P_ramp_lim = (-21.01 + 0.20*K, 216, 654.58 + 0.20*K) -> X+Z = 633.8528
     p_ramp_lim = (-21.01 + 0.20*K, y_pc, 654.58 + 0.20*K)
     cut_ramp = semi(p_ramp_lim, (-K, 0.0, -K))             # X + Z < 633.853
-    # Interseccion de ambos recortes -> respeta la esquina concava exacta de F03!
     tm.booleanOperation(cut_s, cut_ramp, INTER)
-    tm.booleanOperation(sop_izq, cut_s, DIFF)
+    tm.booleanOperation(sop_der, cut_s, DIFF)
+
+    # Recorte delantero plano 100% A RAS con el borde delantero de F03 (Z = 666.50 mm)!
+    tm.booleanOperation(sop_der, semi((0.0, y_pc, c3_macho), (0.0, 0.0, 1.0)), DIFF)
 
     # Agujero de inserto HANGLIFE M3 x D5 x L4 desde la espalda plana t = 16.50 mm:
     # O 4.30 mm (R = 2.15 mm) prof. 4.60 mm (t = 11.90 .. 16.50 mm) + chaflan entrada 0.45 mm a 45 deg
     # Respaldo solido delantero de 4.90 mm (t = 7.00 .. 11.90 mm) con taladro pasante M3 O 3.40 mm (R = 1.70 mm)
-    tm.booleanOperation(sop_izq, cil(pt_m3(T_MAX_FP08 - 4.60), pt_m3(T_MAX_FP08 + 1.0), 2.15), DIFF)
-    tm.booleanOperation(sop_izq, cone(pt_m3(T_MAX_FP08 - 0.45), 2.15, pt_m3(T_MAX_FP08 + 0.05), 2.65), DIFF)
-    tm.booleanOperation(sop_izq, cil(pt_m3(T_MIN_FP08 - 1.0), pt_m3(T_MAX_FP08 + 1.0), 1.70), DIFF)
-    sop_der = mirror_x(sop_izq)
+    tm.booleanOperation(sop_der, cil(pt_m3(T_MAX_FP08 - 4.60), pt_m3(T_MAX_FP08 + 1.0), 2.15), DIFF)
+    tm.booleanOperation(sop_der, cone(pt_m3(T_MAX_FP08 - 0.45), 2.15, pt_m3(T_MAX_FP08 + 0.05), 2.65), DIFF)
+    tm.booleanOperation(sop_der, cil(pt_m3(T_MIN_FP08 - 1.0), pt_m3(T_MAX_FP08 + 1.0), 1.70), DIFF)
+    sop_izq = mirror_x(sop_der)
 
     # =========================================================================
     # 4. AUDITORIA GEOMETRICA Y DE COLISIONES REALES
@@ -184,50 +182,43 @@ def run(_context):
     occ_lw  = [c for c in occ_fus.childOccurrences if '01A.' in c.component.name][0]
     occ_pla = [c for c in occ_fus.childOccurrences if '01B.' in c.component.name][0]
 
-    b_f03 = [c for c in occ_lw.childOccurrences if c.component.name.startswith('F03.')][0].component.bRepBodies.item(0)
+    b_f03  = [c for c in occ_lw.childOccurrences if c.component.name.startswith('F03.')][0].component.bRepBodies.item(0)
+    b_fp04 = [c for c in occ_pla.childOccurrences if c.component.name.startswith('FP04.')][0].component.bRepBodies.item(0)
     b_fp10 = [c for c in occ_pla.childOccurrences if c.component.name.startswith('FP10.')][0].component.bRepBodies.item(0)
+    b_fp16 = [c for c in occ_pla.childOccurrences if c.component.name.startswith('FP16.')][0].component.bRepBodies.item(0)
 
-    col_fp09_shell = vol_inter(ref_izq, f04_shell_real)
-    col_fp09_fp08 = vol_inter(ref_izq, sop_izq)
-    col_fp09_der_fp08 = vol_inter(ref_der, sop_der)
-    col_fp08_f03_l = vol_inter(sop_izq, b_f03)
-    col_fp08_f03_r = vol_inter(sop_der, b_f03)
-    col_fp08_fp10  = vol_inter(sop_izq, b_fp10)
+    col_fp09_shell   = vol_inter(ref_izq, f04_shell_real)
+    col_fp08_shell   = vol_inter(sop_der, f04_shell_real)
+    col_fp09_fp08_d  = vol_inter(ref_izq, sop_der)
+    col_fp09_fp08_i  = vol_inter(ref_der, sop_izq)
+    col_fp08_f03_d   = vol_inter(sop_der, b_f03)
+    col_fp08_f03_i   = vol_inter(sop_izq, b_f03)
+    col_fp08_fp04    = vol_inter(sop_der, b_fp04) + vol_inter(sop_izq, b_fp04)
+    col_fp08_fp10    = vol_inter(sop_der, b_fp10) + vol_inter(sop_izq, b_fp10)
+    col_fp08_fp10_s  = vol_inter(sop_der, mv(tm.copy(b_fp10), 0, 0, -20.0)) + vol_inter(sop_izq, mv(tm.copy(b_fp10), 0, 0, -20.0))
+    col_fp08_fp16    = vol_inter(sop_der, b_fp16) + vol_inter(sop_izq, b_fp16)
 
-    print("=== AUDITORIA NUEVO FP09 Y FP08 ===")
-    bb9 = ref_izq.boundingBox
-    print(f"FP09_L: vol={ref_izq.volume:.5f} cm3, faces={ref_izq.faces.count}, X=[{bb9.minPoint.x*10:.2f},{bb9.maxPoint.x*10:.2f}] Y=[{bb9.minPoint.y*10:.2f},{bb9.maxPoint.y*10:.2f}] Z=[{bb9.minPoint.z*10:.2f},{bb9.maxPoint.z*10:.2f}]")
-    bb8 = sop_izq.boundingBox
-    print(f"FP08_L: vol={sop_izq.volume:.5f} cm3, faces={sop_izq.faces.count}, X=[{bb8.minPoint.x*10:.2f},{bb8.maxPoint.x*10:.2f}] Y=[{bb8.minPoint.y*10:.2f},{bb8.maxPoint.y*10:.2f}] Z=[{bb8.minPoint.z*10:.2f},{bb8.maxPoint.z*10:.2f}]")
-    print(f"Colision FP09_L vs pared real 0.48mm de F04: {col_fp09_shell:.6f} cm3")
-    print(f"Colision FP09_L vs FP08_L:                   {col_fp09_fp08:.6f} cm3")
-    print(f"Colision FP09_R vs FP08_R:                   {col_fp09_der_fp08:.6f} cm3")
-    print(f"Colision FP08_L vs F03 (en posicion):        {col_fp08_f03_l:.6f} cm3")
-    print(f"Colision FP08_R vs F03 (en posicion):        {col_fp08_f03_r:.6f} cm3")
-    print(f"Colision FP08_L vs FP10 (Trineo FPV):        {col_fp08_fp10:.6f} cm3")
-    # Test de insercion desde la bahia (+X -> -X): deslizar FP08_L en +X varios mm y comprobar 0 colision con F03!
+    print("=== AUDITORIA NUEVO FP08 A RAS (Z = 666.50 mm) ===")
+    bb8d = sop_der.boundingBox
+    bb8i = sop_izq.boundingBox
+    print(f"FP08_DER (X<XC): vol={sop_der.volume:.4f} cm3, faces={sop_der.faces.count}, X=[{bb8d.minPoint.x*10:.2f},{bb8d.maxPoint.x*10:.2f}] Y=[{bb8d.minPoint.y*10:.2f},{bb8d.maxPoint.y*10:.2f}] Z=[{bb8d.minPoint.z*10:.2f},{bb8d.maxPoint.z*10:.2f}]")
+    print(f"FP08_IZQ (X>XC): vol={sop_izq.volume:.4f} cm3, faces={sop_izq.faces.count}, X=[{bb8i.minPoint.x*10:.2f},{bb8i.maxPoint.x*10:.2f}] Y=[{bb8i.minPoint.y*10:.2f},{bb8i.maxPoint.y*10:.2f}] Z=[{bb8i.minPoint.z*10:.2f},{bb8i.maxPoint.z*10:.2f}]")
+    print(f"Colision FP08_DER vs pared real 0.48mm F04:  {col_fp08_shell:.6f} cm3")
+    print(f"Colision FP08_DER vs FP09_DER:               {col_fp09_fp08_d:.6f} cm3")
+    print(f"Colision FP08_IZQ vs FP09_IZQ:               {col_fp09_fp08_i:.6f} cm3")
+    print(f"Colision FP08_DER vs F03 (en posicion):      {col_fp08_f03_d:.6f} cm3")
+    print(f"Colision FP08_IZQ vs F03 (en posicion):      {col_fp08_f03_i:.6f} cm3")
+    print(f"Colision FP08 vs FP04 (Pletina tapa):        {col_fp08_fp04:.6f} cm3")
+    print(f"Colision FP08 vs FP10 (Trineo FPV sitio):    {col_fp08_fp10:.6f} cm3")
+    print(f"Colision FP08 vs FP10 (Trineo FPV -20mm Z):  {col_fp08_fp10_s:.6f} cm3")
+    print(f"Colision FP08 vs FP16 (Bandeja Matek):       {col_fp08_fp16:.6f} cm3")
+    # Test de insercion desde la bahia (+X -> -X): deslizar FP08_DER en +X varios mm y comprobar 0 colision con F03!
     for dx_ins in (2.0, 5.0, 10.0, 15.0):
-        c_ins = vol_inter(mv(tm.copy(sop_izq), dx_ins, 0.0, 0.0), b_f03)
-        print(f"Colision FP08_L montaje (+{dx_ins:4.1f}mm en +X) vs F03: {c_ins:.6f} cm3")
-
-    # Listar caras limpias del nuevo FP09_L
-    print("=== Caras de FP09_L nuevo ===")
-    for i, f in enumerate(ref_izq.faces):
-        g = f.geometry
-        st = g.surfaceType
-        if st == adsk.core.SurfaceTypes.CylinderSurfaceType:
-            extra = f"Cyl R={g.radius*10:.3f} mm"
-        elif st == adsk.core.SurfaceTypes.ConeSurfaceType:
-            extra = f"Cone halfAngle={math.degrees(g.halfAngle):.1f} deg"
-        elif st == adsk.core.SurfaceTypes.PlaneSurfaceType:
-            n = g.normal
-            extra = f"Plane n=({n.x:.3f},{n.y:.3f},{n.z:.3f})"
-        else:
-            extra = f"Type={st}"
-        print(f"  [{i}] {extra}, area={f.area*100:.2f} mm2")
+        c_ins = vol_inter(mv(tm.copy(sop_der), dx_ins, 0.0, 0.0), b_f03)
+        print(f"Colision FP08_DER montaje (+{dx_ins:4.1f}mm en +X) vs F03: {c_ins:.6f} cm3")
 
     # =========================================================================
-    # 5. ACTUALIZAR FP09 Y FP08 EN 00. BLUE BULLET v3 - DEFINITIVO
+    # 5. ACTUALIZAR FP08 (Y OPCIONALMENTE FP09) EN 00. BLUE BULLET v3 - DEFINITIVO
     # =========================================================================
     def replace_bodies(prefix, bodies_named):
         occ = [c for c in occ_pla.childOccurrences if c.component.name.startswith(prefix)][0]
@@ -244,9 +235,11 @@ def run(_context):
         bf.finishEdit()
         return occ
 
-    occ_fp09 = replace_bodies('FP09.', [('FP09 Refuerzo Conico IZQ', ref_izq), ('FP09 Refuerzo Conico DER', ref_der)])
-    occ_fp08 = replace_bodies('FP08.', [('FP08 Soporte Inserto M3 IZQ', sop_izq), ('FP08 Soporte Inserto M3 DER', sop_der)])
-    print("Actualizados FP09 y FP08 en 00. BLUE BULLET v3 - DEFINITIVO.")
+    occ_fp09 = [c for c in occ_pla.childOccurrences if c.component.name.startswith('FP09.')][0]
+    if UPDATE_FP09:
+        occ_fp09 = replace_bodies('FP09.', [('FP09 Refuerzo Conico DER', ref_izq), ('FP09 Refuerzo Conico IZQ', ref_der)])
+    occ_fp08 = replace_bodies('FP08.', [('FP08 Soporte Inserto M3 DER', sop_der), ('FP08 Soporte Inserto M3 IZQ', sop_izq)])
+    print("Actualizado FP08 (DER e IZQ) en 00. BLUE BULLET v3 - DEFINITIVO.")
 
     # =========================================================================
     # 6. EXPORTAR STLs ORIENTADOS PLANOS SOBRE CARA PERPENDICULAR AL EJE M3 (det = +1, 0 SOPORTES!)
@@ -310,14 +303,16 @@ def run(_context):
         kb = os.path.getsize(fpath) / 1024.0
         print(f"  STL OK ({kb:6.1f} KB) [{(bb2.maxPoint.x-bb2.minPoint.x)*10:.2f}x{(bb2.maxPoint.y-bb2.minPoint.y)*10:.2f}x{(bb2.maxPoint.z-bb2.minPoint.z)*10:.2f} mm]  {fname}")
 
-    export_stl(ref_izq, mat_align_z((-ax_m3_in[0], -ax_m3_in[1], -ax_m3_in[2])),
-               "FP09. Refuerzos conicos morro izq y der (2x PLA) - IZQ.stl")
-    export_stl(ref_der, mat_align_z((-ax_m3_in_der[0], -ax_m3_in_der[1], -ax_m3_in_der[2])),
-               "FP09. Refuerzos conicos morro izq y der (2x PLA) - DER.stl")
-    export_stl(sop_izq, mat_align_z(ax_m3_in),
-               "FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ.stl")
-    export_stl(sop_der, mat_align_z(ax_m3_in_der),
+    if UPDATE_FP09:
+        export_stl(ref_izq, mat_align_z((-ax_m3_in[0], -ax_m3_in[1], -ax_m3_in[2])),
+                   "FP09. Refuerzos conicos morro izq y der (2x PLA) - DER.stl")
+        export_stl(ref_der, mat_align_z((-ax_m3_in_der[0], -ax_m3_in_der[1], -ax_m3_in_der[2])),
+                   "FP09. Refuerzos conicos morro izq y der (2x PLA) - IZQ.stl")
+    # Exportar FP08 DER (X<XC, eje ax_m3_in) e IZQ (X>XC, eje ax_m3_in_der) con cara frontal t=7.00 en Z=0 y hueco inserto O4.30 hacia +Z!
+    export_stl(sop_der, mat_align_z(ax_m3_in),
                "FP08. Soportes inserto M3 morro izq y der (2x PLA) - DER.stl")
+    export_stl(sop_izq, mat_align_z(ax_m3_in_der),
+               "FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ.stl")
 
     # =========================================================================
     # 7. CAPTURAS VISUALES DE VERIFICACION (PRIMER PLANO 3D + CORTE ENSAMBLAJE)
@@ -368,7 +363,7 @@ def run(_context):
     cut_y = box(-100.0, 20.0, 150.0, y_pc, 640.0, 685.0)
     s_f04 = tm.copy(f04_shell_real); tm.booleanOperation(s_f04, cut_y, INTER)
     s_fp09 = tm.copy(ref_izq);       tm.booleanOperation(s_fp09, cut_y, INTER)
-    s_fp08 = tm.copy(sop_izq);       tm.booleanOperation(s_fp08, cut_y, INTER)
+    s_fp08 = tm.copy(sop_der);       tm.booleanOperation(s_fp08, cut_y, INTER)
     vc.bRepBodies.add(s_f04, bf_v).name = 'F04_pared_real_048mm'
     vc.bRepBodies.add(s_fp09, bf_v).name = 'FP09_seccion'
     vc.bRepBodies.add(s_fp08, bf_v).name = 'FP08_seccion'

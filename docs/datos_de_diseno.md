@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Datos de Diseño y Centro de Gravedad
 
-Última actualización: **29/11/2026** (Versión definitiva v3). Todas las cotas están en **milímetros** salvo indicación contraria.
+Última actualización: **02/12/2026** (Versión definitiva v3). Todas las cotas están en **milímetros** salvo indicación contraria.
 
 ---
 
@@ -39,14 +39,14 @@
 | **Anillo 1 – Cola (`F01`, LW-PLA)** | `334,6 – 461,5` | `190,9 – 247,1` | 7+7 costillas longitudinales alineadas piel a piel (`LIG_T = 0,79 mm`, 0 voladizos), túnel central `Ø32` (`Y = 217,6`), túnel carbono `Ø8` (`Z = 425`), pasacables servo (`Z = 406,6`), enrase integrado tapa (`Z = 455–461,5`) |
 | **GPS (`FP18` TPU + `GEP-M10-DQ`)** | `415 – 445` | `240,0 – 254,8` | 4 pozos romboidales M2 en `F01` (`X = 25,38 / 51,38`, `Z = 418,02 / 442,29`) + 2 costillas de refuerzo + conducto pasacables (`Z = 406,0`) |
 | **Larguero carbono (`C01`)** | **`Z = 425,0`** | **`Y = 217,89`** | Tubo `Ø8 mm` continuo de ala a ala (`X = −369,6 → +446,4 mm`) |
-| **Anillo 2 – Centro (`F02`, LW-PLA)** | `456,0 – 560,5` | `185,3 – 251,0` | Bahía plana `Y = 200`, 17 costillas longitudinales completas soldadas piel a piel (`5` panza + `6+6` mejillas, `0,76–0,79 mm`, 0 voladizos), cuello macho Loft `1,20 mm`, ancho suelo `63 mm` (`X = 6,9..69,9`), paredes interiores `71 mm` (`X = 2,9..73,9`), abertura tapa `64 mm` |
+| **Anillo 2 – Centro (`F02`, LW-PLA)** | `456,0 – 560,5` | `185,3 – 251,0` | Bahía plana `Y = 200`, celosía continua zigzag `±35°` soldada nodo a nodo y a las paredes de bahía (`5` panza + `5+5` mejillas, `0,76–0,79 mm`, `maxOv = 0,32 mm`), cuello macho 360° (`0,60 mm` exterior + raíces + guías interiores), ancho suelo `63 mm` (`X = 6,9..69,9`), paredes interiores `71 mm` (`X = 2,9..73,9`), abertura tapa `64 mm` |
 | **Lengüeta trasera tapa (`FP05`)** | `452,5 – 474,0` | `234,5 – 245,5` | Encaja en el nicho trasero superior de `F01` |
 | **Bandeja batería (`FP17`, PLA)** | `480,0 – 598,0` | `205,1 – 214,1` | Apoyada de raíl a raíl (`70,2 mm` ancho), `5,1 mm` libres debajo para velcros/cables, 5 aberturas, carril ESC integrado, tope delantero |
 | **Batería LiPo 4S 1500 mAh** | `~518 – 595` *(corredera 40 mm)* | `207,6 – 242,1` | `77 × 40,5 × 34,5 mm` (~183 g, `5–9 mm` libres bajo tapa `F05`). Permite ajustar CG a lo largo de `FP17` |
 | **ESC 50 A (de pie, lado izq.)** | `~500 – 573` | `207,6 – 235,6` | Carril integrado en `FP17` (`X = 58,1..70,1`, libre bajo el labio superior `X = 70,4` y tapa `F05`) |
-| **Anillo 3 – Delantero (`F03`, LW-PLA)** | `555,0 – 666,5` | `182,6 – 252,7` | Cuello delantero liso (sin marca exterior), 17 costillas longitudinales completas soldadas piel a piel (`5` panza + `6+6` mejillas, `0,76–0,79 mm`, 0 voladizos), bolsillos laterales `FP08` (`Y = 211,8..220,2`, `Z = 630,7..666,5`), rampa suelo delantera `Z = 660,3..666,5` |
+| **Anillo 3 – Delantero (`F03`, LW-PLA)** | `555,0 – 666,5` | `182,6 – 252,7` | Cuello delantero liso (sin marca exterior), celosía continua zigzag `±34°` soldada nodo a nodo y a las paredes de bahía (`5` panza + `5+5` mejillas, `0,76–0,79 mm`, `maxOv = 0,46 mm`), bolsillos laterales `FP08` (`Y = 211,8..220,2`, `Z = 630,7..666,5`), rampa suelo delantera `Z = 660,3..666,5` |
 | **Bandeja Matek (`FP16`, PLA)** | `602,0 – 659,7` | `200,2 – 228,5` | 4 taladros M2 desde abajo (`30,5 × 30,5 mm`, `Z = 610,25 / 640,75`), clips elásticos anclados en los rebajes `FP08` |
-| **Tapa superior (`F05`) + pestillo (`FP06`/`FP07`)** | `461,8 – 659,6` | `234,4 – 259,6` | 21 costillas radiales continuas con ligamento isotrópico `0,79 mm` (0 voladizos en 989 capas); pestillo deslizante con muelle `Ø4,5 × 20 mm` (hilo `0,4 mm`), entra `4,8 mm` en `FP04` |
+| **Tapa superior (`F05`) + pestillo (`FP06`/`FP07`)** | `461,8 – 659,6` | `234,4 – 259,6` | 13 costillas verticales de techo (`72–90°`) + 6 horizontales de falda (`90°` con retirada a 45°), ranura estrecha `0,04 mm` y ligamento `0,74 mm` (`maxOv = 0,38 mm`, 0 fallos de `0,42` a `0,50 mm`); pestillo deslizante con muelle `Ø4,5 × 20 mm` (hilo `0,4 mm`), entra `4,8 mm` en `FP04` |
 | **Pletina frontal tapa (`FP04`)** | `660,0 – 667,9` | `231,2 – 254,5` | Ventana superior de cierre para `FP07` |
 | **Soportes morro (`FP08` + `FP09`)** | `651,0 – 667,4` | `211,8 – 220,2` | 2× insertos M3 HANGLIFE `D5×L4` autocentrados en `F03` + conos de apoyo en `F04` |
 | **Morro desmontable (`F04`) + FPV (`FP10`–`FP15`)** | `660,0 – 744,8` | `182,8 – 261,0` | Trineo unificado DJI O3/O4 (`FP10`), tapa frontal cámara (`FP13`), rejilla superior ventilación y vainas 45° (`FP11`/`FP12`/`FP14`/`FP15`) |

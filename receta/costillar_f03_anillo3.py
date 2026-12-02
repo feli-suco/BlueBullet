@@ -205,32 +205,61 @@ def run(_context):
         xt = -63.70 if sgn < 0 else (2.0 * XC - (-63.70))
         tm.booleanOperation(a3_base, cone((xt, 206.35, 600.0), 2.0, (xt, 208.35, 600.0), 0.05), DIFF)
 
-    print("5. Generando 5 costillas longitudinales COMPLETAS en la PANZA (Capa 1 -> Z=560.5, 0 huecos, 0 voladizos)...")
+    print("5. Generando 5 costillas ZIGZAG +-33 deg en contrafase en la PANZA (Capa 1 -> Z=560.5, soldadas nodo-a-nodo y a railes)...")
     z_cost_min, z_cost_max = c_hembra_a2, c3_macho
+
+    def zigzag_rib(x_center, amp, z_start, z_end, half_p, phase, y0, y1, raja):
+        """Costilla continua en zigzag +-34 deg en plano X-Z (0 voladizos, 0 cruces X, alta rigidez lateral y torsional)."""
+        pts = []
+        z = z_start
+        step = 0
+        while True:
+            sgn = phase if (step % 2 == 0) else -phase
+            pts.append((x_center + sgn * amp, z))
+            if z <= z_end - 0.1:
+                break
+            z -= half_p
+            step += 1
+        u = None
+        ym = (y0 + y1) / 2.0
+        ly = abs(y1 - y0)
+        for i in range(len(pts) - 1):
+            xa, za = pts[i]
+            xb, zb = pts[i + 1]
+            dx, dz = xb - xa, zb - za
+            L = math.hypot(dx, dz)
+            tx, tz = dx / L, dz / L
+            nx, nz = -tz, tx
+            seg = obox(((xa + xb) / 2.0, ym, (za + zb) / 2.0), (nx, 0.0, nz), (0.0, 1.0, 0.0), raja, ly, L + raja * 1.6)
+            if u is None: u = seg
+            else: tm.booleanOperation(u, seg, UNION)
+        return u
 
     suelo_panza = inset_fast(a3_ext, LIG)
     suelo_panza = b_op(suelo_panza, mv(tm.copy(a3_ext), 0, LIG, 0), INTER)
     suelo_panza = b_op(suelo_panza, mv(tm.copy(a3_ext), 0, LIG * K, -LIG * K), INTER)
     suelo_panza = b_op(suelo_panza, mv(tm.copy(a3_ext), 0, LIG * K, +LIG * K), INTER)
 
-    # Region panza completa de rail a rail (sin los antiguos chaflanes XY que dejaban huecos triangulares!)
+    # Region panza completa de rail a rail
     x_p0, x_p1 = xw_min + W_RAIL + 0.30, xw_max - W_RAIL - 0.30
     reg_panza = box(x_p0, x_p1, 170.0, 206.0, z_cost_min, z_cost_max)
     tm.booleanOperation(reg_panza, suelo_panza, INTER)
     # Solo rampa suave 45 deg al terminar en Z=560.5 (inicio hembra F02) para salir limpia hacia el suelo bahia
     tm.booleanOperation(reg_panza, semi((XC, 200.0, z_cost_min), (0.0, -K, -K)), DIFF)
 
+    PANZA_STATIONS = [(-24.8, 1), (-12.4, -1), (0.0, 1), (12.4, -1), (24.8, 1)]
+    AMP_P = 5.72
+    HP_P = 17.5
     n_panza = 0
-    for dx_p in (-25.0, -12.5, 0.0, 12.5, 25.0):
-        xp = XC + dx_p
-        s = box(xp - RAJA/2.0, xp + RAJA/2.0, 170.0, 206.0, z_cost_min, z_cost_max + 0.5)
+    for dx_p, ph in PANZA_STATIONS:
+        s = zigzag_rib(XC + dx_p, AMP_P, z_cost_max + 0.5, z_cost_min - 1.0, HP_P, ph, 170.0, 206.0, RAJA)
         tm.booleanOperation(s, tm.copy(reg_panza), INTER)
         if s.volume > 0.002:
             tm.booleanOperation(a3_base, s, DIFF)
             n_panza += 1
-    print(f"   Costillas panza longitudinales completas: {n_panza} ranuras (Capa 1 -> Z=560.5)")
+    print(f"   Celosia zigzag panza creada: {n_panza} costillas continuas en contrafase (Capa 1 -> Z=560.5)")
 
-    print("6. Generando 6+6 costillas longitudinales COMPLETAS en mejillas/tocones (LIG_T=0.79 mm, 0 voladizos, 0 huecos, 0 islas)...")
+    print("6. Generando 5+5 costillas ZIGZAG +-34 deg en contrafase en MEJILLAS (soldadas a piel, nodo-a-nodo y pared bahia, 0 voladizos)...")
     LIG_T = 0.79
     LIG_HC = 0.76
     a3_izq = tm.copy(a3_ext)
@@ -239,11 +268,10 @@ def run(_context):
     for dy in (-3.0, -7.0, -14.0, -24.0):
         tm.booleanOperation(a3_open_bot, mv(tm.copy(a3_izq), 0, dy, 0), UNION)
 
-    # Retranqueo ISOTROPICO exacto de 0.76 mm contra TODA la piel exterior (+Y, -X, +X acuerdo ala, +Z y diagonales)
-    # Sin cruces +-45 deg -> 0 islas perdidas y +0.14 mm de soldadura real con pared 0.45 mm!
     techo_ext = mv(tm.copy(a3_open_bot), 0.0, -LIG_T, 0.0)
     for dx, dy, dz in (
         ( LIG_T,       0.0,         0.0),
+        (-LIG_T,       0.0,         0.0),
         ( LIG_T * K,  -LIG_T * K,   0.0),
         (-LIG_T * K,  -LIG_T * K,   0.0),
         ( 0.0,         0.0,        -LIG_T),
@@ -253,68 +281,82 @@ def run(_context):
     ):
         techo_ext = b_op(techo_ext, mv(tm.copy(a3_open_bot), dx, dy, dz), INTER)
 
-    # Topes seguros para costillas longitudinales:
-    #  - Costillas interiores sobre/bajo bolsillo FP08 (X = -5.5, -15.5): arrancan COMPLETAS en Capa 1 (Z=666.5)!
-    #    * Rama inferior (Y <= y_p0 - 0.76) sube soldada al suelo de FP08; al pasar detras de h_caja remonta a 45 deg en YZ hasta techo_ext!
-    #    * Rama superior (Y >= y_p1) nace en Capa 1 desde el techo de FP08 hasta techo_ext y termina limpiamente al cerrar h_caja!
-    #  - Costillas exteriores (X = x_out0, -37.0, -46.5, -56.0): 100% fuera de h_caja y dentro de h_ala (-59.25),
-    #    crecen suavemente desde 0 espesor (con rampa 45 deg en YZ desde el intrados!) hasta altura completa piel a piel!
-    x_out0 = min(-27.2, x_ho_min - 1.15)
+    # Guarda pared vertical de bahia (X=xw_min=+2.88) + bisel empinado (2,1,0) en escalon superior de tapa (X=x_tapa0=+0.38, Y>=234.0)
+    reg_mej = tm.copy(techo_ext)
+    guard_bahia = box(xw_min - LIG_T, XC, 140.0, 270.0, c2 - 1.0, c3_macho + 2.0)
+    g_can1 = semi((x_tapa0 - LIG_T, y_escalon_tapa - LIG_T, 600.0), (2.0, 1.0, 0.0))
+    tm.booleanOperation(g_can1, box(-15.0, XC, y_escalon_tapa - LIG_T, 270.0, c2 - 1.0, c3_macho + 2.0), INTER)
+    tm.booleanOperation(guard_bahia, g_can1, UNION)
+    tm.booleanOperation(reg_mej, guard_bahia, DIFF)
+
+    # 5 costillas zigzag en contrafase por mejilla (paso 12.2 mm, amp +-5.61 mm -> pared solida entre nodos 0.88 mm!)
+    # - Costilla #1 (-3.60): picos derechos alcanzan +2.01 mm -> 0.87 mm de pared bahia +2.88 -> SOLDADA!
+    # - Costilla #5 (-52.40): picos izquierdos en -58.01 mm -> 1.24 mm libres de caja ala h_ala (-59.25 mm)!
+    MEJ_STATIONS = [(-3.60, -1), (-15.80, 1), (-28.00, -1), (-40.20, 1), (-52.40, -1)]
+    AMP_M = 5.61
+    HP_M = 17.5
     n_tocon = 0
 
-    # A) 2+2 costillas interiores en zona FP08 (X = -5.5 y -15.5)
-    for xr in (-5.5, -15.5):
-        # Medir Z minima exacta de h_caja en el plano X = xr (donde termina el bolsillo FP08 al subir en Z_bed = bajar en Z_fus!)
+    # A) 2+2 costillas interiores en zona bolsillo FP08 (x_c = -3.60 y -15.80)
+    for xc_m, ph in MEJ_STATIONS[:2]:
+        s_raw = zigzag_rib(xc_m, AMP_M, z_cost_max + 0.5, z_cost_min - 1.0, HP_M, ph, 140.0, 270.0, RAJA)
+        # Medir Z minima exacta de h_caja en el rango X de esta costilla zigzag
         sl_hc = tm.copy(h_caja)
-        tm.booleanOperation(sl_hc, box(xr - 0.8, xr + 0.8, 205.0, 225.0, 560.0, 670.0), INTER)
+        tm.booleanOperation(sl_hc, box(xc_m - AMP_M - 0.5, xc_m + AMP_M + 0.5, 205.0, 225.0, 560.0, 670.0), INTER)
         z_hc_end = sl_hc.boundingBox.minPoint.z * 10.0 if sl_hc.volume > 1e-6 else 650.0
 
-        # Rama inferior (Capa 1 -> z_cost_min): bajo h_caja para en y_p0 - LIG_T, y detras de z_hc_end - LIG_T remonta a 45 deg en YZ!
-        s_lo = box(xr - RAJA/2.0, xr + RAJA/2.0, 140.0, 270.0, z_cost_min, z_cost_max + 0.5)
-        tm.booleanOperation(s_lo, tm.copy(techo_ext), INTER)
-        # Bloquear arriba de (y_p0 - LIG_T) mientras Z >= z_hc_end - LIG_T, con rampa 45 deg hacia +Y al bajar Z (< z_hc_end - LIG_T)!
-        # Mantener (Y - (y_p0 - LIG_T)) <= (z_hc_end - LIG_T - Z) -> descartar (Y - (y_p0 - LIG_T)) + (Z - (z_hc_end - LIG_T)) >= 0
-        # => normal descarte (0, +K, +K)!
-        cut_above_hc = box(xr - 2.0, xr + 2.0, y_p0 - LIG_HC, 270.0, 550.0, 670.0)
-        tm.booleanOperation(cut_above_hc, semi((xr, y_p0 - LIG_HC, z_hc_end - LIG_HC), (0.0, K, K)), INTER)
+        # Rama inferior (Capa 1 -> z_cost_min): bajo h_caja para en y_p0 - LIG_HC y detras de z_hc_end - LIG_HC remonta a 45 deg en YZ!
+        s_lo = tm.copy(s_raw)
+        tm.booleanOperation(s_lo, box(X_RAIZ_IZQ + 0.80, xw_min, 140.0, 270.0, z_cost_min, z_cost_max + 0.5), INTER)
+        tm.booleanOperation(s_lo, tm.copy(reg_mej), INTER)
+        cut_above_hc = box(xc_m - AMP_M - 2.0, xc_m + AMP_M + 2.0, y_p0 - LIG_HC, 270.0, 550.0, 670.0)
+        tm.booleanOperation(cut_above_hc, semi((xc_m, y_p0 - LIG_HC, z_hc_end - LIG_HC), (0.0, K, K)), INTER)
         tm.booleanOperation(s_lo, cut_above_hc, DIFF)
         if s_lo.volume > 0.002:
             tm.booleanOperation(a3_base, s_lo, DIFF)
             tm.booleanOperation(a3_base, mirror_x(s_lo), DIFF)
             n_tocon += 2
 
-        # Rama superior (Capa 1 -> z_hc_end + LIG_HC): conectada al techo de h_caja (Y = y_p1 - 0.4) hasta techo_ext!
-        if z_hc_end + LIG_HC < z_cost_max - 1.0:
-            s_hi = box(xr - RAJA/2.0, xr + RAJA/2.0, y_p1 - 0.4, 270.0, z_hc_end + LIG_HC, z_cost_max + 0.5)
-            tm.booleanOperation(s_hi, tm.copy(techo_ext), INTER)
-            if s_hi.volume > 0.001:
-                tm.booleanOperation(a3_base, s_hi, DIFF)
-                tm.booleanOperation(a3_base, mirror_x(s_hi), DIFF)
-                n_tocon += 2
+        # Rama superior (Capa 1 -> donde se cierra h_caja): solo dentro de la huella de h_caja para abrir siempre al techo de FP08!
+        hc_up = box(xc_m - AMP_M - 2.0, xc_m + AMP_M + 2.0, y_p1 - 0.4, 270.0, z_hc_end + LIG_HC, z_cost_max + 0.5)
+        # Recortar tambien por la rampa oblicua trasera de h_caja (desplazada +LIG_HC hacia +X/+Z) para 0 fugas al lateral!
+        tm.booleanOperation(hc_up, semi((pt_m3(10.5)[0] + LIG_HC * K, y_pc, z_ho_min + LIG_HC * K), (-K, 0.0, -K)), DIFF)
+        s_hi = tm.copy(s_raw)
+        tm.booleanOperation(s_hi, hc_up, INTER)
+        tm.booleanOperation(s_hi, tm.copy(reg_mej), INTER)
+        if s_hi.volume > 0.001:
+            tm.booleanOperation(a3_base, s_hi, DIFF)
+            tm.booleanOperation(a3_base, mirror_x(s_hi), DIFF)
+            n_tocon += 2
 
-    # B) 4+4 costillas exteriores en mejillas y tocones (fuera de h_caja y antes de h_ala!)
-    for xr in (x_out0, -37.0, -46.5, -56.0):
-        s_ext = box(xr - RAJA/2.0, xr + RAJA/2.0, 140.0, 270.0, z_cost_min, z_cost_max + 0.5)
-        tm.booleanOperation(s_ext, tm.copy(techo_ext), INTER)
+    # B) 3+3 costillas exteriores en mejillas y tocones (fuera de h_caja y dentro de h_ala!)
+    for xc_m, ph in MEJ_STATIONS[2:]:
+        s_ext = zigzag_rib(xc_m, AMP_M, z_cost_max + 0.5, z_cost_min - 1.0, HP_M, ph, 140.0, 270.0, RAJA)
+        tm.booleanOperation(s_ext, box(X_RAIZ_IZQ + 0.80, xw_min, 140.0, 270.0, z_cost_min, z_cost_max + 0.5), INTER)
+        tm.booleanOperation(s_ext, tm.copy(reg_mej), INTER)
+        # Proteger h_caja por si el pico derecho de -28.00 (-22.39) se acerca al borde exterior de h_caja (x_ho_min ~ -25.8)
+        hc_guard_ext = box(x_ho_min - LIG_HC, xw_min, y_p0 - LIG_HC, 270.0, z_ho_min - LIG_HC, z_cost_max + 1.0)
+        tm.booleanOperation(hc_guard_ext, semi((pt_m3(10.5)[0] - LIG_HC * K, y_pc, z_ho_min - LIG_HC * K), (-K, 0.0, -K)), DIFF)
+        tm.booleanOperation(s_ext, hc_guard_ext, DIFF)
         if s_ext.volume < 0.002:
             continue
-        # Medir Z_max (donde esta costilla nace al abrirse la mejilla) y si nace por encima de la cama (Z_max < c3_macho - 0.5),
-        # aplicar rampa de arranque a 45 deg en YZ desde el intrados (y_in) -> 0 voladizos en el aire!
         bb_s = s_ext.boundingBox
         z_start = bb_s.maxPoint.z * 10.0
         if z_start < c3_macho - 0.8:
-            # Medir Y_min (intrados real de a3_ext) en X=xr, Z=z_start - 1.0
+            # Medir X y Y_min (intrados real) donde nace esta costilla zigzag
+            sl_top = tm.copy(s_ext)
+            tm.booleanOperation(sl_top, box(-80.0, 10.0, 150.0, 270.0, z_start - 1.5, z_start + 0.1), INTER)
+            x_st = (sl_top.boundingBox.minPoint.x + sl_top.boundingBox.maxPoint.x) * 5.0 if sl_top.volume > 1e-6 else xc_m
             sl_in = tm.copy(a3_izq)
-            tm.booleanOperation(sl_in, box(xr - 0.4, xr + 0.4, 150.0, 270.0, z_start - 1.5, z_start), INTER)
+            tm.booleanOperation(sl_in, box(x_st - 1.0, x_st + 1.0, 150.0, 270.0, z_start - 1.5, z_start), INTER)
             y_in_start = sl_in.boundingBox.minPoint.y * 10.0 if sl_in.volume > 1e-6 else 200.0
-            # Descartar lo que suba mas rapido que 45 deg desde (y_in_start, z_start): (Y - y_in_start) + (Z - z_start) >= 0 -> normal (0, K, K)
-            tm.booleanOperation(s_ext, semi((xr, y_in_start, z_start), (0.0, K, K)), DIFF)
+            tm.booleanOperation(s_ext, semi((x_st, y_in_start, z_start), (0.0, K, K)), DIFF)
         if s_ext.volume > 0.002:
             tm.booleanOperation(a3_base, s_ext, DIFF)
             tm.booleanOperation(a3_base, mirror_x(s_ext), DIFF)
             n_tocon += 2
 
-    print(f"   Costillas laterales longitudinales completas: {n_tocon} ranuras simetricas")
+    print(f"   Celosia zigzag mejillas creada: {n_tocon} ramas simetricas soldadas a piel y pared de bahia")
 
     tm.booleanOperation(a3_base, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, c2, c3_macho), INTER)
     print(f"7. F03 costillado: vol={a3_base.volume:.3f} cm3, lumps={a3_base.lumps.count}")

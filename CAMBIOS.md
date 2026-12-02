@@ -2,6 +2,61 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 02/12/2026: Rediseño completo del costillado de `F05` (tapa superior) — 0 fallos hasta `0,50 mm` y doble pared unida (`RAJA = 0,04 mm`, `LIG = 0,74 mm`)
+
+- **Script:** [receta/costillar_f05_tapa.py](receta/costillar_f05_tapa.py).
+- **Problemas corregidos:**
+  1. **Pinzamientos / pérdidas de bucle en `L686` y `L867` al laminar con ancho `0,48–0,50 mm`:** las antiguas costillas radiales a `±58°` y `±63°` cruzaban la esquina aguda entre el techo curvo y la falda vertical, generando un pico de inglete (`41–46°`) que rompía el perímetro en modo espiral.
+  2. **Ranuras visualmente y físicamente muy separadas (`RAJA = 0,08 mm` y `LIG = 0,79 / 0,94 mm`):** dejaban un hueco de `0,08 mm` entre las dos paredes de cada costilla y poca soldadura contra la piel (e incluso hueco de aire en `±63°`).
+- **Solución aplicada (`F05` — `~19,4 g` LW-PLA a `0,45 mm`, `989` capas):**
+  - **13 costillas verticales en el techo curvo** (`X = XC; XC ± 6,5; ±12,2; ±17,6; ±23,0; ±28,4; ±33,0 mm`, incidencia `72–90°`, nunca cruzan la esquina techo-falda) + **3 + 3 costillas horizontales en las faldas laterales** (`Y = 236,8; 239,6; 242,4 mm`, incidencia exacta `90°`, con retirada limpia a 45° en `Z = 492 / 522 / 562 mm` al menos `2,5 mm` por debajo del arco interior).
+  - **Ranura estrecha `RAJA = 0,04 mm`** (la mitad que `0,08 mm`: ambas paredes de cada costilla se funden entre sí al espumar el LW-PLA) y **ligamento isotrópico `LIG = 0,74 mm`** (soldadura real `+0,10 mm` en `0,42 mm`, `+0,16 mm` en `0,45 mm`, `+0,22 mm` en `0,48 mm` y `+0,26 mm` en `0,50 mm`).
+  - **Teselador STL B-Rep de alta resolución (`0,002 mm` tolerancia superficial, arista máx. `2,5 mm`, `81.364` triángulos):** elimina las facetas largas que biselaban las puntas de ranura fina en el techo curvo.
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (7 perfiles: `0,42`, `0,45`, `0,48` y `0,50 mm`, *Arachne* y *Classic*, `Bottom = 0` y `2`):** `0,000000 cm³` de colisión frente a `F01`, `F02`, `F03`, `FP04`, `FP05` y `FP06`; `989` capas, `travs = 0`, **`0` drops en los 7 perfiles** (`L686` y `L867` 100 % eliminados), **`maxOv = 0,38 mm`** en todos los anchos.
+
+## 02/12/2026: Refuerzo del techo del nicho `FP05` en `F01` — 5 costillas desde Capa 1
+
+- **Script:** [receta/costillar_f01_anillo1.py](receta/costillar_f01_anillo1.py).
+- **Problema corregido:** las 3 costillas superiores del túnel `Ø32` (`XC ± 7,6; XC`) empezaban en `Z = 446,0 mm`, dejando hueco el cajón de `21 × 9 × 15,5 mm` justo encima del nicho de la lengüeta trasera de tapa `FP05`.
+- **Solución aplicada (`F01` — `~41,3 g` LW-PLA, `+0,4 g`):**
+  - Prolongadas las 3 costillas superiores principales (`XC ± 7,6; XC`) hasta **Capa 1 (`Z = 461,5 mm`)** abiertas al techo del nicho `FP05` (`Y = 238,0`) y soldadas al lomo del enrase (`LIG_T = 0,79 mm`), más **2 costillas intermedias (`XC ± 3,8 mm`)** de `Z = 461,5 → 438,0 mm` con retirada a 45° → bloque rígido de **5 costillas cada `3,8 mm`** sobre el apoyo de `FP05`.
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (4 perfiles):** `0,000000 cm³` de colisión frente a `F02`, `F05`, `FP01`, `FP02` y `FP05`; `635` capas, `multi = 0`, `travs = 0`, `0` islas perdidas, `maxOv = 0,69 mm`.
+
+## 01/12/2026: Ventana pasacables autoportante a 45° en `FP01` (cierra antes de la rampa M3, 0 soportes en PETG)
+
+- **Script:** [receta/bancada_motor.py](receta/bancada_motor.py).
+- **Fallo corregido:** el antiguo arco semicircular de `R = 7 mm` llegaba hasta `Z_bed = 19,0 mm`, invadiendo el arranque de la rampa a 45° del tetón M3 inferior (`Z_bed = 15,0 mm`), lo que hacía imprimir la rampa en el aire y obligaba a usar soportes.
+- **Solución aplicada (`FP01` — `64,2 × 34,2 × 34,0 mm`, PETG, **0 soportes**):**
+  - Ventana pasacables inferior de **`12,0 mm` de ancho** (`Z_bed = 0..7,5 mm` recto + **techo apuntado a 45° exactos cerrando en `Z_bed = 13,5 mm`**, `54 mm²` libres sobre la cara motor de `4,5 mm`).
+  - Deja **`1,50 mm` (7–8 capas) de pared continua 100 % maciza** antes de que nazca la rampa a 45° del tetón M3 (`Z_bed = 15,0 mm`).
+  - Verificación de voladizos y G-code en OrcaSlicer (`0,20 mm`, `4` paredes, `45 %` Gyroid, `0` soportes): **100 % a `45,0°` exactos** bajo los taladros M3, `0,000000 cm³` de colisión frente a `F01`.
+
+## 01/12/2026: Celosía continua en zigzag `±35°` soldada (rigidez lateral/torsional) en `F02` y `F03` + cuello macho 360° en `F02`
+
+- **Scripts:** [receta/costillar_f02_anillo2.py](receta/costillar_f02_anillo2.py) y [receta/costillar_f03_anillo3.py](receta/costillar_f03_anillo3.py).
+- **Problemas corregidos:**
+  1. **Encaje interior en junta `F02` → `F03` (`Z = 555,0..560,5 mm`):** el antiguo rebaje macho de `0,60 mm` en `F02` solo afectaba a la piel superior/inferior, dejando `0,00 mm` de holgura en las caras de raíz de ala, suelo de bahía (`Y = 200`), raíles de batería, paredes verticales y ménsulas de tapa.
+  2. **Rigidez lateral y torsional en `F02` y `F03`:** las costillas rectas paralelas a `Z` ofrecían poca resistencia a aplastamiento lateral (`±X`) y torsión, dejando las paredes verticales de la bahía (`25 × 100 mm`) sin apoyo transversal.
+- **Solución aplicada (`F02` `~38,0 g` y `F03` `~40,0 g` LW-PLA):**
+  - **Cuello macho 360° completo en `F02` (`Z = 555,0..560,5 mm`, rampa suave `1,20 mm`):** retranqueo uniforme de **`0,60 mm`** en todo el perímetro — piel exterior, raíces de ala (`X = −66,75 / +143,51`), suelo de bahía (`Y = 199,40`), los 2 raíles `FP17` (incluido su chaflán a 45°), paredes verticales y ménsulas de tapa — consiguiendo **`0,15 mm` de holgura real continua en los 360°** dentro de la hembra de `F03`.
+  - **Celosía continua en zigzag `±34–36°` en contrafase (`5` costillas panza + `5 + 5` costillas mejillas en `F02` y `F03`):**
+    - Desplazamiento lateral de solo `0,13–0,14 mm/capa` (0 voladizos en el aire, 0 cruces X).
+    - **Nodos diamante soldados (`0,86–0,88 mm` entre vértices):** las costillas adyacentes sueldan entre sí en cada nodo formando una celosía cerrada triangular resistente a flexión, torsión y aplastamiento lateral.
+    - **Apoyo directo a paredes de bahía y raíles:** la costilla interior de cada mejilla suelda a toda altura (`0,87 mm`) directamente contra la pared vertical de la bahía (`X = 2,88 / 73,88 mm`, `Y = 205..233 mm`), y las costillas exteriores de la panza llegan junto a ambos raíles de batería (`0,98 mm`).
+  - **Colisiones 3D en Fusion 360 (`lumps = 1`):** `0,000000 cm³` en `F02` (`F05`, `FP02`, `FP05`, `FP17`) y en `F03` (`F05`, `FP02`, `FP04`, nuevo `FP08` a ras, `FP16`, `FP17`).
+- **Auditoría OrcaSlicer (`0,45 mm` y `0,42 mm`, *Arachne* y *Classic*, `Bottom = 0` y `Bottom = 2`):**
+  - **`F02` (`522` capas):** `multi = 0`, `travs = 0`, `0` islas perdidas, **`maxOv = 0,32 mm`**.
+  - **`F03` (`557` capas):** `multi = 0`, `travs = 0`, `0` islas perdidas, **`maxOv = 0,46 mm`**.
+
+## 30/11/2026: Rediseño de `FP08` a ras del borde delantero de `F03` (`Z = 666,50 mm`)
+
+- **Script:** [receta/arreglar_fp09_fp08.py](receta/arreglar_fp09_fp08.py) (`UPDATE_FP09 = False`).
+- **Mejora aplicada (`FP08 DER` e `IZQ` — `17,24 × 8,00 × 9,50 mm`, `0,925 cm³`, `~1,15 g` PLA al 100 %):**
+  - Prolongada la pieza hacia delante hasta el plano frontal **`Z = 666,50 mm`** quedando **100 % a ras con el borde delantero del cuello macho de `F03`**, manteniendo intactas las 4 caras de apoyo del cajeado (`Y = 212,0..220,0`, `t = 7,00`, `s = −4,50` y rampa autocentrado 45°), la espalda plana `t = 16,50` y el alojamiento del inserto **HANGLIFE `M3 × D5 × L4`** (`Ø4,30 × 4,60 mm` + chaflán `0,45 mm` + pasante `Ø3,40 mm`).
+  - **Ventajas:** mayor rigidez y superficie de pegado (+42 % volumen) y colocación 100 % intuitiva (deslizar desde la bahía hasta dejar su cara delantera plana completamente a ras de `F03`).
+  - **Impresión sin soportes:** apoya plana sobre `t = 7,00 mm` (`78,1 mm²` en cama `Z = 0`), taladro del inserto 100 % vertical y voladizo máximo de solo `19,2°` desde la vertical.
+  - **Auditoría 3D (`DER` e `IZQ`):** `0,000000 cm³` de colisión frente a `F03` (en posición y deslizando `+2..+15 mm` en `+X`), pared real `0,48 mm` de `F04`, `FP04`, `FP09`, `FP10` (en sitio y deslizando `−20 mm` en `Z`) y `FP16`.
+
 ## 29/11/2026: Refuerzo integral de `F01` — 7+7 costillas longitudinales alineadas piel a piel y ligamento isotrópico `0,79 mm` (0 voladizos, 0 islas en 635 capas)
 
 - **Script:** [receta/costillar_f01_anillo1.py](receta/costillar_f01_anillo1.py).

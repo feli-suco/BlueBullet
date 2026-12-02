@@ -35,8 +35,8 @@ def run(_context: str):
         return r
     def cil(a, b, r): return tm.createCylinderOrCone(P(*a), r / 10, P(*b), r / 10)
 
-    occs = {o.component.name: o for o in root.occurrences}
-    f_master = occs['Fuselaje v3 maestro'].component.bRepBodies.itemByName('Fuselaje v3 macizo')
+    f_occ = [o for o in root.occurrences if 'Fuselaje v3 maestro' in o.component.name][0]
+    f_master = f_occ.component.bRepBodies.itemByName('Fuselaje v3 macizo')
     
     # 1. TUNEL INTERIOR (paredes que entran en el fuselaje de Z=332 a 366)
     z0, dz = 334.0, 0.2
@@ -140,21 +140,21 @@ def run(_context: str):
     # Agujero central O8 mm
     tm.booleanOperation(pieza, cil((O[0], O[1], O[2] - 5.0), (O[0], O[1], O[2] + 10.0), 4.0), DIFF)
 
-    # 5. MEJORA 2 (Imagen 2): Ventana de cables en la pared inferior con forma CURVA (arco autoportante)
-    # IMPORTANTE: Se ubica en Y entre 196.0 y 203.0 (en la pared inferior del tunel).
-    # NO invade la tapa del motor (los agujeros de tornillo mas bajos estan en Y >= 206.9).
-    # Ancho en X: 14.0 mm (XC +- 7.0 mm)
-    # Tramo recto en Z: de Z=332.0 a Z=344.0 mm
-    # Remate superior en arco curvo (cilindro horizontal en Y de R=7.0 mm centrado en Z=344.0 mm, alcanza Z=351.0 mm)
-    W_CABLE_X = 14.0
-    R_ARCO = W_CABLE_X / 2.0  # 7.0 mm
-    Z_RECTO = 344.0
-    
-    # Caja recta en la pared inferior
-    w_cable_rect = box(XC - R_ARCO, XC + R_ARCO, 195.0, 203.2, 330.0, Z_RECTO)
-    # Arco semicircular en la parte superior (eje Y)
-    arco_cable = cil((XC, 195.0, Z_RECTO), (XC, 203.2, Z_RECTO), R_ARCO)
-    tm.booleanOperation(w_cable_rect, arco_cable, UNION)
+    # 5. Ventana de cables en la pared inferior con techo apuntado a 45 deg (100% AUTOPORTANTE, 0 SOPORTES!)
+    #    - Ancho 12.0 mm (XC +- 6.0 mm): sobrado para los 3 cables del motor 2207.5.
+    #    - Tramo recto Z = 332.0 .. 339.5 mm + techo triangular a 45 deg cerrando en Z = 345.5 mm (Z_bed = 13.5 mm).
+    #    - Cierra 1.5 mm ANTES de que nazca la rampa a 45 deg del teton del inserto M3 (Z = 347.0 / Z_bed = 15.0 mm) -> 0 impresion en el aire!
+    W_CABLE_X = 12.0
+    HALF_C = W_CABLE_X / 2.0   # 6.0 mm
+    Z_RECTO = 339.5            # Z_bed = 7.5 mm (3.0 mm por encima de la cara maciza CARA=4.5 mm)
+    Z_APEX = Z_RECTO + HALF_C  # 345.5 mm (Z_bed = 13.5 mm -> 1.5 mm de pared solida antes de la rampa M3 en Z=347.0!)
+
+    w_cable_rect = box(XC - HALF_C, XC + HALF_C, 195.0, 203.2, 330.0, Z_RECTO)
+    # Techo apuntado a 45 deg (rombo rotado 45 deg en plano X-Z recortado a Z >= Z_RECTO)
+    diag_c = W_CABLE_X * k
+    techo_45 = obox((XC, 199.1, Z_RECTO), (k, 0.0, k), (0.0, 1.0, 0.0), diag_c, 8.2, diag_c)
+    tm.booleanOperation(techo_45, box(XC - HALF_C, XC + HALF_C, 195.0, 203.2, Z_RECTO - 0.1, Z_APEX + 0.5), INTER)
+    tm.booleanOperation(w_cable_rect, techo_45, UNION)
     tm.booleanOperation(pieza, w_cable_rect, DIFF)
 
     # Corte plano estricto final en Z=332.0

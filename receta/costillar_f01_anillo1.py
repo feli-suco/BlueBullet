@@ -280,15 +280,26 @@ def run(_context):
         tm.booleanOperation(rb_ab, tm.copy(reg_rad_tun), INTER)
         if rb_ab.volume > 0.0005:
             tm.booleanOperation(cav, rb_ab, UNION)
-        # Arriba del tunel O32 (nacen con rampa 45 deg anclada al techo CURVO exacto del tunel -> 0 salto en L79!)
-        rb_ar = box(xr_c - RAJA / 2.0, xr_c + RAJA / 2.0, Y_TUN, 260.0, 376.5, 446.0)
-        tm.booleanOperation(rb_ar, semi((xr_c, y_tun_top - 0.5, 445.5), (0.0, K, K)), DIFF)
+        # Arriba del tunel O32 y techo del nicho FP05: nacen DIRECTAMENTE EN CAMA (Z=461.5) abiertas al techo del nicho (Y=238.0)
+        # soldadas piel a piel al enrase (LIG_T=0.79 mm) y continuas hasta Z=376.5 -> maxima rigidez sobre la pestana FP05!
+        rb_ar = box(xr_c - RAJA / 2.0, xr_c + RAJA / 2.0, Y_TUN, 260.0, 376.5, Z_CAMA + 1.0)
         tm.booleanOperation(rb_ar, semi((xr_c, y_tun_top - 0.5, 376.5), (0.0, K, -K)), DIFF)
         tm.booleanOperation(rb_ar, tm.copy(reg_rad_tun), INTER)
         if abs(dx_r) < 1.0:
             tm.booleanOperation(rb_ar, tm.copy(gc_guard), DIFF)
         if rb_ar.volume > 0.0005:
             tm.booleanOperation(cav, rb_ar, UNION)
+
+    # H1b) 2 costillas intermedias de refuerzo sobre el nicho FP05 (X = XC +- 3.8 mm, Z = 461.5 -> 438.0 con retirada 45 deg)
+    #      Junto con las 3 anteriores forman un bloque rigido de 5 costillas cada 3.8 mm sobre el techo del nicho FP05!
+    for dx_n in (-3.8, 3.8):
+        xn = XC + dx_n
+        y_tun_n = Y_TUN + math.sqrt(R_TUN * R_TUN - dx_n * dx_n)
+        rb_n = box(xn - RAJA / 2.0, xn + RAJA / 2.0, Y_TUN, 260.0, 438.0, Z_CAMA + 1.0)
+        tm.booleanOperation(rb_n, semi((xn, y_tun_n - 0.5, 438.0), (0.0, K, -K)), DIFF)
+        tm.booleanOperation(rb_n, tm.copy(reg_rad_tun), INTER)
+        if rb_n.volume > 0.0005:
+            tm.booleanOperation(cav, rb_n, UNION)
 
     # H2) 2 COSTILLAS DE REFUERZO GPS EN X = XC +- 13.0 mm (25.38 y 51.38 mm, coincidiendo con los 4 tornillos M2!)
     #     Nacen desde el tunel O32 con rampa 45 deg, respetan 7.2 mm bajo los 4 pozos M2 en todo su recorrido (0 salto en L269!)
