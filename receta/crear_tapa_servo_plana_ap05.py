@@ -153,36 +153,35 @@ def run(_context: str):
     bop(tm, placa, semi(P_INNER, n_up), INTER)
     print(f"Placa plana 0.80 mm: vol={placa.volume:.4f} cm3")
 
-    # 4. Build the EXACT 2 MG90S servo towers from tapa_servo.py (v14), rooted cleanly onto the flat plate!
+    # 4. Build the 2 REINFORCED MG90S servo towers (8.15 x 8.0 mm + buttresses up to M2 screw Y=220.51 + O1.86 teardrop hole!)
     k2 = math.sqrt(0.5)
-    X_OREJA, X_PILAR, X_PIE = -346.5 + 0.3, -341.7, -336.0
-    Y_ALTO, Y_AGUJERO, R_TORN = 223.8, 220.51, 0.80
+    X_OREJA, X_PILAR, X_PIE = -346.5 + 0.3, -338.2, -335.0   # 8.0 mm pilar + 3.2 mm contrafuerte (100% libre de A02 y MG90S!)
+    Y_ALTO, Y_AGUJERO, R_TORN = 223.8, 220.51, 0.93          # O1.86 mm para M2 sin partir la torreta!
     # Upper limit inside wing (same as tapa_servo.py: cx.Hs(0.4) -> 0.4 mm below extrados)
     H_up = tm.copy(H_crop)
     m_up = adsk.core.Matrix3D.create()
-    m_up.translation = V(0, cm(-0.4), 0)  # wait: in receta_ala Hs(+0.4) shifted H by +0.4 in Y -> intrados+0.4!
-    # We clip towers above P_OUTER (strictly >= P_OUTER + 0.1*n_up so they never protrude out the flat bottom!)
-    # and below H_wing extrados (keep inside H_crop!).
+    m_up.translation = V(0, cm(-0.4), 0)
     giro_servo = adsk.core.Matrix3D.create()
     giro_servo.setToRotation(math.atan2(0.05, 1.0), V(1, 0, 0), P(-342.5, 219.75, 356.3))
 
     soportes = None
-    for (z0, z1, zh, lado) in ((339.3, 344.2, 342.38, -1), (368.4, 373.3, 370.34, 1)):
-        zf = z0 - 6.0 if lado < 0 else z1 + 6.0
+    # Caras interiores acercadas 0.25 mm/lado (23.70 mm libres para MG90S) y sobredimensionadas +3.0 mm hacia fuera (8.15 x 8.0 mm!)
+    for (z0, z1, zh, lado) in ((336.30, 344.45, 342.38, -1), (368.15, 376.30, 370.34, 1)):
+        zf = z0 - 1.4 if lado < 0 else z1 + 1.4   # pies dentro de la bahia A02 (Z=334.9..377.7) -> 0.000000 cm3 colision!
         s = box(X_OREJA, X_PILAR, 205.0, Y_ALTO, z0, z1)
         cf = box(X_PILAR - 0.01, X_PIE, 205.0, Y_ALTO, z0, z1)
-        bop(tm, cf, semi((X_PILAR, 217.0, 0.0), (1.0, 1.0, 0.0)), INTER)
+        bop(tm, cf, semi((X_PILAR, Y_AGUJERO, 0.0), (1.0, 1.0, 0.0)), INTER)
         pie = box(X_OREJA, X_PIE, 205.0, Y_ALTO, min(z0, zf), max(z1, zf))
         if lado < 0:
-            bop(tm, pie, semi((0.0, 216.0, z0), (0.0, 1.0, -1.0)), INTER)
+            bop(tm, pie, semi((0.0, Y_AGUJERO, z0), (0.0, 1.0, -1.0)), INTER)
         else:
-            bop(tm, pie, semi((0.0, 216.0, z1), (0.0, 1.0, 1.0)), INTER)
-        bop(tm, pie, semi((X_PILAR, 217.0, 0.0), (1.0, 1.0, 0.0)), INTER)
+            bop(tm, pie, semi((0.0, Y_AGUJERO, z1), (0.0, 1.0, 1.0)), INTER)
+        bop(tm, pie, semi((X_PILAR, Y_AGUJERO, 0.0), (1.0, 1.0, 0.0)), INTER)
         bop(tm, s, cf, UNION)
         bop(tm, s, pie, UNION)
-        # Teardrop M2 hole (45 deg peak upward along +Y / +n_up)
+        # Teardrop M2 hole (O1.86 mm, 45 deg peak upward along +Y / +n_up)
         gota = cil((X_OREJA - 1.0, Y_AGUJERO, zh), (X_PIE + 1.0, Y_AGUJERO, zh), R_TORN)
-        bop(tm, gota, obox(((X_OREJA + X_PIE)/2, Y_AGUJERO + R_TORN*k2, zh), (1,0,0), (0,k2,k2), 14.0, R_TORN, R_TORN), UNION)
+        bop(tm, gota, obox(((X_OREJA + X_PIE)/2, Y_AGUJERO + R_TORN*k2, zh), (1,0,0), (0,k2,k2), 18.0, R_TORN, R_TORN), UNION)
         bop(tm, s, gota, DIFF)
         tm.transform(s, giro_servo)
         # Clip cleanly inside H_crop and strictly above P_OUTER (+0.05 mm inside plate so 100% fused, 0 protrusion!)

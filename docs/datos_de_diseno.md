@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Datos de Diseño y Centro de Gravedad
 
-Última actualización: **02/12/2026** (Versión definitiva v3). Todas las cotas están en **milímetros** salvo indicación contraria.
+Última actualización: **03/12/2026** (Versión definitiva v3). Todas las cotas están en **milímetros** salvo indicación contraria.
 
 ---
 
@@ -35,12 +35,13 @@
 | Zona / Componente | `Z` (mm) | `Y` (mm) | Detalles constructivos v3 |
 |---|---|---|---|
 | **Motor y hélice (*pusher*)** | `309 – 341` | Centro `216,4` | Motor 2207.5 atornillado a `FP01` (`Z = 332,0`), hélice 6×4 a ~12 mm detrás de la cola |
-| **Bancada motor (`FP01`, PETG)** | `332,0 – 366,0` | `200,4 – 234,6` | Cara trasera plana en `Z = 332`; 2 insertos M3 HANGLIFE en `Z = 356` arriba/abajo |
-| **Anillo 1 – Cola (`F01`, LW-PLA)** | `334,6 – 461,5` | `190,9 – 247,1` | 7+7 costillas longitudinales alineadas piel a piel (`LIG_T = 0,79 mm`, 0 voladizos), túnel central `Ø32` (`Y = 217,6`), túnel carbono `Ø8` (`Z = 425`), pasacables servo (`Z = 406,6`), enrase integrado tapa (`Z = 455–461,5`) |
+| **Bancada motor (`FP01`, PETG)** | `332,0 – 362,0` | `200,3 – 234,6` | Aligerada (`9,39 cm³`, `11,4 g` PETG, `0` soportes): cara motor `3,5 mm` con 2 ranuras refrigeración, paredes `1,8 mm` con 6 ventanas 45°, ventana cables 45° (`Z_bed = 12,5 mm`), brida aerodinámica a ras de `F01` con orejas vaciadas y 2 insertos M3 HANGLIFE en `Z = 356` arriba/abajo |
+| **Anillo 1 – Cola (`F01`, LW-PLA)** | `334,6 – 461,5` | `190,9 – 247,1` | Exterior liso a ras en `Z = 461,5` con **hembra `5,5 mm` para camisa `FP19`**, **túneles guía cerrados continuos `Ø8` carbono (`Z = 425`) y pasacables servo (`Z = 406,6`)**, 7+7 costillas + 5 costillas sobre nicho `FP05`, túnel `Ø32` (`Y = 217,6`), `~41,9 g` |
+| **Camisa unión `F01–F02` (`FP19`, PLA)** | `456,0 – 467,0` | `190,8 – 240,3` | Camisa continua en U (`1,00 mm` pared maciza, `4,7 g` PLA, `0` soportes): solapa `5,5 mm` en `F01` + `5,5 mm` en `F02` con `0,15 mm` de holgura perimetral (`0,000000 cm³` colisión) |
 | **GPS (`FP18` TPU + `GEP-M10-DQ`)** | `415 – 445` | `240,0 – 254,8` | 4 pozos romboidales M2 en `F01` (`X = 25,38 / 51,38`, `Z = 418,02 / 442,29`) + 2 costillas de refuerzo + conducto pasacables (`Z = 406,0`) |
 | **Larguero carbono (`C01`)** | **`Z = 425,0`** | **`Y = 217,89`** | Tubo `Ø8 mm` continuo de ala a ala (`X = −369,6 → +446,4 mm`) |
-| **Anillo 2 – Centro (`F02`, LW-PLA)** | `456,0 – 560,5` | `185,3 – 251,0` | Bahía plana `Y = 200`, celosía continua zigzag `±35°` soldada nodo a nodo y a las paredes de bahía (`5` panza + `5+5` mejillas, `0,76–0,79 mm`, `maxOv = 0,32 mm`), cuello macho 360° (`0,60 mm` exterior + raíces + guías interiores), ancho suelo `63 mm` (`X = 6,9..69,9`), paredes interiores `71 mm` (`X = 2,9..73,9`), abertura tapa `64 mm` |
-| **Lengüeta trasera tapa (`FP05`)** | `452,5 – 474,0` | `234,5 – 245,5` | Encaja en el nicho trasero superior de `F01` |
+| **Anillo 2 – Centro (`F02`, LW-PLA)** | `461,5 – 560,5` | `185,3 – 251,0` | Bahía plana `Y = 200`, celosía continua zigzag `±35°` soldada nodo a nodo y a las paredes de bahía (`5` panza + `5+5` mejillas, `0,76–0,79 mm`, `maxOv = 0,43 mm`), **hembra trasera limpia `6 mm` para `FP19`** + **cuello macho delantero 360°** (`0,60 mm` hacia `F03`), ancho suelo `63 mm` (`X = 6,9..69,9`), paredes interiores `71 mm` (`X = 2,9..73,9`), abertura tapa `64 mm` |
+| **Lengüeta trasera tapa (`FP05`)** | `452,5 – 474,0` | `234,5 – 245,5` | Encaja con **`0,25 mm` de ajuste firme** bajo el techo del nicho `F01` (`Y = 238,0`, lengüeta `3,25 mm` + chaflán `45°`) |
 | **Bandeja batería (`FP17`, PLA)** | `480,0 – 598,0` | `205,1 – 214,1` | Apoyada de raíl a raíl (`70,2 mm` ancho), `5,1 mm` libres debajo para velcros/cables, 5 aberturas, carril ESC integrado, tope delantero |
 | **Batería LiPo 4S 1500 mAh** | `~518 – 595` *(corredera 40 mm)* | `207,6 – 242,1` | `77 × 40,5 × 34,5 mm` (~183 g, `5–9 mm` libres bajo tapa `F05`). Permite ajustar CG a lo largo de `FP17` |
 | **ESC 50 A (de pie, lado izq.)** | `~500 – 573` | `207,6 – 235,6` | Carril integrado en `FP17` (`X = 58,1..70,1`, libre bajo el labio superior `X = 70,4` y tapa `F05`) |

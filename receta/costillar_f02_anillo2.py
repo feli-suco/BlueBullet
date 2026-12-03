@@ -9,11 +9,11 @@ def run(_context):
     XC = 38.38
     X_RAIZ_IZQ = -66.75
     X_RAIZ_DER = 2.0 * XC - X_RAIZ_IZQ   # 143.51
-    c1 = 456.0
-    c_hembra = 461.5                      # 5.5 mm de camisa hembra trasera limpia para el macho de F01
+    c1 = 461.50                           # cara trasera plana 100% a ras con F01 (Z=461.50) y F05 (Z=461.80)
+    c_hembra = 467.50                     # 6.0 mm de camisa hembra trasera limpia para la camisa machihembrada FP19 (Z=461.5..467.0)
     c2 = 555.0
     c2_macho = 560.5                      # 5.5 mm de cuello macho delantero (plano en cama Z_stl = 0)
-    z_ramp_start = c2 - 1.20              # rampa suave de 1.20 mm por Loft (0.60 mm en 1.20 mm -> 26.6 deg, 0 voladizos!)
+    z_ramp_start = c2 - 1.20              # rampa suave delantera de 1.20 mm por Loft (0.60 mm en 1.20 mm -> 26.6 deg, 0 voladizos!)
     MACHO_IN = 0.60
     RAJA = 0.08
     LIG = 0.76                            # panza -> +0.14 mm soldadura real en pared 0.45 mm
@@ -120,14 +120,16 @@ def run(_context):
     def mirror_x(b):
         c = tm.copy(b); tm.transform(c, m_refl); return c
 
-    print("1. Construyendo envolvente exterior a2_ext (cuello macho Loft 1.20 mm en 360 deg incluidas raices de ala)...")
+    print("1. Construyendo envolvente exterior a2_ext (boca trasera plana Z=461.5 para FP19 + cuello macho delantero Loft 1.20 mm en 360 deg)...")
     occ_f = root.occurrences.itemByName('Fuselaje v3 maestro:1')
     F_orig = tm.copy(occ_f.component.bRepBodies.itemByName('Fuselaje v3 macizo'))
     # Recortar EXACTAMENTE a X_RAIZ_IZQ..X_RAIZ_DER ANTES de inset_fast para que las raices de ala tambien entren 0.60 mm en F03!
     tm.booleanOperation(F_orig, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, c1 - 2.0, c2_macho + 3.0), INTER)
 
-    b_main = tm.copy(F_orig)
-    tm.booleanOperation(b_main, box(-100.0, 180.0, 150.0, 300.0, c1 - 1.0, z_ramp_start), INTER)
+    b_main_clean = tm.copy(F_orig)
+    tm.booleanOperation(b_main_clean, box(-100.0, 180.0, 150.0, 300.0, c1 - 1.0, z_ramp_start), INTER)
+
+    # Cuello macho DELANTERO (Z = c2 .. c2_macho = 555.0..560.5, Loft suave 1.20 mm en Z = 553.8..555.0)
     lo_macho = tm.copy(F_orig)
     tm.booleanOperation(lo_macho, box(-100.0, 180.0, 150.0, 300.0, z_ramp_start - 1.0, c2_macho + 2.5), INTER)
     b_macho_in = inset_fast(lo_macho, MACHO_IN)
@@ -140,7 +142,7 @@ def run(_context):
     t_comp = temp_occ.component
     bf_t = t_comp.features.baseFeatures.add()
     bf_t.startEdit()
-    tb1 = t_comp.bRepBodies.add(b_main, bf_t)
+    tb1 = t_comp.bRepBodies.add(b_main_clean, bf_t)
     tb2 = t_comp.bRepBodies.add(b_macho_in, bf_t)
     bf_t.finishEdit()
     f1 = [f for f in tb1.faces if abs(f.boundingBox.minPoint.z*10 - z_ramp_start) < 0.05 and abs(f.boundingBox.maxPoint.z*10 - z_ramp_start) < 0.05][0]

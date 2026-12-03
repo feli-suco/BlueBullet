@@ -9,9 +9,9 @@ def run(_context: str):
     XC = 38.38
     O = (XC, 216.4, 332.0)
     Z_BOCA = 332.88       # Boca real del fuselaje en la cola
-    Z1 = 366.0           # Fin del tunel
+    Z1 = 362.0            # Fin del tunel (recortado 4 mm: deja 1.5 mm delante del teton M3 en Z=360.5)
     ANCHO = 40.0
-    PIEL, HOLG, PARED, CARA = 0.56, 0.20, 2.5, 4.5
+    PIEL, HOLG, PARED, CARA = 0.56, 0.20, 1.8, 3.5   # Aligerado: 4 perimetros PETG (1.8 mm) + cara motor 3.5 mm
     Z_INSERTO, R_INSERTO, H_INSERTO, R_TETON = 356.0, 4.3 / 2, 5.0, 4.5
     UNION, DIFF, INTER = (adsk.fusion.BooleanTypes.UnionBooleanType, adsk.fusion.BooleanTypes.DifferenceBooleanType,
                           adsk.fusion.BooleanTypes.IntersectionBooleanType)
@@ -140,22 +140,89 @@ def run(_context: str):
     # Agujero central O8 mm
     tm.booleanOperation(pieza, cil((O[0], O[1], O[2] - 5.0), (O[0], O[1], O[2] + 10.0), 4.0), DIFF)
 
+    # 4B. ALIGERADO Y REFRIGERACION EN CARA MOTOR: 2 ranuras estadio laterales (X = XC +- 14.5 mm, 3.8 x 14.0 mm)
+    #     Quedan fuera del circulo de tornillos (R_max=11.2 mm -> >= 1.4 mm de pared extra) y dentro del tunel interior (+-17.4 mm)
+    for sx in (-1.0, 1.0):
+        rx_c = XC + sx * 14.5
+        r_slot = 1.9   # ancho 3.8 mm
+        h_mid = 5.1    # largo total = 2*5.1 + 3.8 = 14.0 mm (Y = 209.4..223.4)
+        sl = box(rx_c - r_slot, rx_c + r_slot, O[1] - h_mid, O[1] + h_mid, 330.0, 338.0)
+        tm.booleanOperation(sl, cil((rx_c, O[1] - h_mid, 330.0), (rx_c, O[1] - h_mid, 338.0), r_slot), UNION)
+        tm.booleanOperation(sl, cil((rx_c, O[1] + h_mid, 330.0), (rx_c, O[1] + h_mid, 338.0), r_slot), UNION)
+        tm.booleanOperation(pieza, sl, DIFF)
+
     # 5. Ventana de cables en la pared inferior con techo apuntado a 45 deg (100% AUTOPORTANTE, 0 SOPORTES!)
     #    - Ancho 12.0 mm (XC +- 6.0 mm): sobrado para los 3 cables del motor 2207.5.
-    #    - Tramo recto Z = 332.0 .. 339.5 mm + techo triangular a 45 deg cerrando en Z = 345.5 mm (Z_bed = 13.5 mm).
-    #    - Cierra 1.5 mm ANTES de que nazca la rampa a 45 deg del teton del inserto M3 (Z = 347.0 / Z_bed = 15.0 mm) -> 0 impresion en el aire!
+    #    - Tramo recto Z = 332.0 .. 338.5 mm (3.0 mm sobre CARA=3.5) + techo triangular 45 deg cerrando en Z = 344.5 mm (Z_bed = 12.5 mm).
+    #    - Con PARED=1.8 mm la rampa M3 nace en Z = 346.3 mm (Z_bed = 14.3 mm) -> 1.8 mm (9 capas) de pared solida continua!
     W_CABLE_X = 12.0
     HALF_C = W_CABLE_X / 2.0   # 6.0 mm
-    Z_RECTO = 339.5            # Z_bed = 7.5 mm (3.0 mm por encima de la cara maciza CARA=4.5 mm)
-    Z_APEX = Z_RECTO + HALF_C  # 345.5 mm (Z_bed = 13.5 mm -> 1.5 mm de pared solida antes de la rampa M3 en Z=347.0!)
+    Z_RECTO = 338.5            # Z_bed = 6.5 mm (3.0 mm por encima de la cara maciza CARA=3.5 mm)
+    Z_APEX = Z_RECTO + HALF_C  # 344.5 mm (Z_bed = 12.5 mm -> 1.8 mm de pared solida antes de la rampa M3 en Z=346.3!)
 
-    w_cable_rect = box(XC - HALF_C, XC + HALF_C, 195.0, 203.2, 330.0, Z_RECTO)
-    # Techo apuntado a 45 deg (rombo rotado 45 deg en plano X-Z recortado a Z >= Z_RECTO)
+    w_cable_rect = box(XC - HALF_C, XC + HALF_C, 195.0, 204.0, 330.0, Z_RECTO)
     diag_c = W_CABLE_X * k
-    techo_45 = obox((XC, 199.1, Z_RECTO), (k, 0.0, k), (0.0, 1.0, 0.0), diag_c, 8.2, diag_c)
-    tm.booleanOperation(techo_45, box(XC - HALF_C, XC + HALF_C, 195.0, 203.2, Z_RECTO - 0.1, Z_APEX + 0.5), INTER)
+    techo_45 = obox((XC, 199.5, Z_RECTO), (k, 0.0, k), (0.0, 1.0, 0.0), diag_c, 9.0, diag_c)
+    tm.booleanOperation(techo_45, box(XC - HALF_C, XC + HALF_C, 195.0, 204.0, Z_RECTO - 0.1, Z_APEX + 0.5), INTER)
     tm.booleanOperation(w_cable_rect, techo_45, UNION)
     tm.booleanOperation(pieza, w_cable_rect, DIFF)
+
+    # Helper: ventana hexagonal alargada 100% autoportante a 45 deg en Z (0 soportes!)
+    def hex_window_yz(x0, x1, yc, half_y, z_s0, z_s1):
+        # Recto en Z=[z_s0, z_s1] + puntas a 45 deg abajo (z_s0 - half_y) y arriba (z_s1 + half_y)
+        w_b = box(x0, x1, yc - half_y, yc + half_y, z_s0, z_s1)
+        d = (2.0 * half_y) * k
+        cx = (x0 + x1) / 2.0; lx = abs(x1 - x0)
+        top_v = obox((cx, yc, z_s1), (0.0, k, k), (1.0, 0.0, 0.0), d, lx, d)
+        tm.booleanOperation(top_v, box(x0 - 0.5, x1 + 0.5, yc - half_y, yc + half_y, z_s1 - 0.1, z_s1 + half_y + 0.5), INTER)
+        bot_v = obox((cx, yc, z_s0), (0.0, k, k), (1.0, 0.0, 0.0), d, lx, d)
+        tm.booleanOperation(bot_v, box(x0 - 0.5, x1 + 0.5, yc - half_y, yc + half_y, z_s0 - half_y - 0.5, z_s0 + 0.1), INTER)
+        tm.booleanOperation(w_b, top_v, UNION)
+        tm.booleanOperation(w_b, bot_v, UNION)
+        return w_b
+
+    def hex_window_xz(xc_w, half_x, y0, y1, z_s0, z_s1):
+        w_b = box(xc_w - half_x, xc_w + half_x, y0, y1, z_s0, z_s1)
+        d = (2.0 * half_x) * k
+        cy = (y0 + y1) / 2.0; ly = abs(y1 - y0)
+        top_v = obox((xc_w, cy, z_s1), (k, 0.0, k), (0.0, 1.0, 0.0), d, ly, d)
+        tm.booleanOperation(top_v, box(xc_w - half_x, xc_w + half_x, y0 - 0.5, y1 + 0.5, z_s1 - 0.1, z_s1 + half_x + 0.5), INTER)
+        bot_v = obox((xc_w, cy, z_s0), (k, 0.0, k), (0.0, 1.0, 0.0), d, ly, d)
+        tm.booleanOperation(bot_v, box(xc_w - half_x, xc_w + half_x, y0 - 0.5, y1 + 0.5, z_s0 - half_x - 0.5, z_s0 + 0.1), INTER)
+        tm.booleanOperation(w_b, top_v, UNION)
+        tm.booleanOperation(w_b, bot_v, UNION)
+        return w_b
+
+    # 6. ALIGERADO PAREDES LATERALES (X = XC +- 20 mm): 2 grandes ventanas 45 deg (15 x 19.5 mm) -> 0 soportes + ventilacion!
+    #    Z = 339.0 .. 358.5 mm (3.5 mm sobre CARA=3.5 y 3.5 mm bajo Z1=362.0), Y = 216.4 +- 7.5 mm
+    for sx in (-1.0, 1.0):
+        x_w = XC + sx * 19.0
+        w_lat = hex_window_yz(x_w - 4.0, x_w + 4.0, O[1], 7.5, 346.5, 351.0)
+        tm.booleanOperation(pieza, w_lat, DIFF)
+
+    # 7. ALIGERADO TECHO Y SUELO: 4 ventanas rombo 45 deg (7.0 x 18.0 mm) a izq/der de los tetones M3
+    #    X = XC +- [8.2, 15.2] (deja 3.7 mm al teton M3 +-4.5, 2.2 mm a ventana cables +-6.0 y 2.2 mm a esquina interior +-17.4)
+    #    Z = 340.0 .. 358.0 mm (4.5 mm sobre CARA=3.5 y 4.0 mm bajo Z1=362.0)
+    for sx in (-1.0, 1.0):
+        xc_w = XC + sx * 11.7   # half_x = 3.5 mm -> [8.2, 15.2]
+        # Pared superior (Y > 226)
+        w_top = hex_window_xz(xc_w, 3.5, 226.0, 240.0, 343.5, 354.5)
+        tm.booleanOperation(pieza, w_top, DIFF)
+        # Pared inferior (Y < 207)
+        w_bot = hex_window_xz(xc_w, 3.5, 195.0, 207.0, 343.5, 354.5)
+        tm.booleanOperation(pieza, w_bot, DIFF)
+
+    # 8. ALIGERADO OREJAS EXTERIORES DE LA BRIDA (|X - XC| > 20.5 mm):
+    #    Vaciado interior de Z = 333.3 .. 335.5 mm respetando un borde perimetral de 1.8 mm y una lamina trasera cerrada de 1.3 mm en Z=332.0..333.3
+    #    -> exterior 100% aerodinamico y enrasado con F01, imprime plano en Z=0 sin soportes!
+    flange_in = inset(flange, 1.8)
+    for sx in (-1.0, 1.0):
+        x_ear0 = (XC + 20.5) if sx > 0 else -100.0
+        x_ear1 = 180.0 if sx > 0 else (XC - 20.5)
+        p_ear = box(x_ear0, x_ear1, 190.0, 245.0, 333.3, 336.0)
+        tm.booleanOperation(p_ear, tm.copy(flange_in), INTER)
+        if p_ear.volume > 0.0005:
+            tm.booleanOperation(pieza, p_ear, DIFF)
 
     # Corte plano estricto final en Z=332.0
     tm.booleanOperation(pieza, box(-200.0, 200.0, 100.0, 350.0, 200.0, 332.0), DIFF)

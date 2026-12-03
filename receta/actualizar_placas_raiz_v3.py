@@ -12,10 +12,10 @@ def run(_context):
     X_FUS = X_RAIZ + PLACA   # -66.75: cara de pegado contra F01/F02/F03 (LW-PLA)
     X_TORN = -63.70          # Eje exacto de las marcas conicas bajo F01 y F03
 
-    # Agujeros pasantes (tubo O8 y conector servo — identicos a placas_raiz.py)
+    # Agujeros pasantes (tubo O8 y conector servo 9.4 x 4.2 mm: 100% concentrico con F01 9.8 x 4.4 mm y pared >= 1.0 mm arriba)
     TUBO8 = (217.89, 425.0, 8.2 / 2.0)
     C0, C1 = (-344.85, 220.7, 356.3), (-66.0, 217.2, 407.2)
-    CON_ANCHO, CON_ALTO, CON_HOLG = 10.0, 5.0, 0.3
+    CON_ANCHO, CON_ALTO, CON_HOLG = 8.8, 3.6, 0.3
 
     # 2 cajas por lado: trasera en F01 (Z=440, Yc=218.58) y delantera en F03 (Z=600, Yc=219.46)
     CAJAS = [(440.0, 218.58), (600.0, 219.46)]
@@ -238,7 +238,7 @@ def run(_context):
     cam.eye = P(-64.5, 224.0, 632.0)
     cam.upVector = V(0, 1, 0)
     vp.camera = cam; vp.refresh()
-    vp.saveAsImageFile(r'C:\Users\felip\.gemini\antigravity\brain\98f6aafa-72d9-4173-b7a2-7f76a5cd1a2c\placas_raiz_v3_seccion.png', 1400, 950)
+    vp.saveAsImageFile(r'C:\Users\felip\.gemini\antigravity\brain\c28387ec-ac7b-49b3-848b-004d327f9ffa\placas_raiz_v3_seccion.png', 1400, 950)
 
     # Vista 3D despiezada (AP01 desplazada -12 mm para ver el bloque verde con inserto y el cajetin rojo abierto!)
     tmp_vis.deleteMe()
@@ -253,7 +253,7 @@ def run(_context):
     cam.eye = P(-40.0, 250.0, 645.0)
     cam.upVector = V(0, 1, 0)
     vp.camera = cam; vp.refresh()
-    vp.saveAsImageFile(r'C:\Users\felip\.gemini\antigravity\brain\98f6aafa-72d9-4173-b7a2-7f76a5cd1a2c\placas_raiz_v3_despiece.png', 1400, 950)
+    vp.saveAsImageFile(r'C:\Users\felip\.gemini\antigravity\brain\c28387ec-ac7b-49b3-848b-004d327f9ffa\placas_raiz_v3_despiece.png', 1400, 950)
 
     tmp_vis2.deleteMe()
     occ_top.isLightBulbOn = True

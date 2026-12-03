@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Lista de Impresión y Ajustes
 
-Última actualización: **02/12/2026** (Versión definitiva v3).
+Última actualización: **03/12/2026** (Versión definitiva v3).
 
 Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **orientados en posición de impresión (`Z = 0` sobre la cama)** y auditados en **OrcaSlicer / Anycubic Slicer Next** (generadores *Arachne* y *Classic*). **No gires ninguna pieza y no se requiere ningún modificador (`R100`/`S3`/`S4`).**
 
@@ -30,8 +30,8 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 
 | ID | Archivo STL | Cant. | Medidas en cama (mm) | Peso est. (g) | Notas de impresión |
 |---|---|---:|---|---:|---|
-| **F01** | `F01. Fuselaje Anillo 1 - Cola (LW-PLA costillado).stl` | 1 | `210,3 × 56,1 × 126,9` | ~41 | Cara delantera (macho) en cama. 7+7 costillas longitudinales alineadas + **5 costillas desde Capa 1 sobre nicho `FP05`** (`0,79 mm`, 0 voladizos), 4 pozos M2 + pasacables GPS (abrir membranas con cúter). Imprimir con `Bottom = 0` + Brim 5 mm |
-| **F02** | `F02. Fuselaje Anillo 2 - Centro (LW-PLA costillado).stl` | 1 | `210,3 × 65,7 × 104,5` | ~38 | Cuello macho 360° (`0,60 mm` exterior + guías interiores), celosía zigzag `±35°` soldada nodo a nodo y a las paredes de bahía (`0,76–0,79 mm`, `maxOv = 0,32 mm`). Imprimir con `Bottom = 0` + Brim 5 mm |
+| **F01** | `F01. Fuselaje Anillo 1 - Cola (LW-PLA costillado).stl` | 1 | `210,3 × 56,1 × 126,9` | ~42 | Cara delantera lisa a ras en `Z = 461,5` (hembra `5,5 mm` para camisa `FP19`), **túneles cerrados continuos `Ø8` carbono y pasacables servo**, 7+7 costillas + **5 costillas sobre nicho `FP05`** (`maxOv = 0,69 mm`), 4 pozos M2 + pasacables GPS. **Imprimir con `Bottom = 0` + Brim 5 mm** |
+| **F02** | `F02. Fuselaje Anillo 2 - Centro (LW-PLA costillado).stl` | 1 | `210,3 × 65,7 × 99,0` | ~37,5 | Cara trasera hembra limpia `6 mm` para camisa `FP19` + cuello macho delantero 360° hacia `F03`, celosía zigzag `±35°` soldada nodo a nodo y a las paredes de bahía (`0,76–0,79 mm`, `maxOv = 0,43 mm`). Imprimir con `Bottom = 0` + Brim 5 mm |
 | **F03** | `F03. Fuselaje Anillo 3 - Delantero (LW-PLA costillado).stl` | 1 | `210,3 × 70,1 × 111,5` | ~40 | Cuello delantero liso, celosía zigzag `±34°` soldada nodo a nodo y a las paredes de bahía (`0,76–0,79 mm`, `maxOv = 0,46 mm`) y bolsillos `FP08`. Imprimir con `Bottom = 0` + Brim 5 mm |
 | **F04** | `F04. Morro desmontable (LW-PLA costillado).stl` | 1 | `138,9 × 72,7 × 79,5` | ~16 | Punta delantera plana en cama (`Bottom = 0` + Brim 5 mm). Costillas y carriles `FP10` por pliegue doble directo desde la piel (`0,08 mm`, 100 % fusionados) + conos laterales para `FP09` |
 | **F05** | `F05. Tapa bahia superior (LW-PLA costillado).stl` | 1 | `75,2 × 23,5 × 197,8` | ~19,4 | De pie (`197,8 mm` alto). 13 costillas verticales de techo (`72–90°`) + 6 horizontales de falda (`90°`), ranura estrecha `0,04 mm` y ligamento `0,74 mm` (fusión `+0,16 mm` a `0,45 mm`, 0 fallos de `0,42` a `0,50 mm`, `maxOv = 0,38 mm`). **Usar `Slice gap closing radius = 0` + Brim 8 mm** |
@@ -42,10 +42,10 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 
 | ID | Archivo STL | Mat. | Cant. | Medidas en cama (mm) | Relleno | Notas |
 |---|---|---|---:|---|---:|---|
-| **FP01** | `FP01. Bancada motor (PETG).stl` | **PETG** | 1 | `64,2 × 34,2 × 34,0` | 45–50 % *(Gyroid, 4–5 paredes)* | Cara trasera plana en cama (`0` soportes: ventana cables con techo 45° cerrada en `Z = 13,5 mm` antes de la rampa M3). Brim 8 mm, cama 80 °C, vent. 20–30 %. Lleva 2 insertos M3 HANGLIFE |
+| **FP01** | `FP01. Bancada motor (PETG).stl` | **PETG** | 1 | `64,3 × 34,3 × 30,0` | 45 % *(Gyroid, 4 paredes)* | **Aligerada (`11,4 g` PETG, `−39 %` peso)**, cara trasera plana en cama (`0` soportes: 6 ventanas 45° + ventana cables 45° cerrada en `Z = 12,5 mm` + 2 ranuras refrigeración + orejas vaciadas). Brim 8 mm, cama 80 °C, vent. 20–30 %. Lleva 2 insertos M3 HANGLIFE |
 | **FP02** | `FP02. Placas raiz fuselaje izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `259,3 × 31,2 × 9,6` | 30 % | Colocar en diagonal si tu cama es de 250 mm (`259,3 mm` de largo) |
 | **FP04** | `FP04. Pletina frontal cierre tapa (PLA).stl` | PLA | 1 | `75,6 × 23,3 × 7,9` | 30 % | Apoya plana |
-| **FP05** | `FP05. Lengueta trasera tapa (PLA).stl` | PLA | 1 | `21,5 × 11,0 × 18,8` | 50 % | Tope trasero de `F05` |
+| **FP05** | `FP05. Lengueta trasera tapa (PLA).stl` | PLA | 1 | `21,5 × 11,0 × 18,8` | 50 % | Tope trasero de `F05`, lengüeta engrosada a `3,25 mm` (`0,25 mm` de ajuste firme bajo `F01` + chaflán de entrada `45°`) |
 | **FP06** | `FP06. Caja guia pestillo tapa (PLA).stl` | PLA | 1 | `21,0 × 43,4 × 9,6` | 30 % | Aloja muelle `Ø4,5 × 20 mm` |
 | **FP07** | `FP07. Pestillo deslizante muelle O4.5 (PLA).stl` | PLA | 1 | `36,3 × 10,8 × 12,0` | 50 % | Orientado para máxima resistencia a cizalladura |
 | **FP08** | `FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `17,2 × 8,0 × 9,5` | 100 % | 1 inserto M3 HANGLIFE por pieza. Cara delantera plana **a ras del borde de `F03`** (`Z = 666,5`) para colocación intuitiva y mayor rigidez; imprime plano en `Z = 0` sin soportes |
@@ -59,6 +59,7 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 | **FP16** | `FP16. Bandeja Matek F405-Wing V2 (PLA).stl` | PLA | 1 | `76,4 × 57,7 × 28,4` | 25 % | 3 paredes para elasticidad ideal de los 2 clips |
 | **FP17** | `FP17. Bandeja bateria (PLA).stl` | PLA | 1 | `70,2 × 118,0 × 9,0` | 25 % | 100 % plana en cama (`0` puentes, `0` soportes). Apoya de raíl a raíl (`Y = 205,1`) dejando `5,1 mm` libres debajo para velcros y cables |
 | **FP18** | `FP18. Soporte GPS GEP-M10-DQ (TPU).stl` | **TPU** | 1 | `31,6 × 30,1 × 10,7` | 20 % | Orejetas planas apoyadas en `Z = 0`, 4 taladros M2 |
+| **FP19** | `FP19. Camisa machihembrada F01-F02 (PLA).stl` | PLA | 1 | `209,1 × 49,5 × 11,0` | 100 % *(3 paredes)* | **Camisa de unión 360° (`4,7 g` PLA, `0` soportes):** solapa `5,5 mm` en `F01` + `5,5 mm` en `F02` (`1,0 mm` pared maciza, `0,15 mm` holgura) |
 
 *(Nota: `FP03` se eliminó en v3 al integrarse el enrase de la tapa directamente en `F01`.)*
 
@@ -84,7 +85,7 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 | **AP01** | `AP01. Placas raiz ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `258,7 × 31,1 × 12,0` | 30 % | Colocar en diagonal en cama de 250 mm. Alojan 2 tuercas M3 cada una |
 | **AP02** | `AP02. Clips centrales elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `10,1 × 7,8 × 4,8` | 100 % | Refuerzo central de bisagra |
 | **AP04** | `AP04. Patillas elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `6,0 × 21,3 × 15,1` | 100 % | Apoya plana sobre su base (`Z = 0`). 1 agujero central `Ø1,60 mm` |
-| **AP05** | `AP05. Tapa servo ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `65,5 × 61,0 × 12,1` | 100 % *(3–4 paredes)* | **Capa `0,16 mm` recomendada** (`5` capas = `0,80 mm` exactos). Placa 100 % plana en cama (`Z = 0`), torres del MG90S macizas hacia arriba |
+| **AP05** | `AP05. Tapa servo ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `65,5 × 61,0 × 12,2` | **100 % *(5–6 paredes)*** | **Capa `0,16 mm` y 100 % macizo (`5–6` paredes, `~5,7 g`)** para máxima resistencia al atornillar. Torretas reforzadas `8,15 × 8,0 mm` (`23,7 mm` libres), contrafuertes hasta `Y = 220,5` y taladros M2 `Ø1,86 mm`, `0` soportes |
 | **AP06** | `AP06. Cuña refuerzo bisagra A01 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `27,2 × 5,7 × 10,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra interior `C02` dentro del hueco trasero de `A01` |
 | **AP07** | `AP07. Cuña refuerzo bisagra A06 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `15,3 × 4,5 × 8,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra exterior `C02` dentro de la boca trasera abierta de `A06` |
 

@@ -2,6 +2,49 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 03/12/2026: Refuerzo de torretas en `AP05` (tapa servo ala `MG90S`, PLA 100 %)
+
+- **Script:** [receta/crear_tapa_servo_plana_ap05.py](receta/crear_tapa_servo_plana_ap05.py).
+- **Problema corregido:** al atornillar el servo `MG90S`, una torreta podía partirse por la tensión del tornillo M2 en el taladro `Ø1,60 mm` y por poca sección lateral/trasera.
+- **Solución aplicada (`AP05 IZQ / DER` — `65,5 × 61,0 × 12,2 mm`, `5,7 g` PLA al 100 % con `0,16 mm` y `5–6` paredes, `0` soportes):**
+  1. **Caras interiores acercadas `0,50 mm` en total (`0,25 mm/lado`):** `Z = 344,20 → 344,45` y `368,40 → 368,15` (`23,70 mm` entre apoyos, ajuste perfecto del `MG90S`).
+  2. **Torretas sobredimensionadas a `8,15 × 8,0 mm` (`+3,0 mm` en `±Z` hacia fuera: `336,30..344,45` y `368,15..376,30`; `+3,5 mm` en `+X` detrás hasta `X_PILAR = −338,2`)** con contrafuertes subidos hasta abrazar toda la altura del tornillo M2 (`Y = 220,51`, pies recortados a `Z = 334,9..377,7` y `X_PIE = −335,0`).
+  3. **Taladro en gota M2 ampliado de `Ø1,60 mm` (`R = 0,80`) → `Ø1,86 mm` (`R = 0,93 mm`):** rosca firme en PLA sin rajar la torreta.
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer:** `0,000000 cm³` de colisión de las torretas frente a `MG90S` y `A02`; imprimir en **PLA 100 % relleno (`5–6` paredes) a `0,16 mm`**, `0` soportes.
+
+## 03/12/2026: Machihembrado 360° `F01 ↔ F02` con camisa `FP19` (PLA `1,0 mm`, `4,7 g`) + túneles guía cerrados `Ø8` y servo intactos en `F01` + ajuste firme `FP05` (`0,25 mm`)
+
+- **Scripts:** [receta/crear_fp19_camisa.py](receta/crear_fp19_camisa.py), [receta/arreglar_fp05.py](receta/arreglar_fp05.py), [receta/costillar_f02_anillo2.py](receta/costillar_f02_anillo2.py) y [receta/costillar_f01_anillo1.py](receta/costillar_f01_anillo1.py).
+- **Problemas corregidos:**
+  1. **Colisión en junta `F01 ↔ F02` (`Z = 456,0..461,5 mm`):** el antiguo cuello macho delantero de `F01` y sus costillas invadían el suelo de bahía (`Y = 200,0`), raíles `FP17`, paredes (`X = 2,88 / 73,88`) y ménsulas de `F02`, obligando a recortar costillas tras imprimir.
+  2. **Holgura excesiva de `FP05` en el nicho de `F01`:** había `1,00 mm` de hueco vertical (`Y = 237,00` vs techo `Y = 238,00`), dejando floja la tapa trasera.
+- **Soluciones aplicadas:**
+  - **Nueva pieza `FP19. Camisa machihembrada F01-F02 (PLA)` (`209,1 × 49,5 × 11,0 mm`, `4,7 g` PLA, `3` paredes, `0` soportes):** camisa continua en U de pared **`1,00 mm` maciza** (`Z = 456,0..467,0 mm`: solapa `5,5 mm` dentro de `F01` + `5,5 mm` dentro de `F02`) con `0,60 mm` de retranqueo exterior (`0,15 mm` de holgura real de pegado en todo el perímetro de panza, mejillas y raíces, `~45 cm²` de superficie de pegado) y abierta arriba en el hueco de la tapa (`Y ≥ 234,0`).
+  - **`F01 v5` (`~41,9 g` LW-PLA, `635` capas):** cara delantera lisa a ras en `Z = 461,50 mm` (sin escalón `enrase_tapa`) conservando **100 % íntegros** el alma horizontal `Y = 217,6`, el **túnel cerrado continuo `Ø8` carbono (`Z = 425`)**, el **túnel cerrado continuo pasacables servo (`Z = 406,6`)**, las **7+7 costillas** y las **5 costillas sobre el nicho `FP05`**. Solo en los primeros `5,5 mm` (`Z = 456..461,5`) las costillas se retranquean limpiamente a `42°` hasta `2,25 mm` de la piel (`0,20 mm` de holgura interior real para `FP19`) y la raja de continuidad pasa al techo (`X = XC − 10,0`, `0,06 mm`, dejando la panza sin costura). `lumps = 1`, **`0,000000 cm³` de colisión en los 8 chequeos** (incluida `FP19` vs piel `0,45 mm` y vs costillas/alma), `travs = 0`, `maxOv = 0,69 mm`.
+  - **`F02` (`~37,5 g` LW-PLA, `495` capas):** cara trasera plana en `Z = 461,50 mm` a ras de `F01` y `F05` con `6,0 mm` de hembra trasera libre de costillas (`Z = 461,5..467,5 mm`) donde **`FP19` entra con `0,000000 cm³` de colisión** y `7,7 mm` libres bajo el suelo de bahía `Y = 200`; cuello macho delantero `F02 → F03` y celosía zigzag `±35°` intactos. `lumps = 1`, `travs = 0`, `maxOv = 0,43 mm`.
+  - **`FP05` (`2,79 cm³`, PLA, `0` soportes):** lomo de la lengüeta subido de `Y = 237,00 → 237,75 mm` (**`0,25 mm` de ajuste firme**, grosor `3,25 mm`) + chaflán de entrada `0,45 mm × 45°`. Colisión `0,000000 cm³` vs `F01` y `F05`.
+
+## 03/12/2026: Ajuste del óvalo pasacables servo en placas raíz `FP02` y `AP01` (`10,6 × 5,6 → 9,4 × 4,2 mm`)
+
+- **Script:** [receta/actualizar_placas_raiz_v3.py](receta/actualizar_placas_raiz_v3.py).
+- **Problema corregido:** el óvalo de `10,6 × 5,6 mm` dejaba solo `0,22 mm` de pared superior en `FP02` (`0,35 mm` en `AP01`), por debajo del ancho de boquilla `0,42 mm`, dejando un hueco abierto al laminar.
+- **Solución aplicada (solo `FP02` y `AP01` `IZQ/DER`, sin tocar `F01` ni `A01`):**
+  - Reducido el óvalo a **`9,4 × 4,2 mm`** en el mismo centro exacto (`Y = 217,24`, `Z = 406,61`, 100 % concéntrico con el túnel `9,8 × 4,4 mm` de `F01`, `+1,6 mm` de holgura para conector servo JR de `7,8 × 2,6 mm`).
+  - Pared mínima superior aumentada a **`0,86 mm` en `FP02`** y **`1,00 mm` en `AP01`** (`2` perímetros macizos cerrados incluso con generador *Classic* a `0,42 mm`).
+  - **Auditoría Fusion 360:** `0,000000 cm³` de colisión en las 10 comprobaciones frente a `F01`, `F02`, `F03`, `A01` y deslizamiento `AP01 ↔ FP02`.
+
+## 03/12/2026: Aligerado integral de `FP01` (bancada motor PETG) — `−39 %` de peso (`11,4 g`), 0 soportes y refrigeración mejorada
+
+- **Script:** [receta/bancada_motor.py](receta/bancada_motor.py).
+- **Objetivo:** reducir peso en el extremo de cola (`Z = 332–362 mm`, máxima palanca sobre el CG) manteniendo 100 % intacto el encaje exterior en `F01`, ambos insertos M3 en `Z = 356,0 mm` y la impresión en PETG sin soportes.
+- **Solución aplicada (`FP01` — `64,3 × 34,3 × 30,0 mm`, `9,385 cm³` frente a `15,392 cm³`, **`11,4 g` PETG**, ahorro real `~7 g`):**
+  1. **Paredes del túnel `PARED`: `2,5 → 1,8 mm`** (`4` perímetros macizos de PETG de `0,45 mm`).
+  2. **2 ventanas hexagonales a `45°` en paredes laterales** (`15,0 × 19,5 mm`) y **4 ventanas rombo a `45°` en techo y suelo** (`7,0 × 18,0 mm`, respetando `≥ 3,7 mm` alrededor de los tetones M3 y `2,2 mm` junto a la ventana pasacables).
+  3. **Cara frontal motor `CARA`: `4,5 → 3,5 mm`** + **2 ranuras estadio de refrigeración (`3,8 × 14,0 mm`)** fuera del círculo de tornillos `16×19 mm`.
+  4. **Ventana pasacables inferior ajustada (`Z_bed = 6,5 → 12,5 mm`)**: cierra `1,8 mm` (9 capas macizas) antes del arranque de la rampa M3 (`Z_bed = 14,3 mm`).
+  5. **Recorte de longitud muerta (`Z1: 366 → 362 mm`)** (`1,5 mm` de aro macizo por delante del tetón M3) y **vaciado interior en las orejas de la brida** (`2,55 → 1,30 mm`, manteniendo la cara exterior aerodinámica 100 % cerrada y enrasada con `F01`).
+- **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (`0,20 mm`, `4` paredes, `45 %` Gyroid, `0` soportes):** `0,000000 cm³` de colisión frente a `F01`, `150` capas, `11,4 g` PETG, todos los techos de ventanas y rampas M3 100 % autoportantes a `≤ 45°`.
+
 ## 02/12/2026: Rediseño completo del costillado de `F05` (tapa superior) — 0 fallos hasta `0,50 mm` y doble pared unida (`RAJA = 0,04 mm`, `LIG = 0,74 mm`)
 
 - **Script:** [receta/costillar_f05_tapa.py](receta/costillar_f05_tapa.py).
