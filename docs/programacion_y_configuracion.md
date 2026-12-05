@@ -13,7 +13,7 @@
 | Receptor | GEPRC ELRS GemX C3, 915 MHz y 2.4 GHz (dos antenas en T, una por banda) |
 | Variador (ESC) | BLHeli 50 A con UBEC de 5 A |
 | Motor y hélice | Axisflying Bando 2207.5 1860 KV, hélice 6×4 montada detrás (*pusher*) |
-| Vídeo | DJI O3 / O4 Air Unit (en trineo `FP10`) |
+| Vídeo | DJI O4 Air Unit Pro (en trineo `FP10`) |
 | GPS | GEPRC GEP-M10-DQ (en soporte TPU `FP18`, brújula sin usar) |
 | Servos | 2× MG90S (en tapas desmontables `AP05` + patillas `AP04`, relación 1:1) |
 | Emisora | RadioMaster, con EdgeTX |

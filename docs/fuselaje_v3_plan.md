@@ -26,15 +26,15 @@ Respecto al fuselaje v1 (en mitades izquierda/derecha `A/A'`, `B/B'`, con imanes
 3. **`F03. Fuselaje Anillo 3 - Delantero` (`Z = 555,0 → 666,5`)**:
    - Continuación de la bahía, bolsillos laterales `FP08` (`Y = 211,8..220,2`, `Z = 630,7..666,5`) aprovechados tanto para los soportes M3 del morro como para los clips elásticos de la bandeja Matek `FP16`.
 4. **`F04. Morro desmontable` (`Z = 660,0 → 739,5`)**:
-   - Aloja el trineo DJI O3/O4 (`FP10`), conos laterales avellanados a 45° para `FP09` y abertura superior para la rejilla `FP11`.
+   - Aloja el trineo DJI O4 Pro (`FP10`), conos laterales avellanados a 45° para `FP09` y abertura superior para la rejilla `FP11`.
 5. **`F05. Tapa bahía superior` (`Z = 461,8 → 659,6`)**:
    - Base 100 % plana en cama, 5 costillas longitudinales internas y ranura superior para el botón del pestillo `FP07`.
 
 ### Piezas Auxiliares (`01B` — PETG, PLA y TPU)
-- **Propulsión**: **`FP01`** Bancada motor (PETG, cara plana en `Z = 332`, 2 insertos M3 HANGLIFE en `Z = 356`).
+- **Propulsión**: **`FP01`** Bancada motor (PETG, cara plana en `Z = 332`, 2 insertos térmicos de latón `M3 × Ø5 × L4 mm` en `Z = 356`).
 - **Unión de alas**: **`FP02`** Placas raíz fuselaje (2× PLA, con ventanas para los cajetines de `AP01`).
 - **Cierre de tapa**: **`FP04`** Pletina frontal, **`FP05`** Lengüeta trasera, **`FP06`** Caja guía y **`FP07`** Pestillo deslizante con muelle `Ø4,5 × 20 mm`.
-- **Fijación del morro**: **`FP08`** Soportes inserto M3 autocentrados en esquina a 45° (2× PLA, insertos HANGLIFE `M3×D5×L4`) + **`FP09`** Refuerzos cónicos interiores (2× PLA).
+- **Fijación del morro**: **`FP08`** Soportes inserto M3 autocentrados en esquina a 45° (2× PLA, insertos térmicos de latón `M3 × Ø5 × L4 mm`) + **`FP09`** Refuerzos cónicos interiores (2× PLA).
 - **Sistema FPV DJI**: **`FP10`** Trineo FPV unificado, **`FP11`** Rejilla superior, **`FP12`** Orejeta M2, **`FP13`** Tapa frontal aerodinámica cámara, **`FP14A/B`** Vainas antenas a 45° y **`FP15`** Pestaña delantera.
 - **Bandejas internas**: **`FP16`** Bandeja Matek F405-Wing V2 (4× M2 desde abajo + 2 clips elásticos desmontables desde arriba en los rebajes `FP08`) y **`FP17`** Bandeja batería aligerada (5 aberturas, 2 túneles velcro `20 mm`, tope delantero anti-impacto).
 - **GPS**: **`FP18`** Soporte GPS GEP-M10-DQ en **TPU** adaptado a 4× tornillos M2.
@@ -47,4 +47,4 @@ Respecto al fuselaje v1 (en mitades izquierda/derecha `A/A'`, `B/B'`, con imanes
 - **Ligamento mínimo `0,70 – 0,85 mm`** entre costillas internas y piel exterior (evita cierre de celdas y pinch-off).
 - **Voladizo máximo `≤ 45°`**: toda costilla o cavidad nace apoyada en la cama, sobre otra costilla o en rampa progresiva a 45°.
 - **Tornillería directa sin insertos donde procede**: pozos romboidales de `1,45 × 1,45 mm` con cuña triangular a 45° en `A02` (tapas servo) y `F01` (soporte GPS TPU).
-- **Insertos térmicos unificados**: solo 4 insertos en todo el avión, todos **HANGLIFE `M3 × D5 × L4`** (`Ø4,30 mm`), en `FP01` (2×) y `FP08` (2×).
+- **Insertos térmicos unificados**: solo 4 insertos en todo el avión, todos de latón **`M3 × Ø5 × L4 mm`** (`Ø4,30 mm`), en `FP01` (2×) y `FP08` (2×).

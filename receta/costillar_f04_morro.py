@@ -181,9 +181,9 @@ def run(_context):
     tm.booleanOperation(morro_base, mirror_x(pl_sup_izq), DIFF)
 
     # =========================================================================
-    # 4. COSTILLADO PROFUNDO HASTA PAREDES DE BANDEJA, DJI O3 Y CAMARA (IDENTICO AL APROBADO!)
+    # 4. COSTILLADO PROFUNDO HASTA PAREDES DE BANDEJA, DJI O4 PRO Y CAMARA (IDENTICO AL APROBADO!)
     # =========================================================================
-    print("3. Generando costillado profundo pared-a-bandeja/O3/camara (exactamente igual al aprobado)...")
+    print("3. Generando costillado profundo pared-a-bandeja/O4 Pro/camara (exactamente igual al aprobado)...")
     anillo_cost = tm.copy(f_morro_pad)
     tm.booleanOperation(anillo_cost, box(-100.0, 180.0, 150.0, 300.0, 666.8, 736.5), INTER)
 
@@ -356,7 +356,7 @@ def run(_context):
     log_lines = []
     def log(msg):
         print(msg); log_lines.append(msg)
-    log("5. Auditando 0 colisiones (F04, FP11, FP12, FP14, FP15, FP10, FP13 y DJI O3)...")
+    log("5. Auditando 0 colisiones (F04, FP11, FP12, FP14, FP15, FP10, FP13 y DJI O4 Pro)...")
     log(f"   COLISION Costillas Morro vs Trineo FPV (en sitio):   {inter_vol(anillo_cost, b_trineo):.6f} cm3")
     log(f"   COLISION Costillas Morro vs Trineo FPV (-20 mm Z):   {inter_vol(anillo_cost, mv(tm.copy(b_trineo), 0, 0, -20.0)):.6f} cm3")
     log(f"   COLISION Costillas Morro vs Trineo FPV (-40 mm Z):   {inter_vol(anillo_cost, mv(tm.copy(b_trineo), 0, 0, -40.0)):.6f} cm3")
@@ -365,8 +365,8 @@ def run(_context):
     log(f"   COLISION Costillas Morro vs Orejeta FP12:            {inter_vol(anillo_cost, orejeta_m2):.6f} cm3")
     log(f"   COLISION Costillas Morro vs Pestana FP15:            {inter_vol(anillo_cost, pestana_fp15):.6f} cm3")
     for idx_d, bd in enumerate(dji_refs):
-        log(f"   COLISION Costillas Morro vs DJI O3/Cam #{idx_d+1} (sitio):  {inter_vol(anillo_cost, bd):.6f} cm3")
-        log(f"   COLISION Costillas Morro vs DJI O3/Cam #{idx_d+1} (-25 mm): {inter_vol(anillo_cost, mv(tm.copy(bd), 0, 0, -25.0)):.6f} cm3")
+        log(f"   COLISION Costillas Morro vs DJI O4 Pro/Cam #{idx_d+1} (sitio):  {inter_vol(anillo_cost, bd):.6f} cm3")
+        log(f"   COLISION Costillas Morro vs DJI O4 Pro/Cam #{idx_d+1} (-25 mm): {inter_vol(anillo_cost, mv(tm.copy(bd), 0, 0, -25.0)):.6f} cm3")
     log(f"   COLISION FP11 vs FP12 (orejeta M2):                  {inter_vol(rejilla_pla, orejeta_m2):.6f} cm3")
     log(f"   COLISION FP11 vs FP14_izq (vaina):                   {inter_vol(rejilla_pla, vainas_list[0]):.6f} cm3")
     log(f"   COLISION FP11 vs FP14_der (vaina):                   {inter_vol(rejilla_pla, vainas_list[1]):.6f} cm3")

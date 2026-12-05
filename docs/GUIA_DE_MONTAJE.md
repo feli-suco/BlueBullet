@@ -23,7 +23,7 @@ Manual paso a paso para construir el ala volante FPV **Blue Bullet v3** desde la
 ### 1.2 Tornillería, insertos y muelle
 | Cant. | Elemento | Medida exacta | Uso |
 |---:|---|---|---|
-| 4 | Insertos térmicos de latón | **HANGLIFE `M3 × D5 × L4`** (agujeros calibrados a Ø4,30 mm) | 2 en bancada motor (`FP01`) + 2 en soportes de morro (`FP08`) |
+| 4 | Insertos térmicos de latón | **`M3 × Ø5 × L4 mm`** (Ø exterior 5,0 mm, largo 4,0 mm; agujeros calibrados a Ø4,30 mm) | 2 en bancada motor (`FP01`) + 2 en soportes de morro (`FP08`) |
 | 4 | Tuercas M3 (mejor autoblocantes o estándar con fijatornillos) | M3 | 2 en cada placa raíz de ala (`AP01`) para atornillar las alas desmontables |
 | 2 | Tornillos M3 × 16–18 mm | Cabeza avellanada o cilíndrica | Fijación lateral del morro desmontable (`F04` + `FP09` → `FP08`) |
 | 4 | Tornillos M3 × 12–16 mm | Cabeza cilíndrica | Sujeción de las alas desmontables desde abajo (`FP02` → `AP01`) |
@@ -40,7 +40,7 @@ Manual paso a paso para construir el ala volante FPV **Blue Bullet v3** desde la
 
 ### 1.3 Electrónica recomendada
 - **Controladora de vuelo**: Matek F405-Wing V2
-- **Sistema FPV**: DJI O3 / O4 Air Unit + cámara + 2 antenas
+- **Sistema FPV**: DJI O4 Air Unit Pro + cámara + 2 antenas
 - **Receptor RC**: GEPRC ELRS GemX C3 (915 MHz + 2.4 GHz)
 - **GPS**: GEPRC GEP-M10-DQ
 - **Motor y hélice**: Axisflying Bando 2207.5 1860 KV + hélice 6×4 (montaje *pusher*)
@@ -51,7 +51,7 @@ Manual paso a paso para construir el ala volante FPV **Blue Bullet v3** desde la
 ### 1.4 Adhesivos y herramientas
 - Cianoacrilato (CA) medio + activador (para todas las uniones LW-PLA y PLA).
 - Epoxi 5 min (opcional para reforzar la bancada o el empalme de varilla de carbono).
-- Soldador de estaño (para insertar los 4 insertos térmicos M3 HANGLIFE).
+- Soldador de estaño (para insertar los 4 insertos térmicos de latón M3 (`Ø5 × L4 mm`)).
 - Cúter afilado (para abrir las membranas finas de `0,65–0,85 mm` en `F01`, `A01` y `A02`), lija fina (grano 240–400), llaves Allen M2/M3.
 
 ---
@@ -61,8 +61,8 @@ Manual paso a paso para construir el ala volante FPV **Blue Bullet v3** desde la
 Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 
 1. **Insertos térmicos M3 (4 uds.)**: con el soldador a ~200–220 °C, inserta al ras:
-   - **2× insertos HANGLIFE `M3×D5×L4`** en los alojamientos superior e inferior de la bancada **`FP01`** (PETG).
-   - **2× insertos HANGLIFE `M3×D5×L4`** en los soportes de morro **`FP08`** (IZQ y DER, entrando por el lado del bisel de entrada).
+   - **2× insertos térmicos de latón `M3 × Ø5 × L4 mm`** en los alojamientos superior e inferior de la bancada **`FP01`** (PETG).
+   - **2× insertos térmicos de latón `M3 × Ø5 × L4 mm`** en los soportes de morro **`FP08`** (IZQ y DER, entrando por el lado del bisel de entrada).
 2. **Abrir membranas finas con cúter** *(diseñadas para mantener el modo espiral continuo sin puentes)*:
    - En **`F01`** (ambas caras de raíz): corta siguiendo las marcas guía hundidas de `0,35 mm` para destapar el paso del **tubo Ø8** y el **pasacables de servo**.
    - En **`F01`** (lomo superior, detrás de los 4 pozos del GPS): corta la marca guía rectangular de `9,5 × 4,0 mm` para destapar el **pasacables del GPS**.
@@ -160,7 +160,7 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 ## 7. Paso 5 — Unión del morro desmontable (`F03` ↔ `F04`) y piezas interiores de PLA (`FP08`–`FP15`)
 
 El morro **`F04`** va sujeto a **`F03`** de forma **100 % desmontable** mediante **2 tornillos laterales M3 × 16–18 mm**, sin imanes y sin pegar `F04` a `F03`. Cada lado consta de una pareja de piezas internas en PLA:
-- **`FP08`** (pegada **dentro de `F03`**): aloja el inserto térmico **HANGLIFE `M3 × D5 × L4`** y transmite la tracción a la estructura del fuselaje.
+- **`FP08`** (pegada **dentro de `F03`**): aloja el inserto térmico de latón **`M3 × Ø5 × L4 mm`** y transmite la tracción a la estructura del fuselaje.
 - **`FP09`** (pegada **dentro de `F04`**): refuerza por dentro el cono avellanado de LW-PLA del morro para que al apretar el tornillo M3 no aplaste la espuma.
 
 ![Vista general de la unión F03-F04 con FP04, FP08 y FP09 en ambos lados](imagenes/06b_union_morro_fp08_fp09.png)
@@ -170,7 +170,7 @@ El morro **`F04`** va sujeto a **`F03`** de forma **100 % desmontable** mediante
 ![Detalle en planta del autocentrado de FP08 contra la esquina a 45° de F03 y alineación coaxial con FP09](imagenes/06c_detalle_esquina_fp08_fp09.png)
 
 1. **Preparar `FP08` (IZQ y DER)**:
-   - Coloca el inserto térmico **HANGLIFE `M3 × D5 × L4`** con el soldador entrando por el lado del **bisel de entrada a 45°** (la cara que mirará hacia fuera, hacia el tornillo M3). Comprueba que el inserto queda al ras y perpendicular.
+   - Coloca el inserto térmico de latón **`M3 × Ø5 × L4 mm`** con el soldador entrando por el lado del **bisel de entrada a 45°** (la cara que mirará hacia fuera, hacia el tornillo M3). Comprueba que el inserto queda al ras y perpendicular.
 2. **Pegar `FP08` dentro de los bolsillos laterales de `F03`**:
    - Introduce cada **`FP08`** por el interior de la bahía de `F03` deslizándolo hacia el fondo exterior de su bolsillo lateral (`Y = 211,8..220,2`, `Z = 651..665 mm`).
    - **Orientación sin error (autocentrado)**: tal como se ve en la imagen superior, la cara trasera en chaflán de `FP08` **asienta directamente contra la esquina trasera a 45° del bolsillo de `F03`**, dejando la boca del inserto M3 mirando hacia fuera y alineada con el hueco lateral del morro.
@@ -188,7 +188,7 @@ El morro **`F04`** va sujeto a **`F03`** de forma **100 % desmontable** mediante
    - **`FP12`** (bloque rectangular con taladro M2, visible arriba a la derecha en la imagen) se pega en el borde **trasero interior** de la misma ventana, centrado en `X`, con el orificio M2 coincidiendo con el agujero trasero de la rejilla **`FP11`**.
    - *Consejo*: presenta **`FP11`** en seco encima de `F04` con el tornillo M2 apuntado en `FP12` mientras pegas `FP12` y `FP15` por debajo para clavar el enrase de la rejilla al milímetro.
 2. **Trineo FPV DJI unificado (`FP10`)**:
-   - Fuera del morro, atornilla la **unidad DJI O3/O4** a los 4 agujeros de la base de **`FP10`** con **4× tornillos M2 × 6 mm** *(nunca más largos de 6 mm para no dañar la PCB de DJI)*, con las aletas de refrigeración hacia la ventana central de `FP10` y el conector de cámara hacia delante.
+   - Fuera del morro, atornilla la **unidad DJI O4 Air Unit Pro** a los 4 agujeros de la base de **`FP10`** con **4× tornillos M2 × 6 mm** *(nunca más largos de 6 mm para no dañar la PCB de DJI)*, con las aletas de refrigeración hacia la ventana central de `FP10` y el conector de cámara hacia delante.
    - Atornilla la **cámara DJI** entre las dos paredes verticales frontales de **`FP10`** (eje inferior + ranura superior en arco para elegir el ángulo de inclinación).
    - Introduce el conjunto **`FP10`** por la boca trasera de **`F04`**, apóyalo centrado sobre el suelo plano interior del morro hasta que el frente de la cámara quede enrasado con la boca delantera, y pega la base de `FP10` al suelo de `F04` con CA (o velcro de perfil bajo si quieres extraer la unidad sin despegar).
 3. **Tapa frontal aerodinámica (`FP13`)**:

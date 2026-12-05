@@ -117,7 +117,7 @@ def run(_context):
     ref_der = mirror_x(ref_izq)
 
     # =========================================================================
-    # 3. NUEVO FP08 A RAS DEL BORDE DELANTERO DE F03 (Z = 666.50 mm) + ESQUINA 45 DEG + INSERTO HANGLIFE M3xD5xL4
+    # 3. NUEVO FP08 A RAS DEL BORDE DELANTERO DE F03 (Z = 666.50 mm) + ESQUINA 45 DEG + INSERTO TERMICO M3xD5xL4
     # =========================================================================
     # En F03, el cajeado h_caja tiene 5 caras de apoyo:
     #   - Suelo / Techo:    Y = 211.80 .. 220.20 mm  -> FP08 en Y = 212.00 .. 220.00 (holgura 0.20 mm/lado)
@@ -148,7 +148,7 @@ def run(_context):
     # Recorte delantero plano 100% A RAS con el borde delantero de F03 (Z = 666.50 mm)!
     tm.booleanOperation(sop_der, semi((0.0, y_pc, c3_macho), (0.0, 0.0, 1.0)), DIFF)
 
-    # Agujero de inserto HANGLIFE M3 x D5 x L4 desde la espalda plana t = 16.50 mm:
+    # Agujero de inserto termico de laton M3 x OD5 x L4 mm desde la espalda plana t = 16.50 mm:
     # O 4.30 mm (R = 2.15 mm) prof. 4.60 mm (t = 11.90 .. 16.50 mm) + chaflan entrada 0.45 mm a 45 deg
     # Respaldo solido delantero de 4.90 mm (t = 7.00 .. 11.90 mm) con taladro pasante M3 O 3.40 mm (R = 1.70 mm)
     tm.booleanOperation(sop_der, cil(pt_m3(T_MAX_FP08 - 4.60), pt_m3(T_MAX_FP08 + 1.0), 2.15), DIFF)

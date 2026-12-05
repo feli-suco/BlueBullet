@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Lista de Impresión y Ajustes
 
-Última actualización: **03/12/2026** (Versión definitiva v3).
+Última actualización: **05/12/2026** (Versión definitiva v3).
 
 Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **orientados en posición de impresión (`Z = 0` sobre la cama)** y auditados en **OrcaSlicer / Anycubic Slicer Next** (generadores *Arachne* y *Classic*). **No gires ninguna pieza y no se requiere ningún modificador (`R100`/`S3`/`S4`).**
 
@@ -42,21 +42,21 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 
 | ID | Archivo STL | Mat. | Cant. | Medidas en cama (mm) | Relleno | Notas |
 |---|---|---|---:|---|---:|---|
-| **FP01** | `FP01. Bancada motor (PETG).stl` | **PETG** | 1 | `64,3 × 34,3 × 30,0` | 45 % *(Gyroid, 4 paredes)* | **Aligerada (`11,4 g` PETG, `−39 %` peso)**, cara trasera plana en cama (`0` soportes: 6 ventanas 45° + ventana cables 45° cerrada en `Z = 12,5 mm` + 2 ranuras refrigeración + orejas vaciadas). Brim 8 mm, cama 80 °C, vent. 20–30 %. Lleva 2 insertos M3 HANGLIFE |
+| **FP01** | `FP01. Bancada motor (PETG).stl` | **PETG** | 1 | `64,3 × 34,3 × 30,0` | 45 % *(Gyroid, 4 paredes)* | **Aligerada (`11,4 g` PETG, `−39 %` peso)**, cara trasera plana en cama (`0` soportes: 6 ventanas 45° + ventana cables 45° cerrada en `Z = 12,5 mm` + 2 ranuras refrigeración + orejas vaciadas). Brim 8 mm, cama 80 °C, vent. 20–30 %. Lleva 2 insertos térmicos de latón `M3 × Ø5 × L4 mm` |
 | **FP02** | `FP02. Placas raiz fuselaje izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `259,3 × 31,2 × 9,6` | 30 % | Colocar en diagonal si tu cama es de 250 mm (`259,3 mm` de largo) |
-| **FP04** | `FP04. Pletina frontal cierre tapa (PLA).stl` | PLA | 1 | `75,6 × 23,3 × 7,9` | 30 % | Apoya plana |
+| **FP04** | `FP04. Pletina frontal cierre tapa (PLA).stl` | PLA | 1 | `75,6 × 20,9 × 6,5` | 30–100 % | **Ajustada (`3,87 g` PLA, `lumps = 1`, `0` soportes):** arco subido a ras del cuello de `F03` (`0,13 mm` dentro de piel `0,45 mm` de `F04`), patas asentadas en `Y = 234,05` (`+0,62 mm` real) y puente reforzado sobre ranura |
 | **FP05** | `FP05. Lengueta trasera tapa (PLA).stl` | PLA | 1 | `21,5 × 11,0 × 18,8` | 50 % | Tope trasero de `F05`, lengüeta engrosada a `3,25 mm` (`0,25 mm` de ajuste firme bajo `F01` + chaflán de entrada `45°`) |
 | **FP06** | `FP06. Caja guia pestillo tapa (PLA).stl` | PLA | 1 | `21,0 × 43,4 × 9,6` | 30 % | Aloja muelle `Ø4,5 × 20 mm` |
 | **FP07** | `FP07. Pestillo deslizante muelle O4.5 (PLA).stl` | PLA | 1 | `36,3 × 10,8 × 12,0` | 50 % | Orientado para máxima resistencia a cizalladura |
-| **FP08** | `FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `17,2 × 8,0 × 9,5` | 100 % | 1 inserto M3 HANGLIFE por pieza. Cara delantera plana **a ras del borde de `F03`** (`Z = 666,5`) para colocación intuitiva y mayor rigidez; imprime plano en `Z = 0` sin soportes |
+| **FP08** | `FP08. Soportes inserto M3 morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `17,2 × 8,0 × 9,5` | 100 % | 1 inserto térmico de latón `M3 × Ø5 × L4 mm` por pieza. Cara delantera plana **a ras del borde de `F03`** (`Z = 666,5`) para colocación intuitiva y mayor rigidez; imprime plano en `Z = 0` sin soportes |
 | **FP09** | `FP09. Refuerzos conicos morro izq y der (2x PLA) - IZQ / DER.stl` | PLA | 2 | `8,4 × 8,4 × 6,4` | 100 % | Cara plana trasera en cama |
-| **FP10** | `FP10. Trineo FPV DJI O3 unificado (PLA).stl` | PLA | 1 | `51,6 × 66,1 × 33,4` | 25 % | Base plana en cama |
+| **FP10** | `FP10. Trineo FPV DJI O4 Pro unificado (PLA).stl` | PLA | 1 | `51,6 × 70,7 × 33,4` | 25 % | **Optimizado DJI O4 Air Unit Pro (`12,47 g` PLA, `0` soportes):** base prolongada hasta tope con `FP13` (`0,10 mm`) y `F03` atrás, laterales de cámara `+1,5 mm` (`+1,25 mm` libres frente a O4 Pro y `0 %` viñeteo en `155°` Ultra-Wide) |
 | **FP11** | `FP11. Rejilla antenas DJI (PLA).stl` | PLA | 1 | `39,2 × 56,5 × 14,4` | 30 % | Ventilación superior DJI |
-| **FP12** | `FP12. Orejeta rosca M2 rejilla (PLA).stl` | PLA | 1 | `10,4 × 11,5 × 5,6` | 100 % | Rosca directa M2 |
+| **FP12** | `FP12. Orejeta rosca M2 rejilla (PLA).stl` | PLA | 1 | `12,5 × 5,6 × 13,5` | 100 % | **Con espiga trasera de centrado (`0,68 g` PLA, `0,16 mm`, `0` soportes):** encaja `1,45 mm` en la ranura de `FP04` (`0,15 mm` holgura/cara, `0,25 mm` libre del pestillo `FP07`). Apoya 100 % plana sobre su cara delantera `Z = 0` |
 | **FP13** | `FP13. Tapa frontal aerodinamica camara (PLA).stl` | PLA | 1 | `62,0 × 36,6 × 7,3` | 30 % | Cara plana en cama |
 | **FP14A/B** | `FP14A / FP14B. Vaina antena DJI izq / der a 45 deg (PLA).stl` | PLA | 2 | `6,5 × 6,6 × 16,1` | 100 % | Usar Brim pequeño (piezas ligeras) |
 | **FP15** | `FP15. Pestana delantera rejilla antenas (PLA).stl` | PLA | 1 | `13,3 × 7,1 × 7,0` | 100 % | Enganche delantero de `FP11` |
-| **FP16** | `FP16. Bandeja Matek F405-Wing V2 (PLA).stl` | PLA | 1 | `76,4 × 57,7 × 28,4` | 25 % | 3 paredes para elasticidad ideal de los 2 clips |
+| **FP16** | `FP16. Bandeja Matek F405-Wing V2 (PLA).stl` | PLA | 1 | `76,4 × 57,7 × 31,7` | 25 % *(3 paredes)* | **Aligerada (`8,27 g` PLA, `−44 %`, `0` soportes):** base `1,60 mm` con 3 ventanas, puente de flexión reforzado `14,5 × 2,2 mm` + cartelas `45°`, 4 torretas Matek en cota exacta y **tiradores superiores plegados con labio para uña/dedo** |
 | **FP17** | `FP17. Bandeja bateria (PLA).stl` | PLA | 1 | `70,2 × 118,0 × 9,0` | 25 % | 100 % plana en cama (`0` puentes, `0` soportes). Apoya de raíl a raíl (`Y = 205,1`) dejando `5,1 mm` libres debajo para velcros y cables |
 | **FP18** | `FP18. Soporte GPS GEP-M10-DQ (TPU).stl` | **TPU** | 1 | `31,6 × 30,1 × 10,7` | 20 % | Orejetas planas apoyadas en `Z = 0`, 4 taladros M2 |
 | **FP19** | `FP19. Camisa machihembrada F01-F02 (PLA).stl` | PLA | 1 | `209,1 × 49,5 × 11,0` | 100 % *(3 paredes)* | **Camisa de unión 360° (`4,7 g` PLA, `0` soportes):** solapa `5,5 mm` en `F01` + `5,5 mm` en `F02` (`1,0 mm` pared maciza, `0,15 mm` holgura) |
@@ -84,7 +84,7 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 |---|---|---:|---|---:|---|
 | **AP01** | `AP01. Placas raiz ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `258,7 × 31,1 × 12,0` | 30 % | Colocar en diagonal en cama de 250 mm. Alojan 2 tuercas M3 cada una |
 | **AP02** | `AP02. Clips centrales elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `10,1 × 7,8 × 4,8` | 100 % | Refuerzo central de bisagra |
-| **AP04** | `AP04. Patillas elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `6,0 × 21,3 × 15,1` | 100 % | Apoya plana sobre su base (`Z = 0`). 1 agujero central `Ø1,60 mm` |
+| **AP04** | `AP04. Patillas elevon izq y der (2x PLA) - IZQ / DER.stl` | 2 | `9,4 × 22,3 × 16,1` | **100 % *(5 paredes)*** | **Reforzada (`0,88 g` PLA, `0,16 mm`, `0` soportes):** base trapezoidal `45°` exacta al rebaje de `A04` (`2,40 mm` espesor + cartelas raíz `45°` con empalmes curvos), aleta `3,00 mm`, punta `Ø7,0 mm` (`2,70 mm` pared alrededor del agujero `Ø1,60 mm`). Apoya plana en `Z = 0` |
 | **AP05** | `AP05. Tapa servo ala izq y der (2x PLA) - IZQ / DER.stl` | 2 | `65,5 × 61,0 × 12,2` | **100 % *(5–6 paredes)*** | **Capa `0,16 mm` y 100 % macizo (`5–6` paredes, `~5,7 g`)** para máxima resistencia al atornillar. Torretas reforzadas `8,15 × 8,0 mm` (`23,7 mm` libres), contrafuertes hasta `Y = 220,5` y taladros M2 `Ø1,86 mm`, `0` soportes |
 | **AP06** | `AP06. Cuña refuerzo bisagra A01 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `27,2 × 5,7 × 10,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra interior `C02` dentro del hueco trasero de `A01` |
 | **AP07** | `AP07. Cuña refuerzo bisagra A06 izq y der (2x PLA) - IZQ / DER.stl` | 2 | `15,3 × 4,5 × 8,0` | 25–100 % | Apoya plana sobre cara exterior (`Z = 0`), 0 soportes. Refuerza la bisagra exterior `C02` dentro de la boca trasera abierta de `A06` |

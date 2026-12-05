@@ -35,7 +35,7 @@
 | Zona / Componente | `Z` (mm) | `Y` (mm) | Detalles constructivos v3 |
 |---|---|---|---|
 | **Motor y hélice (*pusher*)** | `309 – 341` | Centro `216,4` | Motor 2207.5 atornillado a `FP01` (`Z = 332,0`), hélice 6×4 a ~12 mm detrás de la cola |
-| **Bancada motor (`FP01`, PETG)** | `332,0 – 362,0` | `200,3 – 234,6` | Aligerada (`9,39 cm³`, `11,4 g` PETG, `0` soportes): cara motor `3,5 mm` con 2 ranuras refrigeración, paredes `1,8 mm` con 6 ventanas 45°, ventana cables 45° (`Z_bed = 12,5 mm`), brida aerodinámica a ras de `F01` con orejas vaciadas y 2 insertos M3 HANGLIFE en `Z = 356` arriba/abajo |
+| **Bancada motor (`FP01`, PETG)** | `332,0 – 362,0` | `200,3 – 234,6` | Aligerada (`9,39 cm³`, `11,4 g` PETG, `0` soportes): cara motor `3,5 mm` con 2 ranuras refrigeración, paredes `1,8 mm` con 6 ventanas 45°, ventana cables 45° (`Z_bed = 12,5 mm`), brida aerodinámica a ras de `F01` con orejas vaciadas y 2 insertos térmicos de latón `M3 × Ø5 × L4 mm` en `Z = 356` arriba/abajo |
 | **Anillo 1 – Cola (`F01`, LW-PLA)** | `334,6 – 461,5` | `190,9 – 247,1` | Exterior liso a ras en `Z = 461,5` con **hembra `5,5 mm` para camisa `FP19`**, **túneles guía cerrados continuos `Ø8` carbono (`Z = 425`) y pasacables servo (`Z = 406,6`)**, 7+7 costillas + 5 costillas sobre nicho `FP05`, túnel `Ø32` (`Y = 217,6`), `~41,9 g` |
 | **Camisa unión `F01–F02` (`FP19`, PLA)** | `456,0 – 467,0` | `190,8 – 240,3` | Camisa continua en U (`1,00 mm` pared maciza, `4,7 g` PLA, `0` soportes): solapa `5,5 mm` en `F01` + `5,5 mm` en `F02` con `0,15 mm` de holgura perimetral (`0,000000 cm³` colisión) |
 | **GPS (`FP18` TPU + `GEP-M10-DQ`)** | `415 – 445` | `240,0 – 254,8` | 4 pozos romboidales M2 en `F01` (`X = 25,38 / 51,38`, `Z = 418,02 / 442,29`) + 2 costillas de refuerzo + conducto pasacables (`Z = 406,0`) |
@@ -49,8 +49,8 @@
 | **Bandeja Matek (`FP16`, PLA)** | `602,0 – 659,7` | `200,2 – 228,5` | 4 taladros M2 desde abajo (`30,5 × 30,5 mm`, `Z = 610,25 / 640,75`), clips elásticos anclados en los rebajes `FP08` |
 | **Tapa superior (`F05`) + pestillo (`FP06`/`FP07`)** | `461,8 – 659,6` | `234,4 – 259,6` | 13 costillas verticales de techo (`72–90°`) + 6 horizontales de falda (`90°` con retirada a 45°), ranura estrecha `0,04 mm` y ligamento `0,74 mm` (`maxOv = 0,38 mm`, 0 fallos de `0,42` a `0,50 mm`); pestillo deslizante con muelle `Ø4,5 × 20 mm` (hilo `0,4 mm`), entra `4,8 mm` en `FP04` |
 | **Pletina frontal tapa (`FP04`)** | `660,0 – 667,9` | `231,2 – 254,5` | Ventana superior de cierre para `FP07` |
-| **Soportes morro (`FP08` + `FP09`)** | `651,0 – 667,4` | `211,8 – 220,2` | 2× insertos M3 HANGLIFE `D5×L4` autocentrados en `F03` + conos de apoyo en `F04` |
-| **Morro desmontable (`F04`) + FPV (`FP10`–`FP15`)** | `660,0 – 744,8` | `182,8 – 261,0` | Trineo unificado DJI O3/O4 (`FP10`), tapa frontal cámara (`FP13`), rejilla superior ventilación y vainas 45° (`FP11`/`FP12`/`FP14`/`FP15`) |
+| **Soportes morro (`FP08` + `FP09`)** | `651,0 – 667,4` | `211,8 – 220,2` | 2× insertos térmicos de latón `M3 × Ø5 × L4 mm` autocentrados en `F03` + conos de apoyo en `F04` |
+| **Morro desmontable (`F04`) + FPV (`FP10`–`FP15`)** | `660,0 – 744,8` | `182,8 – 261,0` | Trineo unificado DJI O4 Pro (`FP10`), tapa frontal cámara (`FP13`), rejilla superior ventilación y vainas 45° (`FP11`/`FP12`/`FP14`/`FP15`) |
 
 ---
 

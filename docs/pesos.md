@@ -34,7 +34,7 @@
 | **FP07** | Pestillo deslizante muelle Ø4,5 | PLA | 1 | 1,83 | 2,0 |
 | **FP08** | Soportes inserto M3 morro (IZQ + DER) | PLA | 2 | 1,21 | 1,5 |
 | **FP09** | Refuerzos cónicos morro (IZQ + DER) | PLA | 2 | 0,54 | 0,7 |
-| **FP10** | Trineo FPV DJI O3 unificado | PLA | 1 | 10,33 | 9,5 |
+| **FP10** | Trineo FPV DJI O4 Pro unificado | PLA | 1 | 10,33 | 9,5 |
 | **FP11** | Rejilla antenas DJI | PLA | 1 | 1,73 | 1,8 |
 | **FP12** | Orejeta rosca M2 rejilla | PLA | 1 | 0,47 | 0,6 |
 | **FP13** | Tapa frontal aerodinámica cámara | PLA | 1 | 2,18 | 2,3 |

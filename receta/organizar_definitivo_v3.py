@@ -93,7 +93,7 @@ def run(_context):
     add_part(c_fus_pla, 'FP09. Refuerzos conicos morro izq y der (2x PLA)',
              [('FP09 Refuerzo conico izq PLA', ref_m3[0]),
               ('FP09 Refuerzo conico der PLA', ref_m3[1])])
-    add_part(c_fus_pla, 'FP10. Trineo FPV DJI O3 unificado (PLA)',
+    add_part(c_fus_pla, 'FP10. Trineo FPV DJI O4 Pro unificado (PLA)',
              [('FP10 Trineo FPV PLA', get_sub_bodies(occ_rev, 'p1. trineo')[0])])
     add_part(c_fus_pla, 'FP11. Rejilla antenas DJI a 45 deg (PLA)',
              [('FP11 Rejilla antenas PLA', get_sub_bodies(occ_rev, 'p2. rejilla')[0])])

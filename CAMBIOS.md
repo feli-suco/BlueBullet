@@ -2,6 +2,53 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 05/12/2026: Tope delantero contra `FP13` y adaptación integral del trineo `FP10` para **DJI O4 Air Unit Pro** (`0 %` viñeteo en `155°` Ultra-Wide)
+
+- **Scripts:** [receta/actualizar_fp10_trineo.py](receta/actualizar_fp10_trineo.py) y [receta/crear_ref_dji_o4_pro.py](receta/crear_ref_dji_o4_pro.py) (modifica únicamente `FP10`, sin tocar `FP13`, `F04`, `FP11` ni `FP15`).
+- **Problemas corregidos:**
+  1. **Sin tope delantero:** la base de `FP10` quedaba `4,70 mm` corta frente a `FP13` (`Z = 737,50`), sin tope de centrado delantero.
+  2. **Ajuste para DJI O4 Air Unit Pro (`33,5 × 33,5 × 13 mm` + cámara `20 × 23,3 × 25,55 mm`):** la Air Unit O4 Pro (`33,5 mm`) rozaba `0,25 mm` contra la trasera de las orejas de cámara (`Z = 708,00`), y en modo `155° Ultra-Wide` bruto sin RockSteady el FOV horizontal extremo (`144° H`) rozaba `~0,8 mm` los bordes exteriores de `FP13`.
+- **Solución aplicada (`FP10` — `51,60 × 70,70 × 33,40 mm`, `12,47 g` PLA a `0,20 mm` / `25 %`, `0` soportes):**
+  1. **Bandeja base prolongada `+4,60 mm` hasta tope con `FP13` (`Z = 737,40 mm`, `0,10 mm` holgura)** con chaflanes simétricos a `45°` en planta desde `Z = 734,30 mm` para respetar la curvatura inferior de `F04`.
+  2. **Paredes laterales de cámara adelantadas `+1,50 mm` (`Z = 708,0..732,8 → 709,5..734,3 mm`, pivote M2 en `Z = 727,50 mm`):** libera **`+1,25 mm`** por delante de la **DJI O4 Air Unit Pro** (`Z_max = 708,25 mm`) y coloca el frontal de la lente O4 Pro en `Z = 744,05 mm` (protegida `0,75 mm` tras el borde de `FP13`), logrando **`0,000000 cm³` de viñeteo incluso en `155° Ultra-Wide` bruto (`16:9` `144°×96°` y `4:3` `137°×113°`) y `Wide/RockSteady` (`128°×80°`)**.
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (`2343,8 mm²` plano en `Z = 0`, `det = +1`):** **`0,000000 cm³` de colisión en los 12 chequeos** (`FP13`, `F03`, piel inferior `0,60 mm` de `F04`, `FP11`, `FP15`, O4 Air Unit Pro y cámara O4 Pro).
+
+## 05/12/2026: Espiga de centrado del morro en `FP12` (encaje en ranura de `FP04`) y ajuste de altura/asiento del aro `FP04` (`lumps = 1`)
+
+- **Script:** [receta/actualizar_fp04_y_fp12.py](receta/actualizar_fp04_y_fp12.py) (actualiza solo `FP04` y `FP12`, sin tocar `F03`, `F04`, `F05`, `FP06`, `FP07` ni `FP11`).
+- **Problemas corregidos:**
+  1. **Fijación superior del morro desmontable (`F04`):** `FP12` terminaba en `Z = 667,00 mm` a `0,50 mm` de la boca delantera de la ranura del pestillo en `FP04`, sin aprovechar ese alojamiento para fijar el techo del morro.
+  2. **Aro frontal `FP04` demasiado bajo y con 2 retales flotantes (`lumps = 3`):** el arco superior de `FP04` estaba retranqueado `1,05 mm` bajo la piel exterior de `F04` (`0,60 mm` de holgura floja dentro de la pared de `0,45 mm` de `F04`, más `0,20 mm` de caída sobre la repisa `Y = 234,00` de `F03` → `~0,80 mm` de juego real y escalón visible frente al cuello de `F03`).
+- **Solución aplicada (`0` soportes, `det = +1` en ambos STL):**
+  1. **`FP12. Orejeta rosca M2 rejilla (PLA)` (`12,50 × 5,61 × 13,45 mm`, `0,68 g` PLA a `0,16 mm`, `41,6 mm²` de apoyo 100 % plano en `Z = 0`):** conserva intacto el cuerpo M2 (`Z = 667,0..678,5`) y añade una **espiga trasera rectangular (`12,50 × 3,90 mm`)** que entra **`1,45 mm`** dentro de la ranura de `FP04` (`Z = 665,05..666,50`) con **`0,15 mm` de holgura uniforme en las 4 caras**, chaflán de entrada `0,40 mm × 45°`, transición lateral a `45°` (`max_ov = 0,160 mm`) y **`0,25 mm` libres frente a la punta del pestillo `FP07` (`Z_max = 664,80`)**.
+  2. **`FP04. Pletina frontal cierre tapa (PLA)` (`75,60 × 20,89 × 6,50 mm`, `3,87 g` PLA, `lumps = 1`, `517,6 mm²` plano en `Z = 0`):** arco superior subido de `Y_skin − 1,05` a **`Y_skin − 0,58 mm`** (a ras continuo con el cuello macho de `F03` a `−0,60 mm` y ajuste preciso de **`0,13 mm`** dentro de la piel real `0,45 mm` de `F04`) y patas asentadas a **`Y = 234,05 mm`** (`0,05 mm` para CA sobre `F03`, subida efectiva total **`+0,62 mm`**), reforzando además el puente sobre la ranura de `1,26 → 1,68 mm` (`+33 %`) y eliminando los 2 retales flotantes legacy.
+  - **Auditoría Fusion 360 y OrcaSlicer:** **`0,000000 cm³` de colisión en los 14 chequeos** (incluida la piel real `0,45 mm` de `F04`, `FP07` pestillo, `FP04 ↔ FP12`, `F03`, `F05` y `FP11`).
+
+## 04/12/2026: Aligerado integral (`−44 %`), refuerzo de puente de flexión y tiradores superiores en `FP16` (bandeja Matek F405-Wing V2, PLA)
+
+- **Script:** [receta/actualizar_fp16_matek.py](receta/actualizar_fp16_matek.py) (actualiza solo `FP16`, sin tocar `FP17` ni `F03`).
+- **Problemas corregidos:**
+  1. **Peso y espesor excesivos (`11,90 cm³`, `~14,8 g` PLA):** plataforma maciza de `3,50 mm` y cabezas de clip macizas de `8,4 mm`.
+  2. **Puente trasero estrecho y frágil al flexar los clips:** el puente trasero solo medía `8,0 mm` (`Z = 602..610 mm`) con esquina interior viva a `90°`.
+  3. **Pestañas superiores inaccesibles:** quedaban casi a ras del labio superior de `F03` (`X = 6,38 mm`, sobresaliendo solo `0,6 mm`), impidiendo meter la uña o los dedos para sacar la bandeja.
+- **Solución aplicada (`FP16` — `76,36 × 57,70 × 31,65 mm`, `7,21 cm³`, **`8,27 g` PLA** a `0,20 mm` / `3` paredes / `25 %`, `0` soportes):**
+  1. **Aligerado `−39,4 %` en volumen (`−44 %` en peso real impreso):** plataforma reducida de **`3,50 → 1,60 mm`** con **3 ventanas de aligerado** (central `22×21 mm`, delantera `21×9 mm` y trasera `17×6,8 mm`), esquinas delanteras achaflanadas, brazos elásticos `1,40 mm` y cabezas de clip plegadas de pared `2,0–2,2 mm` (eliminando el bloque macizo muerto). Las **4 torretas Matek** mantienen exactamente su posición y cota superior (`Y = 205,25 mm`) con base escalonada `R = 3,60 → 2,80 mm` a `45°` alrededor del avellanado M2.
+  2. **Puente inferior de flexión reforzado:** ensanchado de **`8,0 → 14,5 mm`** (`Z = 602,0..616,5 mm`, `+81 %`) con espesor **`2,20 mm`** y **cartelas interiores limpias a `45°`** (`Z = 616..621,4 mm`) eliminando la concentración de tensiones en la esquina al flexar.
+  3. **Tiradores ergonómicos de uña/dedo arriba:** pared plegada a `45°` (`0` soportes) sobresaliendo **`+5,4 mm` hacia el interior de la boca de bahía** respecto al labio de `F03` (`X = 6,38 → 11,80 mm`), rematada con **labio vertical de agarre de `2,2 × 2,4 mm`** hasta `Y = 231,80 mm` (`3,2 mm` de canal libre detrás para meter uña/yema, pinzar y tirar; `2,6 mm` libre bajo `F05` y `8,6 mm` libre hasta la Matek).
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (`158` capas a `0,20 mm`, `1 h 10 min`):** **`0,000000 cm³` de colisión en los 11 chequeos** (`F03`, `F02`, `F05`, `FP04`, `FP06`, `FP08`, `FP10`, `FP17`, `MAQ_Matek`, `MAQ_Receptor`), voladizo máximo `0,200 mm` exactos (`45°`), `det = +1`.
+
+## 04/12/2026: Rediseño y refuerzo integral de `AP04` (patilla elevón, encaje exacto en `A04` actual, PLA 100 %)
+
+- **Script:** [receta/crear_patilla_ap04_y_rebaje_a04.py](receta/crear_patilla_ap04_y_rebaje_a04.py) (actualiza únicamente `AP04` `IZQ/DER`; **no modifica ni requiere reimprimir `A04`**).
+- **Problemas corregidos:**
+  1. **Base desajustada respecto al rebaje de `A04`:** la antigua base de `AP04` se recortaba recta a `6,00 mm` de ancho y con paredes inclinadas en `Z`, dejando huecos triangulares a ambos lados dentro del rebaje trapezoidal biselado a `45°` de `A04` (`7,50 → 9,70 mm` en piel).
+  2. **Base demasiado fina (`1,15 mm`) y aleta/punta frágil (`2,20 mm` de espesor y `R = 2,60 mm`):** tendía a partirse en la raíz y alrededor del taladro `Ø1,60 mm`.
+- **Solución aplicada (`AP04 IZQ / DER` — `9,40 × 22,29 × 16,05 mm`, `0,88 g` PLA al 100 % a `0,16 mm`, `0` soportes, con empalmes suavizados en la transición base-aleta simetrizados a ambos lados):**
+  1. **Base trapezoidal biselada a `45°` 1:1 con el rebaje actual de `A04`:** paredes delantera y trasera verticales en `Z = 286..301 mm` y biseles laterales paralelos a los de `A04` con **`0,15 mm` exactos de holgura uniforme en las 4 paredes** + `0,05 mm` de asiento en el fondo (`89,86 mm²` de apoyo plano en cama `Z = 0`).
+  2. **Base engrosada a `2,40 mm` (`+109 %`) + cartelas laterales a `45°` y empalmes curvos en la raíz:** `1,15 mm` empotrados a ras dentro de `A04` + `1,25 mm` de zócalo exterior sólido + transición continua empalmada hacia la aleta (`0°` de voladizo en cama).
+  3. **Aleta y punta reforzadas (centro del taladro `Ø1,60 mm` intacto en `Y = 205,0, Z = 303,6`):** espesor de aleta aumentado de **`2,20 → 3,00 mm`** (`+36 %`, `2,54×` más rigidez lateral), punta redondeada con arco circular real ampliado de **`R = 2,60 → 3,50 mm`** (**`7,0 mm` de ancho**, dejando **`2,70 mm` de pared maciza** alrededor del taladro, `+50 %`), y rampa delantera tangente a **`38,1°`** (`< 45°`, `0` soportes).
+  - **Auditoría Fusion 360 (`lumps = 1`) y OrcaSlicer (`100` capas a `0,16 mm`, `10 min 34 s`):** `0,000000 cm³` de colisión frente a `A04 DER`, `A04 IZQ`, `A02 DER` y `A02 IZQ`; `det = +1` en ambos STL (`824` triángulos).
+
 ## 03/12/2026: Refuerzo de torretas en `AP05` (tapa servo ala `MG90S`, PLA 100 %)
 
 - **Script:** [receta/crear_tapa_servo_plana_ap05.py](receta/crear_tapa_servo_plana_ap05.py).
@@ -95,7 +142,7 @@ Se anota aquí cada cambio de diseño que afecta a los archivos de impresión de
 
 - **Script:** [receta/arreglar_fp09_fp08.py](receta/arreglar_fp09_fp08.py) (`UPDATE_FP09 = False`).
 - **Mejora aplicada (`FP08 DER` e `IZQ` — `17,24 × 8,00 × 9,50 mm`, `0,925 cm³`, `~1,15 g` PLA al 100 %):**
-  - Prolongada la pieza hacia delante hasta el plano frontal **`Z = 666,50 mm`** quedando **100 % a ras con el borde delantero del cuello macho de `F03`**, manteniendo intactas las 4 caras de apoyo del cajeado (`Y = 212,0..220,0`, `t = 7,00`, `s = −4,50` y rampa autocentrado 45°), la espalda plana `t = 16,50` y el alojamiento del inserto **HANGLIFE `M3 × D5 × L4`** (`Ø4,30 × 4,60 mm` + chaflán `0,45 mm` + pasante `Ø3,40 mm`).
+  - Prolongada la pieza hacia delante hasta el plano frontal **`Z = 666,50 mm`** quedando **100 % a ras con el borde delantero del cuello macho de `F03`**, manteniendo intactas las 4 caras de apoyo del cajeado (`Y = 212,0..220,0`, `t = 7,00`, `s = −4,50` y rampa autocentrado 45°), la espalda plana `t = 16,50` y el alojamiento del inserto térmico de latón **`M3 × Ø5 × L4 mm`** (`Ø4,30 × 4,60 mm` + chaflán `0,45 mm` + pasante `Ø3,40 mm`).
   - **Ventajas:** mayor rigidez y superficie de pegado (+42 % volumen) y colocación 100 % intuitiva (deslizar desde la bahía hasta dejar su cara delantera plana completamente a ras de `F03`).
   - **Impresión sin soportes:** apoya plana sobre `t = 7,00 mm` (`78,1 mm²` en cama `Z = 0`), taladro del inserto 100 % vertical y voladizo máximo de solo `19,2°` desde la vertical.
   - **Auditoría 3D (`DER` e `IZQ`):** `0,000000 cm³` de colisión frente a `F03` (en posición y deslizando `+2..+15 mm` en `+X`), pared real `0,48 mm` de `F04`, `FP04`, `FP09`, `FP10` (en sitio y deslizando `−20 mm` en `Z`) y `FP16`.
@@ -197,7 +244,7 @@ Se anota aquí cada cambio de diseño que afecta a los archivos de impresión de
 
 - **Fuselaje v3 completo y auditado en OrcaSlicer (*Arachne* y *Classic*):**
   - **`F01` (Anillo 1 – Cola):** integrados 4 pozos romboidales M2 (`1,45 × 1,45 × 6,0 mm` + cuña a 45°, misma estrategia que `A02`), 2 costillas longitudinales de refuerzo en `X = 25,38 / 51,38 mm` y conducto pasacables GPS abierto al túnel `Ø32` con membrana sólida de `0,85 mm` + marca guía exterior (`636` capas continuas, `top = 0, bridge = 0, internal = 0`).
-  - **`FP08` y `FP09` (fijación del morro):** `FP08` extendido con autocentrado en esquina a 45° para insertos **HANGLIFE `M3 × D5 × L4`** (`Ø4,30 mm`); `FP09` reconstruido limpio sobre el cono real de `F04` (`0,000000 cm³` de colisión).
+  - **`FP08` y `FP09` (fijación del morro):** `FP08` extendido con autocentrado en esquina a 45° para insertos térmicos de latón **`M3 × Ø5 × L4 mm`** (`Ø4,30 mm`); `FP09` reconstruido limpio sobre el cono real de `F04` (`0,000000 cm³` de colisión).
   - **`FP16` (Bandeja Matek F405-Wing V2):** anclaje sin herramientas mediante 2 brazos elásticos laterales que encajan en los rebajes `FP08` de `F03`, 4 taladros M2 pasantes desde abajo con avellanado cónico a 45° y 4 torretas de aireación (`15/15` colisiones = `0,000000 cm³`).
   - **`FP17` (Bandeja batería):** `118 mm` de largo puenteando `F02–F03`, 5 aberturas pasantes de aligerado, 2 túneles inferiores para velcro de `20 mm` sin soportes y tope delantero anti-impacto.
   - **`FP18` (Soporte GPS TPU):** adaptado a 4 taladros limpios M2 (`Ø2,20 mm`) y exportado plano sobre las orejetas en `Z = 0`.

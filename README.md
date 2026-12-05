@@ -19,7 +19,7 @@ Ala volante FPV impresa en 3D con empuje trasero (*pusher*), **alas y morro desm
 | **Motor y hélice** | Axisflying Bando 2207.5 1860 KV · Hélice 6×4 (*pusher*) |
 | **Variador (ESC)** | BLHeli 50 A |
 | **Controladora / Firmware** | Matek F405-Wing V2 · INAV |
-| **Vídeo FPV** | DJI O3 / O4 Air Unit + cámara + 2 antenas |
+| **Vídeo FPV** | DJI O4 Air Unit Pro + cámara + 2 antenas |
 | **Receptor / GPS** | GEPRC ELRS GemX C3 (915 MHz + 2.4 GHz) · GEPRC GEP-M10-DQ |
 | **Servos** | 2× MG90S (en tapas desmontables `AP05`) |
 | **Batería** | LiPo 4S 1500 mAh (`77 × 40,5 × 34,5 mm`, ~183 g) |

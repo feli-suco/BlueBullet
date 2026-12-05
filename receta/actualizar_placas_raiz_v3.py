@@ -34,7 +34,7 @@ def run(_context):
 
     #  - VERDE (teton MACIZO de AP01 que entra dentro del cajetin rojo con 0.20 mm holgura/cara):
     #      Exterior: 7.10 Y x 8.10 Z, largo desde X=-69.25 hasta X=-59.75 (9.50 mm total)
-    #      Alojamiento inserto termosoldable HANGLIFE M3 x D5 x L4:
+    #      Alojamiento inserto termosoldable de laton M3 x OD5 x L4 mm:
     #        * Entra desde ARRIBA (+Y) para que el tornillo desde abajo (-Y) tire del inserto contra 2.60 mm de PLA macizo (anti-arrancamiento!)
     #        * Diametro alojamiento inserto D5: O 4.30 mm, profundidad 4.50 mm desde cara superior (+Y) + chaflan guia entrada 0.45 mm
     #        * Taladro pasante tornillo M3 en los 2.60 mm inferiores: O 3.40 mm
