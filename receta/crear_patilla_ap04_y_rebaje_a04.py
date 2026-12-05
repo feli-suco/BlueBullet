@@ -80,7 +80,7 @@ def run(_context):
     # Refuerzos estructurales AP04 v2:
     THK_BASE  = 2.40       # Espesor total base (1.15 mm empotrado en A04 + 1.25 mm zocalo exterior!)
     H_GUSSET  = 3.40       # Altura cartelas laterales a 45 deg desde la base (cubre todo el ancho -> 0 escalon!)
-    THK_FIN   = 3.00       # Espesor aleta PLA (subido de 2.20 -> 3.00 mm, +36%, 2.54x mas rigida!)
+    THK_FIN   = 2.00       # Espesor total exacto de la aleta PLA (2.00 mm con isFullLength=True!)
     Z_HOLE    = 303.60     # Centro exacto del agujero SIN TOCAR (varilla horizontal 46.4 mm, 1:1!)
     Y_HOLE    = 205.00     # Brazo 14.8 mm SIN TOCAR
     R_HOLE    = 0.80       # O 1.60 mm
@@ -209,9 +209,9 @@ def run(_context):
     lines.addByTwoPoints(q_tan_b, q_bot_r)
     lines.addByTwoPoints(q_bot_r, q_top_r)
 
-    # Extrusion de la aleta (THK_FIN = 3.00 mm)
+    # Extrusion de la aleta (THK_FIN = 2.00 mm TOTAL con isFullLength=True!)
     ext_in = fc.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    ext_in.setSymmetricExtent(adsk.core.ValueInput.createByReal((THK_FIN / 2.0) / 10.0), True)
+    ext_in.setSymmetricExtent(adsk.core.ValueInput.createByReal(THK_FIN / 10.0), True)
     ext_f = fc.features.extrudeFeatures.add(ext_in)
     aleta = tm.copy(ext_f.bodies.item(0))
 
