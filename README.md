@@ -1,5 +1,7 @@
 # Blue Bullet v3
 
+[![Licencia: CC BY-NC-ND 4.0](https://img.shields.io/badge/Licencia-CC%20BY--NC--ND%204.0-lightgrey.svg)](LICENSE)
+
 Ala volante FPV impresa en 3D con empuje trasero (*pusher*), **alas y morro desmontables**, diseñada para impresión continua en **modo espiral (LW-PLA, 0 % relleno, sin soportes ni modificadores)** y vídeo digital DJI.
 
 ![Blue Bullet v3 completo](docs/imagenes/00_avion_completo_iso.png)
@@ -48,7 +50,7 @@ Blue Bullet/
 ├── STL_DEFINITIVO_v3/                    Todos los STLs listos para imprimir (Z = 0 en cama)
 │   ├── 01. FUSELAJE/
 │   │   ├── 01A. Estructura Fuselaje (LW-PLA)/               F01 – F05
-│   │   └── 01B. Piezas Auxiliares Fuselaje (PETG y PLA)/    FP01 – FP18 (incl. TPU GPS)
+│   │   └── 01B. Piezas Auxiliares Fuselaje (PETG y PLA)/    FP01 – FP19 (incl. TPU GPS y camisa F01-F02)
 │   └── 02. ALAS, ELEVONES Y WINGLETS/
 │       ├── 02A. Estructura Alas y Superficies (LW-PLA costillado)/  A01, A02, A04 – A07
 │       └── 02B. Piezas Auxiliares Alas (PLA)/               AP01, AP02, AP04 – AP07
@@ -58,3 +60,16 @@ Blue Bullet/
 ```
 
 > **Diseño maestro en Fusion 360**: documento `Blue Bullet v3 limpio` → ensamblaje definitivo **`00. BLUE BULLET v3 - DEFINITIVO`**.
+
+---
+
+## Licencia
+
+**© 2026 [feli-suco](https://github.com/feli-suco)** — Este proyecto se distribuye bajo la licencia **[Creative Commons Atribución-NoComercial-SinObraDerivada 4.0 Internacional (CC BY-NC-ND 4.0)](LICENSE)**.
+
+- **Permitido:** descargar, imprimir y montar el aeromodelo para **uso personal y no comercial**, y compartir el enlace al repositorio original citando la autoría (`feli-suco`).
+- **No permitido sin autorización previa por escrito:**
+  - La **venta o explotación comercial** tanto de los archivos digitales (`STL`, `3MF`, scripts CAD `receta/`, documentación o renders) como de las **piezas, kits o aviones impresos físicamente** en cualquier plataforma (Etsy, Cults3D, Wallapop, eBay, tiendas, etc.).
+  - La **redistribución de versiones modificadas o derivadas** del diseño.
+
+Consulta el texto legal completo en [LICENSE](LICENSE).
