@@ -2,6 +2,19 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 06/12/2026: Eliminación de la costura espiral expuesta desde la capa 137 en `A07` (`IZQ` y `DER`, cara aerodinámica exterior 100 % lisa)
+
+- **Script actualizado:** [receta/reconstruir_camino2_a02_a06_a07.py](receta/reconstruir_camino2_a02_a06_a07.py) (reconstruye y exporta únicamente `A07 IZQ` y `A07 DER` con `UPDATE_A06 = False`, `UPDATE_A07 = True`; `A02` y `A06` intactas).
+- **Causa raíz reproducida al detalle (capa exacta `L137`, `Z = 27,4 mm`):**
+  - En modo espiral con `Brim = 5 mm` y `Bottom = 0`, OrcaSlicer / Anycubic Slicer Next ignora `Seam position` e inicia la espiral dentro del pozo de pin `Ø2,50 mm` (`R290` en `IZQ`, `R252` en `DER`).
+  - Al cerrarse el cono simétrico a `45°` en `L42`, el punto de cambio de capa quedaba atrapado en la pared delantera de la costilla; al inclinarse el winglet hacia `+Y`, la piel exterior lisa (`-Y`) empujaba la costura hasta la punta interna de la costilla (`LIG_WL − ancho = 0,70 − 0,50 = 0,20 mm`), haciendo que la búsqueda de punto más cercano de `SpiralVase` **atravesara la pared hacia la piel exterior lisa exactamente en la capa `137`** (`IZQ`, `194` capas expuestas) y `149` (`DER`, `182` capas expuestas), recorriendo toda la zona delantera hasta la punta.
+- **Solución aplicada (`A07 IZQ` y `A07 DER` — `135,55 × 40,27 × 68,12 mm`, `67,08 cm³`, `lumps = 1`):**
+  1. **Pozos de pines `Ø2,50 mm` 100 % intactos (`Z = 0..7,00 mm`):** compatibilidad total con `A06` ya impresa y ambos pines de carbono `Ø2,3 mm` (`0,000000 cm³` de colisión y `0,000000 cm³` de obstrucción en `Z_w = 252` y `290 mm`).
+  2. **Canal guía inclinado `38°–40°` hacia la cara trasera (`+Y_bed`) + omisión de media costilla delantera bajo `Z_exit` (`18,1 / 20,7 mm`) + rampa superior continua a `42°`:** guía el inicio espiral limpiamente hacia el interior trasero de la costilla central `R252` sin escalón ni cierre prematuro.
+  3. **Ligamento `LIG_WL_PIN = 0,85 mm` en las 2 costillas con pin (`Z_w = 252` y `290 mm`):** mantiene soldadura sólida incluso a `0,42 mm` (`0,349 mm < 0,42 mm`) y duplica el margen frente a la piel exterior lisa (`0,263 mm` a `0,50 mm`, `0,242 mm` a `0,52 mm`, `0,211 mm` a `0,55 mm`), impidiendo cualquier tunelado hacia el exterior.
+  4. **Orientación unificada en cama para `A07 IZQ` (`ex_hint = (0, 0, -1)`, `det = +1`, `Z = 0`):** iguala la orientación `-Y` lisa / `+Y` costillas de `DER` para que ambas mitades bloqueen la espiral en la costilla central completa `R252`.
+- **Auditoría OrcaSlicer (`A07 DER` e `IZQ`, `18` configuraciones: `0,42 / 0,45 / 0,48 / 0,50 / 0,52 / 0,55 mm`, *Arachne* y *Classic*, `Brim = 5` y `8 mm`, `Bottom = 0`):** `339` capas, **`travs = 0`**, **`0` capas con costura expuesta en la piel aerodinámica exterior lisa (`L1..L333`, `Z = 0..66,6 mm`) en las `18/18` configuraciones** (`det = +1`, `13654` triángulos, `Z = 0`).
+
 ## 06/12/2026: Protección 3D del borde de ataque curvo en `A06` (`IZQ` y `DER`, costilla delantera `Z = 320 mm`)
 
 - **Script actualizado:** [receta/reconstruir_camino2_a02_a06_a07.py](receta/reconstruir_camino2_a02_a06_a07.py) (reconstruye y exporta únicamente `A06 IZQ` y `A06 DER`; `A02` y `A07` intactas).

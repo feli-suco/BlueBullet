@@ -33,8 +33,10 @@ def run(_context):
     RAJA      = 0.08
     LIG       = 0.85
     LIG_WL    = 0.70    # ligamento piel y centro en A06/A07 igual que A01/A02 -> fusion limpia 0.20 mm con pared 0.45 mm!
+    LIG_WL_PIN = 0.85   # ligamento en las 2 costillas de pines de A07 (Z=252, 290) -> evita tunelado espiral hasta 0.52-0.55 mm y suelda a 0.42 mm!
     UPDATE_A02 = False  # True para reconstruir tambien A02; False deja A02 intacto
-    UPDATE_A07 = False  # True para reconstruir tambien A07; False deja A07 intacto y solo regenera A06
+    UPDATE_A06 = False  # True para reconstruir tambien A06; False deja A06 intacto y acelera el script (~35 s)
+    UPDATE_A07 = True   # True para reconstruir tambien A07; False deja A07 intacto
 
     # Parametros union machihembrada A02 <-> A06 (X = -561.60, pared simple 0.42 mm!)
     INSET_MA2 = 0.65    # 0.42 mm pared simple A06 + 0.23 mm holgura limpia de pegamento
@@ -386,297 +388,304 @@ def run(_context):
     # =========================================================================
     # 3. CONSTRUIR A06 DER (ORIENTACION NORMAL: HEMBRA ABIERTA EN CAMA X=-561.60 + CORTE PLANO t=0 + 2 PINES!)
     # =========================================================================
-    print("3. Construyendo A06 DER (hembra abierta en cama + 7 costillas 45 deg + C02 Capa 1 + 2 pozos pin en t=0)...")
-    a06_macizo = tm.copy(M_full)
-    bop(a06_macizo, box(-650.0, X0_WL), INTER, "a06_x_raiz")
-    bop(a06_macizo, semi(pt_cut(0.0, 250.0, 0.00), (-n45[0], -n45[1], 0.0)), DIFF, "a06_t0")
+    b_a06_orig = [b for b in occ_a06.component.bRepBodies if b.boundingBox.minPoint.x*10 < 0][0]
+    c02_bore = None
+    if not UPDATE_A06:
+        print("3. Manteniendo A06 DER intacto (UPDATE_A06=False)...")
+        a06_der = tm.copy(b_a06_orig)
+    else:
+        print("3. Construyendo A06 DER (hembra abierta en cama + 7 costillas 45 deg + C02 Capa 1 + 2 pozos pin en t=0)...")
+        a06_macizo = tm.copy(M_full)
+        bop(a06_macizo, box(-650.0, X0_WL), INTER, "a06_x_raiz")
+        bop(a06_macizo, semi(pt_cut(0.0, 250.0, 0.00), (-n45[0], -n45[1], 0.0)), DIFF, "a06_t0")
 
-    # Recortar unicamente la arista ultra-fina superior donde dY < 0.48 mm (~0.26 mm en LE)
-    x_bed = X0_WL
-    x_min_raw = a06_macizo.boundingBox.minPoint.x * 10.0
-    x_top_clean = x_min_raw
-    x_probe = x_min_raw + 0.02
-    while x_probe < x_bed - 25.0:
-        try:
-            sc = tm.planeIntersection(a06_macizo, adsk.core.Plane.create(P(x_probe, 0, 0), V(1, 0, 0)))
-            sbb = sc.boundingBox
-            if sc.wires.count == 1 and (sbb.maxPoint.y - sbb.minPoint.y) * 10.0 >= 0.48:
-                x_top_clean = x_probe
-                break
-        except Exception:
-            pass
-        x_probe += 0.06
-    bop(a06_macizo, box(x_top_clean, x_bed), INTER, "a06_clip_top")
+        # Recortar unicamente la arista ultra-fina superior donde dY < 0.48 mm (~0.26 mm en LE)
+        x_bed = X0_WL
+        x_min_raw = a06_macizo.boundingBox.minPoint.x * 10.0
+        x_top_clean = x_min_raw
+        x_probe = x_min_raw + 0.02
+        while x_probe < x_bed - 25.0:
+            try:
+                sc = tm.planeIntersection(a06_macizo, adsk.core.Plane.create(P(x_probe, 0, 0), V(1, 0, 0)))
+                sbb = sc.boundingBox
+                if sc.wires.count == 1 and (sbb.maxPoint.y - sbb.minPoint.y) * 10.0 >= 0.48:
+                    x_top_clean = x_probe
+                    break
+            except Exception:
+                pass
+            x_probe += 0.06
+        bop(a06_macizo, box(x_top_clean, x_bed), INTER, "a06_clip_top")
 
-    # Helper cono eliptico exacto 38.6 deg (usado tanto para pozos O2.50 como para escudo +LIG_WL de las medias costillas +Y!)
-    def make_ellip_cone_x(xc, yc, zc, ay, az, dx_len):
-        tmpc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-        tmpc.component.name = f'TEMP_C2_EC_{int(zc)}'
-        tcc = tmpc.component
-        def ellip_prof(xv, yc_loc, r_y, r_z):
-            sk3 = tcc.sketches.add(tcc.xYConstructionPlane)
-            sp1 = sk3.sketchPoints.add(P(xv, yc_loc, zc))
-            sp2 = sk3.sketchPoints.add(P(xv, yc_loc + 10.0, zc))
-            sp3 = sk3.sketchPoints.add(P(xv, yc_loc, zc + 10.0))
-            pi = tcc.constructionPlanes.createInput()
-            pi.setByThreePoints(sp1, sp2, sp3)
-            pl = tcc.constructionPlanes.add(pi)
-            sk = tcc.sketches.add(pl)
-            sk.isComputeDeferred = True
-            pts_col = adsk.core.ObjectCollection.create()
-            for k in range(24):
-                ang = 2.0 * math.pi * k / 24.0
-                pts_col.add(sk.modelToSketchSpace(P(xv, yc_loc + r_y*math.cos(ang), zc + r_z*math.sin(ang))))
-            spl = sk.sketchCurves.sketchFittedSplines.add(pts_col)
-            spl.isClosed = True
-            sk.isComputeDeferred = False
-            return sk.profiles.item(0)
-        l0 = tcc.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-        l0.loftSections.add(ellip_prof(xc - 0.08, yc + 0.08, ay, az))
-        l0.loftSections.add(ellip_prof(xc,        yc,        ay, az))
-        tcc.features.loftFeatures.add(l0)
-        l1 = tcc.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.JoinFeatureOperation)
-        l1.loftSections.add(ellip_prof(xc,          yc, ay,   az))
-        l1.loftSections.add(ellip_prof(xc + dx_len, yc, 0.06, 0.05))
-        tcc.features.loftFeatures.add(l1)
-        b_ec = tm.copy(tcc.bRepBodies.item(0))
-        tmpc.deleteMe()
-        return b_ec
+        # Helper cono eliptico exacto 38.6 deg (usado tanto para pozos O2.50 como para escudo +LIG_WL de las medias costillas +Y!)
+        def make_ellip_cone_x(xc, yc, zc, ay, az, dx_len):
+            tmpc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            tmpc.component.name = f'TEMP_C2_EC_{int(zc)}'
+            tcc = tmpc.component
+            def ellip_prof(xv, yc_loc, r_y, r_z):
+                sk3 = tcc.sketches.add(tcc.xYConstructionPlane)
+                sp1 = sk3.sketchPoints.add(P(xv, yc_loc, zc))
+                sp2 = sk3.sketchPoints.add(P(xv, yc_loc + 10.0, zc))
+                sp3 = sk3.sketchPoints.add(P(xv, yc_loc, zc + 10.0))
+                pi = tcc.constructionPlanes.createInput()
+                pi.setByThreePoints(sp1, sp2, sp3)
+                pl = tcc.constructionPlanes.add(pi)
+                sk = tcc.sketches.add(pl)
+                sk.isComputeDeferred = True
+                pts_col = adsk.core.ObjectCollection.create()
+                for k in range(24):
+                    ang = 2.0 * math.pi * k / 24.0
+                    pts_col.add(sk.modelToSketchSpace(P(xv, yc_loc + r_y*math.cos(ang), zc + r_z*math.sin(ang))))
+                spl = sk.sketchCurves.sketchFittedSplines.add(pts_col)
+                spl.isClosed = True
+                sk.isComputeDeferred = False
+                return sk.profiles.item(0)
+            l0 = tcc.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+            l0.loftSections.add(ellip_prof(xc - 0.08, yc + 0.08, ay, az))
+            l0.loftSections.add(ellip_prof(xc,        yc,        ay, az))
+            tcc.features.loftFeatures.add(l0)
+            l1 = tcc.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.JoinFeatureOperation)
+            l1.loftSections.add(ellip_prof(xc,          yc, ay,   az))
+            l1.loftSections.add(ellip_prof(xc + dx_len, yc, 0.06, 0.05))
+            tcc.features.loftFeatures.add(l1)
+            b_ec = tm.copy(tcc.bRepBodies.item(0))
+            tmpc.deleteMe()
+            return b_ec
 
-    # Precalcular escudos +LIG_WL alrededor de los 2 pozos pin (Z=252, 290) para que la media costilla +Y
-    # se suelde a 0.70 mm del pozo sin abrir jamas doble camino al pozo!
-    pin_shields = {}
-    R_SH = PIN_R + LIG_WL
-    for zp, wm, _ in pin_centers:
-        p_out = pt_cut(wm, zp, -1.5)
-        p_in  = pt_cut(wm, zp, PIN_D6 + 1.5)
-        sh_c  = tm.createCylinderOrCone(P(*p_out), R_SH/10.0, P(*p_in), R_SH/10.0)
-        p_bot_c = pt_cut(wm, zp, PIN_D6)
-        bop(sh_c, semi((p_bot_c[0], p_bot_c[1], zp), (1.0, 0.0, 0.0)), DIFF, f"sh_clip_{zp}")
-        sh_ec = make_ellip_cone_x(p_bot_c[0], p_bot_c[1], zp, R_SH / K45, R_SH, 2.15 * (R_SH / PIN_R))
-        bop(sh_c, sh_ec, UNION, f"sh_ec_{zp}")
-        pin_shields[zp] = sh_c
+        # Precalcular escudos +LIG_WL alrededor de los 2 pozos pin (Z=252, 290) para que la media costilla +Y
+        # se suelde a 0.70 mm del pozo sin abrir jamas doble camino al pozo!
+        pin_shields = {}
+        R_SH = PIN_R + LIG_WL
+        for zp, wm, _ in pin_centers:
+            p_out = pt_cut(wm, zp, -1.5)
+            p_in  = pt_cut(wm, zp, PIN_D6 + 1.5)
+            sh_c  = tm.createCylinderOrCone(P(*p_out), R_SH/10.0, P(*p_in), R_SH/10.0)
+            p_bot_c = pt_cut(wm, zp, PIN_D6)
+            bop(sh_c, semi((p_bot_c[0], p_bot_c[1], zp), (1.0, 0.0, 0.0)), DIFF, f"sh_clip_{zp}")
+            sh_ec = make_ellip_cone_x(p_bot_c[0], p_bot_c[1], zp, R_SH / K45, R_SH, 2.15 * (R_SH / PIN_R))
+            bop(sh_c, sh_ec, UNION, f"sh_ec_{zp}")
+            pin_shields[zp] = sh_c
 
-    # Helper costillas en A06:
-    #   - start_from_bed=True  (zona trasera Z=211 y C02): arranca completa en Capa 1 (Z_bed=0 -> X=x_bed)
-    #   - start_from_bed=False (7 costillas delanteras): deja libre Z_bed=0..A06_Z_RIB (4.20 mm) para el macho de A02
-    #     y arranca SIMETRICAMENTE A 45 DEG DESDE AMBAS PIELES (intrados -Y y extrados +Y), encontrandose y
-    #     soldandose en la superficie media cilindrica r=R_mid con ligamento central LIG_WL=0.70 mm!
-    #   - Retirada superior: llega hasta stop_t_lim=0.85 mm de la cara plana t=0 (sin romper la cara de pegado!)
-    def make_rib_a06(zw_r, start_from_bed=False, stop_t_lim=0.85, pin_shield=None):
-        band = tm.copy(a06_macizo)
-        bop(band, box(x_top_clean - 0.5, x_bed + 0.5, 195.0, 260.0, zw_r - 1.2, zw_r + 1.2), INTER, f"band_{zw_r}")
-        if band.volume < 1e-6: return None
-        if start_from_bed:
-            bed_pad = mv(tm.copy(band), 1.5, 0.0, 0.0)
-            bop(bed_pad, box(x_bed - 0.05, x_bed + 2.0, 195.0, 260.0, zw_r - 1.5, zw_r + 1.5), INTER, f"bpad_{zw_r}")
-            band_ext = tm.copy(band)
-            if bed_pad.volume > 1e-6: bop(band_ext, bed_pad, UNION, f"bext_{zw_r}")
-            core = tm.copy(band_ext)
-            shifts = [
+        # Helper costillas en A06:
+        #   - start_from_bed=True  (zona trasera Z=211 y C02): arranca completa en Capa 1 (Z_bed=0 -> X=x_bed)
+        #   - start_from_bed=False (7 costillas delanteras): deja libre Z_bed=0..A06_Z_RIB (4.20 mm) para el macho de A02
+        #     y arranca SIMETRICAMENTE A 45 DEG DESDE AMBAS PIELES (intrados -Y y extrados +Y), encontrandose y
+        #     soldandose en la superficie media cilindrica r=R_mid con ligamento central LIG_WL=0.70 mm!
+        #   - Retirada superior: llega hasta stop_t_lim=0.85 mm de la cara plana t=0 (sin romper la cara de pegado!)
+        def make_rib_a06(zw_r, start_from_bed=False, stop_t_lim=0.85, pin_shield=None):
+            band = tm.copy(a06_macizo)
+            bop(band, box(x_top_clean - 0.5, x_bed + 0.5, 195.0, 260.0, zw_r - 1.2, zw_r + 1.2), INTER, f"band_{zw_r}")
+            if band.volume < 1e-6: return None
+            if start_from_bed:
+                bed_pad = mv(tm.copy(band), 1.5, 0.0, 0.0)
+                bop(bed_pad, box(x_bed - 0.05, x_bed + 2.0, 195.0, 260.0, zw_r - 1.5, zw_r + 1.5), INTER, f"bpad_{zw_r}")
+                band_ext = tm.copy(band)
+                if bed_pad.volume > 1e-6: bop(band_ext, bed_pad, UNION, f"bext_{zw_r}")
+                core = tm.copy(band_ext)
+                shifts = [
+                    ( 0.0,         -LIG_WL,      0.0),
+                    ( LIG_WL,       0.0,         0.0),
+                    ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
+                    (-K45*LIG_WL,  -K45*LIG_WL,  0.0),
+                ]
+                if zw_r < 235.0: shifts.append((0.0, 0.0,  LIG_WL))
+                if zw_r > 302.0: shifts.append((0.0, 0.0, -LIG_WL))
+                for idx_s, (dx, dy, dz) in enumerate(shifts, 1):
+                    bop(core, mv(tm.copy(band_ext), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"core_{zw_r}_{idx_s}")
+                    if core.volume < 1e-6: return None
+                bop(core, box(x_top_clean, x_bed + 0.2, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"sl_{zw_r}")
+                if stop_t_lim > 0.0:
+                    bop(core, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"tlim_{zw_r}")
+                if core.volume < 1e-6: return None
+                rib = tm.copy(core)
+                for dy_o in (-0.4, -0.9, -1.8, -3.6, -6.5):
+                    bop(rib, mv(tm.copy(core), 0.0, dy_o, 0.0), UNION, f"open_{zw_r}_{dy_o}")
+                if stop_t_lim > 0.0:
+                    bop(rib, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"tlim2_{zw_r}")
+                return rib
+
+            # --- DOBLE RAMPA SIMETRICA A 45 DEG DESDE INTRADOS (-Y) Y EXTRADOS (+Y) ---
+            x_rstart = x_bed - A06_Z_RIB
+            sc_r = tm.planeIntersection(band, adsk.core.Plane.create(P(x_rstart, 0.0, 0.0), V(1, 0, 0)))
+            if sc_r.wires.count == 0: return None
+            y_in = sc_r.boundingBox.minPoint.y * 10.0
+            y_ex = sc_r.boundingBox.maxPoint.y * 10.0
+            r_in = math.hypot(x_rstart - A_WL[0], y_in - A_WL[1])
+            r_ex = math.hypot(x_rstart - A_WL[0], y_ex - A_WL[1])
+            r_mid = 0.5 * (r_in + r_ex)
+
+            # Medir X exacta donde el plano t=stop_t_lim corta la piel extrados (+Y) en zw_r:
+            # por encima de x_ext_stop (X < x_ext_stop), la piel extrados desaparece bajo t=0.85,
+            # asi que rib_ext termina ahi limpiamente (0 isla interna!) y rib_int sigue a 45 deg hasta t=0.85!
+            th_t0 = math.pi/4.0 - math.asin(min(0.95, stop_t_lim / max(5.0, r_ex)))
+            x_ext_t0 = A_WL[0] - r_ex * math.sin(th_t0)
+            cap_t = tm.copy(band)
+            bop(cap_t, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), INTER, f"capt_{zw_r}")
+            if cap_t.volume > 1e-6:
+                x_ext_t0 = max(x_ext_t0, cap_t.boundingBox.maxPoint.x * 10.0)
+            x_ext_stop = min(x_rstart - 1.5, x_ext_t0 + 0.90)
+            y_mid_stop = A_WL[1] - math.sqrt(max(1.0, (r_mid + LIG_WL/2.0)**2 - (x_ext_stop - A_WL[0])**2))
+
+            cyl_ext     = tm.createCylinderOrCone(P(A_WL[0], A_WL[1], zw_r - 2.0), (r_mid - LIG_WL/2.0)/10.0,
+                                                  P(A_WL[0], A_WL[1], zw_r + 2.0), (r_mid - LIG_WL/2.0)/10.0)
+            cyl_int_cut = tm.createCylinderOrCone(P(A_WL[0], A_WL[1], zw_r - 2.0), (r_mid + LIG_WL/2.0)/10.0,
+                                                  P(A_WL[0], A_WL[1], zw_r + 2.0), (r_mid + LIG_WL/2.0)/10.0)
+
+            # 1) Media costilla INTRADOS (-Y): sube a 45 deg desde y_in hasta r_mid+0.35 (y tras x_ext_stop continua a 45 deg hasta t=0.85!)
+            LIG_LE = 0.90  # ligamento 3D real en nariz curva (+Z) para resistir hasta 0.55 mm sin pellizcar el borde de ataque!
+            core_int = tm.copy(band)
+            shifts_int = [
                 ( 0.0,         -LIG_WL,      0.0),
                 ( LIG_WL,       0.0,         0.0),
                 ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
                 (-K45*LIG_WL,  -K45*LIG_WL,  0.0),
             ]
-            if zw_r < 235.0: shifts.append((0.0, 0.0,  LIG_WL))
-            if zw_r > 302.0: shifts.append((0.0, 0.0, -LIG_WL))
-            for idx_s, (dx, dy, dz) in enumerate(shifts, 1):
-                bop(core, mv(tm.copy(band_ext), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"core_{zw_r}_{idx_s}")
-                if core.volume < 1e-6: return None
-            bop(core, box(x_top_clean, x_bed + 0.2, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"sl_{zw_r}")
-            if stop_t_lim > 0.0:
-                bop(core, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"tlim_{zw_r}")
-            if core.volume < 1e-6: return None
-            rib = tm.copy(core)
-            for dy_o in (-0.4, -0.9, -1.8, -3.6, -6.5):
-                bop(rib, mv(tm.copy(core), 0.0, dy_o, 0.0), UNION, f"open_{zw_r}_{dy_o}")
-            if stop_t_lim > 0.0:
-                bop(rib, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"tlim2_{zw_r}")
-            return rib
-
-        # --- DOBLE RAMPA SIMETRICA A 45 DEG DESDE INTRADOS (-Y) Y EXTRADOS (+Y) ---
-        x_rstart = x_bed - A06_Z_RIB
-        sc_r = tm.planeIntersection(band, adsk.core.Plane.create(P(x_rstart, 0.0, 0.0), V(1, 0, 0)))
-        if sc_r.wires.count == 0: return None
-        y_in = sc_r.boundingBox.minPoint.y * 10.0
-        y_ex = sc_r.boundingBox.maxPoint.y * 10.0
-        r_in = math.hypot(x_rstart - A_WL[0], y_in - A_WL[1])
-        r_ex = math.hypot(x_rstart - A_WL[0], y_ex - A_WL[1])
-        r_mid = 0.5 * (r_in + r_ex)
-
-        # Medir X exacta donde el plano t=stop_t_lim corta la piel extrados (+Y) en zw_r:
-        # por encima de x_ext_stop (X < x_ext_stop), la piel extrados desaparece bajo t=0.85,
-        # asi que rib_ext termina ahi limpiamente (0 isla interna!) y rib_int sigue a 45 deg hasta t=0.85!
-        th_t0 = math.pi/4.0 - math.asin(min(0.95, stop_t_lim / max(5.0, r_ex)))
-        x_ext_t0 = A_WL[0] - r_ex * math.sin(th_t0)
-        cap_t = tm.copy(band)
-        bop(cap_t, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), INTER, f"capt_{zw_r}")
-        if cap_t.volume > 1e-6:
-            x_ext_t0 = max(x_ext_t0, cap_t.boundingBox.maxPoint.x * 10.0)
-        x_ext_stop = min(x_rstart - 1.5, x_ext_t0 + 0.90)
-        y_mid_stop = A_WL[1] - math.sqrt(max(1.0, (r_mid + LIG_WL/2.0)**2 - (x_ext_stop - A_WL[0])**2))
-
-        cyl_ext     = tm.createCylinderOrCone(P(A_WL[0], A_WL[1], zw_r - 2.0), (r_mid - LIG_WL/2.0)/10.0,
-                                              P(A_WL[0], A_WL[1], zw_r + 2.0), (r_mid - LIG_WL/2.0)/10.0)
-        cyl_int_cut = tm.createCylinderOrCone(P(A_WL[0], A_WL[1], zw_r - 2.0), (r_mid + LIG_WL/2.0)/10.0,
-                                              P(A_WL[0], A_WL[1], zw_r + 2.0), (r_mid + LIG_WL/2.0)/10.0)
-
-        # 1) Media costilla INTRADOS (-Y): sube a 45 deg desde y_in hasta r_mid+0.35 (y tras x_ext_stop continua a 45 deg hasta t=0.85!)
-        LIG_LE = 0.90  # ligamento 3D real en nariz curva (+Z) para resistir hasta 0.55 mm sin pellizcar el borde de ataque!
-        core_int = tm.copy(band)
-        shifts_int = [
-            ( 0.0,         -LIG_WL,      0.0),
-            ( LIG_WL,       0.0,         0.0),
-            ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
-            (-K45*LIG_WL,  -K45*LIG_WL,  0.0),
-        ]
-        if zw_r < 235.0: shifts_int.append((0.0, 0.0,  LIG_WL))
-        if zw_r > 302.0:
-            shifts_int.extend([
-                ( 0.0,           0.0,           -LIG_LE),
-                ( 0.0,          -K45*LIG_LE,    -K45*LIG_LE),
-                ( 0.0,          -0.50*LIG_LE,   -0.866*LIG_LE),
-                ( 0.0,          -0.866*LIG_LE,  -0.50*LIG_LE),
-                (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
-            ])
-        for idx_s, (dx, dy, dz) in enumerate(shifts_int, 1):
-            bop(core_int, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ci_{zw_r}_{idx_s}")
-            if core_int.volume < 1e-6: break
-        rib_int = None
-        if core_int.volume > 1e-6:
-            bop(core_int, semi((x_rstart, y_in - 0.55, zw_r), (K45, K45, 0.0)), DIFF, f"ri_ramp_{zw_r}")
-            # Frenar en r_mid + 0.35 mientras rib_ext esta activa (X >= x_ext_stop), y arriba extender a 45 deg hasta t=0.85!
-            cut_mid = tm.copy(cyl_int_cut)
-            bop(cut_mid, semi((x_ext_stop, y_mid_stop, zw_r), (K45, K45, 0.0)), INTER, f"ri_cmid_{zw_r}")
-            bop(core_int, cut_mid, DIFF, f"ri_dmid_{zw_r}")
-            bop(core_int, box(x_top_clean, x_rstart, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"ri_sl_{zw_r}")
-            if stop_t_lim > 0.0:
-                bop(core_int, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"ri_tl_{zw_r}")
+            if zw_r < 235.0: shifts_int.append((0.0, 0.0,  LIG_WL))
+            if zw_r > 302.0:
+                shifts_int.extend([
+                    ( 0.0,           0.0,           -LIG_LE),
+                    ( 0.0,          -K45*LIG_LE,    -K45*LIG_LE),
+                    ( 0.0,          -0.50*LIG_LE,   -0.866*LIG_LE),
+                    ( 0.0,          -0.866*LIG_LE,  -0.50*LIG_LE),
+                    (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
+                ])
+            for idx_s, (dx, dy, dz) in enumerate(shifts_int, 1):
+                bop(core_int, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ci_{zw_r}_{idx_s}")
+                if core_int.volume < 1e-6: break
+            rib_int = None
             if core_int.volume > 1e-6:
-                rib_int = tm.copy(core_int)
-                for dy_o in (-0.4, -0.9, -1.8, -3.6, -6.5):
-                    bop(rib_int, mv(tm.copy(core_int), 0.0, dy_o, 0.0), UNION, f"ri_o_{zw_r}_{dy_o}")
-                bop(rib_int, box(x_top_clean - 0.2, x_rstart, 190.0, 265.0, zw_r - RAJA/2.0 - 0.1, zw_r + RAJA/2.0 + 0.1), INTER, f"ri_cl_{zw_r}")
+                bop(core_int, semi((x_rstart, y_in - 0.55, zw_r), (K45, K45, 0.0)), DIFF, f"ri_ramp_{zw_r}")
+                # Frenar en r_mid + 0.35 mientras rib_ext esta activa (X >= x_ext_stop), y arriba extender a 45 deg hasta t=0.85!
+                cut_mid = tm.copy(cyl_int_cut)
+                bop(cut_mid, semi((x_ext_stop, y_mid_stop, zw_r), (K45, K45, 0.0)), INTER, f"ri_cmid_{zw_r}")
+                bop(core_int, cut_mid, DIFF, f"ri_dmid_{zw_r}")
+                bop(core_int, box(x_top_clean, x_rstart, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"ri_sl_{zw_r}")
                 if stop_t_lim > 0.0:
-                    bop(rib_int, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"ri_tl2_{zw_r}")
+                    bop(core_int, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"ri_tl_{zw_r}")
+                if core_int.volume > 1e-6:
+                    rib_int = tm.copy(core_int)
+                    for dy_o in (-0.4, -0.9, -1.8, -3.6, -6.5):
+                        bop(rib_int, mv(tm.copy(core_int), 0.0, dy_o, 0.0), UNION, f"ri_o_{zw_r}_{dy_o}")
+                    bop(rib_int, box(x_top_clean - 0.2, x_rstart, 190.0, 265.0, zw_r - RAJA/2.0 - 0.1, zw_r + RAJA/2.0 + 0.1), INTER, f"ri_cl_{zw_r}")
+                    if stop_t_lim > 0.0:
+                        bop(rib_int, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"ri_tl2_{zw_r}")
 
-        # 2) Media costilla EXTRADOS (+Y): baja a 45 deg desde y_ex hasta r_mid-0.35 (suelda 0.20 mm con rib_int en el centro!)
-        core_ext = tm.copy(band)
-        shifts_ext = [
-            ( LIG_WL,       0.0,         0.0),
-            ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
-        ]
-        if zw_r < 235.0: shifts_ext.append((0.0, 0.0,  LIG_WL))
-        if zw_r > 302.0:
-            shifts_ext.extend([
-                ( 0.0,           0.0,           -LIG_LE),
-                ( 0.0,           K45*LIG_LE,    -K45*LIG_LE),
-                ( 0.0,           0.50*LIG_LE,   -0.866*LIG_LE),
-                ( 0.0,           0.866*LIG_LE,  -0.50*LIG_LE),
-                (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
-            ])
-        for idx_s, (dx, dy, dz) in enumerate(shifts_ext, 1):
-            bop(core_ext, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ce_{zw_r}_{idx_s}")
-            if core_ext.volume < 1e-6: break
-        rib_ext = None
-        if core_ext.volume > 1e-6 and x_ext_stop < x_rstart - 1.5:
-            bop(core_ext, cyl_ext, INTER, f"re_cyl_{zw_r}")
-            bop(core_ext, semi((x_rstart, y_ex + 0.55, zw_r), (K45, -K45, 0.0)), DIFF, f"re_ramp_{zw_r}")
-            bop(core_ext, box(x_ext_stop, x_rstart, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"re_sl_{zw_r}")
-            if stop_t_lim > 0.0:
-                bop(core_ext, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"re_tl_{zw_r}")
-            if pin_shield is not None:
-                bop(core_ext, tm.copy(pin_shield), DIFF, f"re_psh_{zw_r}")
-            if core_ext.volume > 1e-6:
-                rib_ext = tm.copy(core_ext)
-                for dy_o in (0.4, 0.9, 1.8, 3.6, 6.5):
-                    bop(rib_ext, mv(tm.copy(core_ext), 0.0, dy_o, 0.0), UNION, f"re_o_{zw_r}_{dy_o}")
-                bop(rib_ext, box(x_ext_stop, x_rstart, 190.0, 265.0, zw_r - RAJA/2.0 - 0.1, zw_r + RAJA/2.0 + 0.1), INTER, f"re_cl_{zw_r}")
+            # 2) Media costilla EXTRADOS (+Y): baja a 45 deg desde y_ex hasta r_mid-0.35 (suelda 0.20 mm con rib_int en el centro!)
+            core_ext = tm.copy(band)
+            shifts_ext = [
+                ( LIG_WL,       0.0,         0.0),
+                ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
+            ]
+            if zw_r < 235.0: shifts_ext.append((0.0, 0.0,  LIG_WL))
+            if zw_r > 302.0:
+                shifts_ext.extend([
+                    ( 0.0,           0.0,           -LIG_LE),
+                    ( 0.0,           K45*LIG_LE,    -K45*LIG_LE),
+                    ( 0.0,           0.50*LIG_LE,   -0.866*LIG_LE),
+                    ( 0.0,           0.866*LIG_LE,  -0.50*LIG_LE),
+                    (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
+                ])
+            for idx_s, (dx, dy, dz) in enumerate(shifts_ext, 1):
+                bop(core_ext, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ce_{zw_r}_{idx_s}")
+                if core_ext.volume < 1e-6: break
+            rib_ext = None
+            if core_ext.volume > 1e-6 and x_ext_stop < x_rstart - 1.5:
+                bop(core_ext, cyl_ext, INTER, f"re_cyl_{zw_r}")
+                bop(core_ext, semi((x_rstart, y_ex + 0.55, zw_r), (K45, -K45, 0.0)), DIFF, f"re_ramp_{zw_r}")
+                bop(core_ext, box(x_ext_stop, x_rstart, 195.0, 260.0, zw_r - RAJA/2.0, zw_r + RAJA/2.0), INTER, f"re_sl_{zw_r}")
                 if stop_t_lim > 0.0:
-                    bop(rib_ext, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"re_tl2_{zw_r}")
+                    bop(core_ext, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"re_tl_{zw_r}")
                 if pin_shield is not None:
-                    bop(rib_ext, tm.copy(pin_shield), DIFF, f"re_psh2_{zw_r}")
+                    bop(core_ext, tm.copy(pin_shield), DIFF, f"re_psh_{zw_r}")
+                if core_ext.volume > 1e-6:
+                    rib_ext = tm.copy(core_ext)
+                    for dy_o in (0.4, 0.9, 1.8, 3.6, 6.5):
+                        bop(rib_ext, mv(tm.copy(core_ext), 0.0, dy_o, 0.0), UNION, f"re_o_{zw_r}_{dy_o}")
+                    bop(rib_ext, box(x_ext_stop, x_rstart, 190.0, 265.0, zw_r - RAJA/2.0 - 0.1, zw_r + RAJA/2.0 + 0.1), INTER, f"re_cl_{zw_r}")
+                    if stop_t_lim > 0.0:
+                        bop(rib_ext, semi(pt_cut(0.0, 250.0, stop_t_lim), (-n45[0], -n45[1], 0.0)), DIFF, f"re_tl2_{zw_r}")
+                    if pin_shield is not None:
+                        bop(rib_ext, tm.copy(pin_shield), DIFF, f"re_psh2_{zw_r}")
 
-        if rib_int is not None and rib_ext is not None:
-            bop(rib_int, rib_ext, UNION, f"rib_u_{zw_r}")
-            return rib_int
-        return rib_int if rib_int is not None else rib_ext
+            if rib_int is not None and rib_ext is not None:
+                bop(rib_int, rib_ext, UNION, f"rib_u_{zw_r}")
+                return rib_int
+            return rib_int if rib_int is not None else rib_ext
 
-    a06_der = tm.copy(a06_macizo)
-    # Precalcular x_open (donde cada pozo pin O2.50 rompe la cara t=0) para retirar su costilla antes y NUNCA partir A06!
-    pin_x_open = {zp: pt_cut(wm + PIN_R, zp, 0.0)[0] for zp, wm, _ in pin_centers}
-    # Costilla trasera Z=211 desde Capa 1 + 7 costillas delanteras con DOBLE RAMPA SIMETRICA a 45 deg sobre Z_bed=4.20 mm!
-    for zw_r, sfb in ((211.0, True),
-                      (238.0, False), (252.0, False), (267.0, False), (283.0, False),
-                      (290.0, False), (305.0, False), (320.0, False)):
-        sl = make_rib_a06(zw_r, start_from_bed=sfb, stop_t_lim=0.85, pin_shield=pin_shields.get(zw_r))
-        if sl and sl.volume > 1e-6:
-            if zw_r in pin_x_open:
-                bop(sl, box(pin_x_open[zw_r] + 0.40, x_bed + 1.0, 190.0, 265.0, zw_r - 1.0, zw_r + 1.0), INTER, f"rib6_pinclip_{zw_r}")
-            if sl.volume > 1e-6:
-                bop(a06_der, sl, DIFF, f"rib6_{zw_r}")
+        a06_der = tm.copy(a06_macizo)
+        # Precalcular x_open (donde cada pozo pin O2.50 rompe la cara t=0) para retirar su costilla antes y NUNCA partir A06!
+        pin_x_open = {zp: pt_cut(wm + PIN_R, zp, 0.0)[0] for zp, wm, _ in pin_centers}
+        # Costilla trasera Z=211 desde Capa 1 + 7 costillas delanteras con DOBLE RAMPA SIMETRICA a 45 deg sobre Z_bed=4.20 mm!
+        for zw_r, sfb in ((211.0, True),
+                          (238.0, False), (252.0, False), (267.0, False), (283.0, False),
+                          (290.0, False), (305.0, False), (320.0, False)):
+            sl = make_rib_a06(zw_r, start_from_bed=sfb, stop_t_lim=0.85, pin_shield=pin_shields.get(zw_r))
+            if sl and sl.volume > 1e-6:
+                if zw_r in pin_x_open:
+                    bop(sl, box(pin_x_open[zw_r] + 0.40, x_bed + 1.0, 190.0, 265.0, zw_r - 1.0, zw_r + 1.0), INTER, f"rib6_pinclip_{zw_r}")
+                if sl.volume > 1e-6:
+                    bop(a06_der, sl, DIFF, f"rib6_{zw_r}")
 
-    # Taladro C02 + costilla completa piel a piel desde Capa 1 (detras del macho de A02!)
-    p_cyl_top = pt_on_cyl_axis(x_bed - c02_zb_cyl - 0.5)
-    p_cyl_bot = pt_on_cyl_axis(x_bed + 1.0)
-    c02_cyl = tm.createCylinderOrCone(P(*p_cyl_bot), r_c/10.0, P(*p_cyl_top), r_c/10.0)
-    bop(c02_cyl, box(x_bed - c02_zb_cyl, x_bed + 2.0, 210.0, 235.0, 215.0, 240.0), INTER, "c02_cyl_clip")
-    p_kn_base = pt_on_cyl_axis(x_bed - c02_zb_cyl)
-    p_kn_apex = pt_on_cyl_axis(x_bed - c02_zb_apex)
-    c02_cone = tm.createCylinderOrCone(P(*p_kn_base), r_c/10.0, P(*p_kn_apex), 0.01/10.0)
-    c02_bore = tm.copy(c02_cyl)
-    bop(c02_bore, c02_cone, UNION, "c02_bore_union")
-    bop(a06_der, tm.copy(c02_bore), DIFF, "diff_c02_bore")
+        # Taladro C02 + costilla completa piel a piel desde Capa 1 (detras del macho de A02!)
+        p_cyl_top = pt_on_cyl_axis(x_bed - c02_zb_cyl - 0.5)
+        p_cyl_bot = pt_on_cyl_axis(x_bed + 1.0)
+        c02_cyl = tm.createCylinderOrCone(P(*p_cyl_bot), r_c/10.0, P(*p_cyl_top), r_c/10.0)
+        bop(c02_cyl, box(x_bed - c02_zb_cyl, x_bed + 2.0, 210.0, 235.0, 215.0, 240.0), INTER, "c02_cyl_clip")
+        p_kn_base = pt_on_cyl_axis(x_bed - c02_zb_cyl)
+        p_kn_apex = pt_on_cyl_axis(x_bed - c02_zb_apex)
+        c02_cone = tm.createCylinderOrCone(P(*p_kn_base), r_c/10.0, P(*p_kn_apex), 0.01/10.0)
+        c02_bore = tm.copy(c02_cyl)
+        bop(c02_bore, c02_cone, UNION, "c02_bore_union")
+        bop(a06_der, tm.copy(c02_bore), DIFF, "diff_c02_bore")
 
-    band_c02 = tm.copy(a06_macizo)
-    bop(band_c02, box(x_bed - c02_zb_cyl - 1.0, x_bed + 0.5, 195.0, 250.0, 224.0, 229.5), INTER, "band_c02")
-    pad_c02 = mv(tm.copy(band_c02), 1.5, 0.0, 0.0)
-    bop(pad_c02, box(x_bed - 0.05, x_bed + 2.0, 195.0, 250.0, 224.0, 229.5), INTER, "pad_c02")
-    bext_c02 = tm.copy(band_c02)
-    if pad_c02.volume > 1e-6: bop(bext_c02, pad_c02, UNION, "bext_c02")
-    top_c02 = tm.copy(bext_c02)
-    for idx_s, (dx, dy, dz) in enumerate(((0.0, -LIG_WL, 0.0), (-K45*LIG_WL, -K45*LIG_WL, 0.0)), 1):
-        bop(top_c02, mv(tm.copy(bext_c02), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"top_c02_{idx_s}")
-    top_c02_open = tm.copy(top_c02)
-    for dy_o in (-0.8, -2.0, -4.5):
-        bop(top_c02_open, mv(tm.copy(top_c02), 0.0, dy_o, 0.0), UNION, f"top_c02_o_{dy_o}")
-    dir_c = unit((ax_c[0], 0.0, ax_c[2]))
-    n_slit_c = (-dir_c[2], 0.0, dir_c[0])
-    c_slit_c = ((c02_bot[0] + c02_top[0])/2.0, c02_top[1], (c02_bot[2] + c02_top[2])/2.0)
-    slit_c02_cyl = obox(c_slit_c, n_slit_c, (0.0, 1.0, 0.0), RAJA, 20.0, 12.0)
-    bop(slit_c02_cyl, top_c02_open, INTER, "slit_c02_top")
-    bop(slit_c02_cyl, box(x_bed - c02_zb_cyl - 0.02, x_bed + 1.0, 205.0, 240.0, 223.5, 229.5), INTER, "slit_c02_x")
-    bop(a06_der, slit_c02_cyl, DIFF, "diff_slit_c02")
+        band_c02 = tm.copy(a06_macizo)
+        bop(band_c02, box(x_bed - c02_zb_cyl - 1.0, x_bed + 0.5, 195.0, 250.0, 224.0, 229.5), INTER, "band_c02")
+        pad_c02 = mv(tm.copy(band_c02), 1.5, 0.0, 0.0)
+        bop(pad_c02, box(x_bed - 0.05, x_bed + 2.0, 195.0, 250.0, 224.0, 229.5), INTER, "pad_c02")
+        bext_c02 = tm.copy(band_c02)
+        if pad_c02.volume > 1e-6: bop(bext_c02, pad_c02, UNION, "bext_c02")
+        top_c02 = tm.copy(bext_c02)
+        for idx_s, (dx, dy, dz) in enumerate(((0.0, -LIG_WL, 0.0), (-K45*LIG_WL, -K45*LIG_WL, 0.0)), 1):
+            bop(top_c02, mv(tm.copy(bext_c02), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"top_c02_{idx_s}")
+        top_c02_open = tm.copy(top_c02)
+        for dy_o in (-0.8, -2.0, -4.5):
+            bop(top_c02_open, mv(tm.copy(top_c02), 0.0, dy_o, 0.0), UNION, f"top_c02_o_{dy_o}")
+        dir_c = unit((ax_c[0], 0.0, ax_c[2]))
+        n_slit_c = (-dir_c[2], 0.0, dir_c[0])
+        c_slit_c = ((c02_bot[0] + c02_top[0])/2.0, c02_top[1], (c02_bot[2] + c02_top[2])/2.0)
+        slit_c02_cyl = obox(c_slit_c, n_slit_c, (0.0, 1.0, 0.0), RAJA, 20.0, 12.0)
+        bop(slit_c02_cyl, top_c02_open, INTER, "slit_c02_top")
+        bop(slit_c02_cyl, box(x_bed - c02_zb_cyl - 0.02, x_bed + 1.0, 205.0, 240.0, 223.5, 229.5), INTER, "slit_c02_x")
+        bop(a06_der, slit_c02_cyl, DIFF, "diff_slit_c02")
 
-    rib_c02_up = make_rib_a06(zw_c02, start_from_bed=True, stop_t_lim=0.85)
-    bop(rib_c02_up, box(x_top_clean, x_bed - c02_zb_cyl + 0.05, 195.0, 260.0, zw_c02 - 1.0, zw_c02 + 1.0), INTER, "rib_c02_x")
-    bop(a06_der, rib_c02_up, DIFF, "diff_rib_c02_up")
+        rib_c02_up = make_rib_a06(zw_c02, start_from_bed=True, stop_t_lim=0.85)
+        bop(rib_c02_up, box(x_top_clean, x_bed - c02_zb_cyl + 0.05, 195.0, 260.0, zw_c02 - 1.0, zw_c02 + 1.0), INTER, "rib_c02_x")
+        bop(a06_der, rib_c02_up, DIFF, "diff_rib_c02_up")
 
-    # 2 pozos cortos de alineacion para pines de carbono O2.3 mm (pozo O2.50 mm, prof=6.8 mm en cara t=0 de A06!)
-    # (make_ellip_cone_x ya definido arriba)
-    pin6_bores = []
-    for zp, wm, _ in pin_centers:
-        p_out = pt_cut(wm, zp, -1.5)
-        p_in  = pt_cut(wm, zp, PIN_D6 + 1.5)
-        pcyl  = tm.createCylinderOrCone(P(*p_out), PIN_R/10.0, P(*p_in), PIN_R/10.0)
-        # Cortar limpiamente el cilindro en el plano horizontal exacto X = x_cone_base (eje t = PIN_D6):
-        p_bot_c = pt_cut(wm, zp, PIN_D6)
-        bop(pcyl, semi((p_bot_c[0], p_bot_c[1], zp), (1.0, 0.0, 0.0)), DIFF, f"p6_clip_{zp}")
-        # Unir el cono eliptico exacto 38.6 deg (0 anillo sobresaliente, 0 voladizo en cama A06!):
-        econe = make_ellip_cone_x(p_bot_c[0], p_bot_c[1], zp, PIN_R / K45, PIN_R, 2.15)
-        bop(pcyl, econe, UNION, f"p6_econe_{zp}")
-        bop(a06_der, tm.copy(pcyl), DIFF, f"diff_p6_{zp}")
-        pin6_bores.append(pcyl)
+        # 2 pozos cortos de alineacion para pines de carbono O2.3 mm (pozo O2.50 mm, prof=6.8 mm en cara t=0 de A06!)
+        # (make_ellip_cone_x ya definido arriba)
+        pin6_bores = []
+        for zp, wm, _ in pin_centers:
+            p_out = pt_cut(wm, zp, -1.5)
+            p_in  = pt_cut(wm, zp, PIN_D6 + 1.5)
+            pcyl  = tm.createCylinderOrCone(P(*p_out), PIN_R/10.0, P(*p_in), PIN_R/10.0)
+            # Cortar limpiamente el cilindro en el plano horizontal exacto X = x_cone_base (eje t = PIN_D6):
+            p_bot_c = pt_cut(wm, zp, PIN_D6)
+            bop(pcyl, semi((p_bot_c[0], p_bot_c[1], zp), (1.0, 0.0, 0.0)), DIFF, f"p6_clip_{zp}")
+            # Unir el cono eliptico exacto 38.6 deg (0 anillo sobresaliente, 0 voladizo en cama A06!):
+            econe = make_ellip_cone_x(p_bot_c[0], p_bot_c[1], zp, PIN_R / K45, PIN_R, 2.15)
+            bop(pcyl, econe, UNION, f"p6_econe_{zp}")
+            bop(a06_der, tm.copy(pcyl), DIFF, f"diff_p6_{zp}")
+            pin6_bores.append(pcyl)
 
-        # Conectar el pozo hacia -Y (intrados) hasta x_open + 0.40 -> 0 multiLoop y 0 division al abrir en t=0!
-        x_open = pin_x_open[zp]
-        p_slit = tm.copy(pcyl)
-        for dy_o in (-0.5, -1.5, -3.5, -6.5):
-            bop(p_slit, mv(tm.copy(pcyl), 0.0, dy_o, 0.0), UNION, f"ps6_{zp}_{dy_o}")
-        bop(p_slit, box(x_open + 0.40, x_bed - A06_Z_RIB - 1.0, 195.0, 260.0, zp - RAJA/2.0, zp + RAJA/2.0), INTER, f"ps6_w_{zp}")
-        bop(a06_der, p_slit, DIFF, f"diff_ps6_{zp}")
+            # Conectar el pozo hacia -Y (intrados) hasta x_open + 0.40 -> 0 multiLoop y 0 division al abrir en t=0!
+            x_open = pin_x_open[zp]
+            p_slit = tm.copy(pcyl)
+            for dy_o in (-0.5, -1.5, -3.5, -6.5):
+                bop(p_slit, mv(tm.copy(pcyl), 0.0, dy_o, 0.0), UNION, f"ps6_{zp}_{dy_o}")
+            bop(p_slit, box(x_open + 0.40, x_bed - A06_Z_RIB - 1.0, 195.0, 260.0, zp - RAJA/2.0, zp + RAJA/2.0), INTER, f"ps6_w_{zp}")
+            bop(a06_der, p_slit, DIFF, f"diff_ps6_{zp}")
 
+    # (fin bloque A06 - ejecutado solo si UPDATE_A06=True; indentamos via helper si UPDATE_A06)
     print(f"   A06 DER listo: lumps={a06_der.lumps.count}, vol={a06_der.volume:.3f} cm3")
     assert a06_der.lumps.count == 1
 
@@ -716,7 +725,7 @@ def run(_context):
     RIBS_ZW7 = (202.0, 215.0, 228.0, 240.0, 252.0, 265.0, 277.0, 290.0, 303.0)
     RIBS_X7  = [zw - cx7 * 10.0 for zw in RIBS_ZW7]
 
-    def make_rib_a07(xr):
+    def make_rib_a07(xr, lig_val=LIG_WL, pin_guide=None):
         band = tm.copy(a07_bed)
         bop(band, box(xr - 1.2, xr + 1.2, -35.0, 35.0, -0.5, H7 + 0.5), INTER, f"b7_{xr:.1f}")
         if band.volume < 1e-6: return None
@@ -726,38 +735,117 @@ def run(_context):
         if bpad.volume > 1e-6: bop(bext, bpad, UNION, f"be7_{xr:.1f}")
         core = tm.copy(bext)
         shifts = [
-            ( 0.0,         LIG_WL,       0.0),     # protege -Y_bed (cara exterior visible LISA, fusion 0.14 mm con 0.42!)
-            ( 0.0,         0.0,         -LIG_WL),  # protege +Z_bed (punta superior!)
-            ( 0.0,         K45*LIG_WL,  -K45*LIG_WL), # protege cara inclinada (-Y, +Z)
-            ( LIG_WL,      0.0,          0.0),     # protege TE (-X)
-            (-LIG_WL,      0.0,          0.0),     # protege LE (+X)
-            (-K45*LIG_WL,  0.0,         -K45*LIG_WL), # protege LE en flecha
+            ( 0.0,         lig_val,       0.0),       # protege -Y_bed (cara exterior visible LISA!)
+            ( 0.0,         0.0,          -lig_val),   # protege +Z_bed (punta superior!)
+            ( 0.0,         K45*lig_val,  -K45*lig_val), # protege cara inclinada (-Y, +Z)
+            ( lig_val,     0.0,           0.0),       # protege TE (-X)
+            (-lig_val,     0.0,           0.0),       # protege LE (+X)
+            (-K45*lig_val, 0.0,          -K45*lig_val), # protege LE en flecha
         ]
         for idx_s, (dx, dy, dz) in enumerate(shifts, 1):
             bop(core, mv(tm.copy(bext), dx, dy + (0.005*idx_s if dy == 0 else 0.0), dz), INTER, f"c7_{xr:.1f}_{idx_s}")
             if core.volume < 1e-6: return None
         bop(core, box(xr - RAJA/2.0, xr + RAJA/2.0, -35.0, 35.0, -0.2, H7), INTER, f"s7_{xr:.1f}")
         if core.volume < 1e-6: return None
+
+        if pin_guide is not None:
+            # En las 2 costillas con pozo de pin (Z_w=252, 290):
+            # - Por debajo de z_exit, omitimos la mitad delantera (Y < y_channel(z)) para que el inicio espiral
+            #   NO quede atrapado en la pared delantera de la costilla sino que suba por el canal inclinado 40 deg
+            #   hacia la mitad trasera (+Y_bed).
+            # - A partir de z_exit (sin salto vertical, boca trasera siempre abierta!), la mitad delantera rampa
+            #   a 42 deg desde (y_back - 0.6, z_exit) hasta soldarse a la piel exterior lisa (-Y_bed) con LIG_WL_PIN=0.85 mm!
+            py_c, y_back_exit, z_exit = pin_guide
+            slope_ch = (y_back_exit - py_c) / max(0.5, z_exit - PIN_D7)
+            cut_lo = semi((xr, py_c, PIN_D7), (0.0, -1.0, slope_ch))
+            bop(cut_lo, box(xr - 2.0, xr + 2.0, -40.0, 40.0, -1.0, z_exit), INTER, f"p7_clo_{xr:.1f}")
+            cut_hi = semi((xr, y_back_exit, z_exit), (0.0, -math.cos(math.radians(42.0)), -math.sin(math.radians(42.0))))
+            bop(cut_hi, box(xr - 2.0, xr + 2.0, -40.0, 40.0, z_exit, H7 + 2.0), INTER, f"p7_chi_{xr:.1f}")
+            bop(core, cut_lo, DIFF, f"p7_dlo_{xr:.1f}")
+            bop(core, cut_hi, DIFF, f"p7_dhi_{xr:.1f}")
+            if core.volume < 1e-6: return None
+
         rib = tm.copy(core)
         for dy_o in (0.4, 0.9, 1.8, 3.6, 6.5):
             bop(rib, mv(tm.copy(core), 0.0, dy_o, 0.0), UNION, f"o7_{xr:.1f}_{dy_o}")
         return rib
 
-    a07_cost_bed = tm.copy(a07_bed)
-    for xr in RIBS_X7:
-        sl = make_rib_a07(xr)
-        if sl and sl.volume > 1e-6:
-            bop(a07_cost_bed, sl, DIFF, f"r7_{xr:.1f}")
-
-    # Taladrar los 2 pozos verticales O2.50 mm (Z_bed=0 -> 7.0 mm + cono 45 deg hasta 8.25 mm) en A07!
-    # Como coinciden exactamente con las costillas Z_w=252.0 y Z_w=290.0 (abiertas a +Y_bed desde Z=0),
-    # quedan soldados piel a piel desde Capa 1 con 0 multiLoop y 0 voladizos!
-    pin7_bores_w = []
+    # Precalcular geometria del canal guia 40 deg para cada pozo de pin O2.50 mm (Z_w=252, 290)
+    pin7_guides = {}
+    pin7_info = []
     for zp, wm, _ in pin_centers:
         p0_b = world_to_bed7(pt_cut(wm, zp, 0.0))
         px, py = p0_b[0], p0_b[1]
+        # Estimar y_back real del perfil en Z_exit (donde el canal a ~40 deg alcanza la cara trasera +Y_bed)
+        z_exit = PIN_D7 + 11.6
+        sc_ex = tm.planeIntersection(a07_bed, adsk.core.Plane.create(P(0.0, 0.0, z_exit), V(0, 0, 1)))
+        # Medir y_max local en X = px
+        ys_ex = []
+        for ed in sc_ex.edges:
+            ev = ed.evaluator
+            ok, t0_, t1_ = ev.getParameterExtents()
+            ok, ps = ev.getStrokes(t0_, t1_, 0.001)
+            for k in range(len(ps) - 1):
+                x1_, y1_ = ps[k].x*10.0, ps[k].y*10.0
+                x2_, y2_ = ps[k+1].x*10.0, ps[k+1].y*10.0
+                if (x1_ - px)*(x2_ - px) <= 0 and abs(x2_ - x1_) > 1e-6:
+                    ys_ex.append(y1_ + (px - x1_)/(x2_ - x1_)*(y2_ - y1_))
+        y_back = max(ys_ex) if ys_ex else (py + 9.5)
+        # Ajustar z_exit para que la pared del canal tenga inclinacion maxima <= 39 deg (maxOv <= 0.21 mm)
+        # y el vertice del cono termine a y_back - 0.45 mm (fundiendose suavemente en la raja 0.08 mm sin perforar la piel +Y!)
+        dy_needed = max(3.0, (y_back - 0.45) - py)
+        z_exit = PIN_D7 + dy_needed / math.tan(math.radians(38.0))
+        # Re-medir y_back en el z_exit ajustado
+        sc_ex2 = tm.planeIntersection(a07_bed, adsk.core.Plane.create(P(0.0, 0.0, z_exit), V(0, 0, 1)))
+        ys_ex2 = []
+        for ed in sc_ex2.edges:
+            ev = ed.evaluator
+            ok, t0_, t1_ = ev.getParameterExtents()
+            ok, ps = ev.getStrokes(t0_, t1_, 0.001)
+            for k in range(len(ps) - 1):
+                x1_, y1_ = ps[k].x*10.0, ps[k].y*10.0
+                x2_, y2_ = ps[k+1].x*10.0, ps[k+1].y*10.0
+                if (x1_ - px)*(x2_ - px) <= 0 and abs(x2_ - x1_) > 1e-6:
+                    ys_ex2.append(y1_ + (px - x1_)/(x2_ - x1_)*(y2_ - y1_))
+        y_back = max(ys_ex2) if ys_ex2 else y_back
+        y_exit_pt = y_back - 0.45
+        pin7_guides[round(zp, 1)] = (py, y_exit_pt, z_exit)
+        pin7_info.append((zp, px, py, y_exit_pt, z_exit))
+        print(f"   Canal guia A07 pin Z_w={zp:.0f}: X_bed={px:.2f}, Y={py:.2f}->{y_exit_pt:.2f}, Z_exit={z_exit:.2f} mm")
+
+    a07_cost_bed = tm.copy(a07_bed)
+    for zw_r, xr in zip(RIBS_ZW7, RIBS_X7):
+        pg = pin7_guides.get(round(zw_r, 1))
+        lig_r = LIG_WL_PIN if pg is not None else LIG_WL
+        sl = make_rib_a07(xr, lig_val=lig_r, pin_guide=pg)
+        if sl and sl.volume > 1e-6:
+            bop(a07_cost_bed, sl, DIFF, f"r7_{xr:.1f}")
+
+    # Taladrar los 2 pozos verticales O2.50 mm (Z_bed=0 -> 7.0 mm, 100% compatibles con pines O2.3 mm y A06!)
+    # + canal guia inclinado 40 deg hacia la boca trasera (+Y_bed) para encerrar la costura espiral dentro de R252
+    # y JAMAS exponerla en la cara aerodinamica exterior lisa (-Y_bed) de 0.42 a 0.52 mm!
+    pin7_bores_w = []
+    for zp, px, py, y_exit, z_exit in pin7_info:
         pcyl7 = tm.createCylinderOrCone(P(px, py, -1.0), PIN_R/10.0, P(px, py, PIN_D7), PIN_R/10.0)
-        pcon7 = tm.createCylinderOrCone(P(px, py, PIN_D7), PIN_R/10.0, P(px, py, PIN_D7 + PIN_R), 0.01/10.0)
+        tmp7c = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        tmp7c.component.name = f'TEMP_C2_P7C_{int(zp)}'
+        tc7 = tmp7c.component
+        def make_c7_prof(zv, y_val, rad):
+            pi = tc7.constructionPlanes.createInput()
+            pi.setByOffset(tc7.xYConstructionPlane, adsk.core.ValueInput.createByReal(zv / 10.0))
+            pl = tc7.constructionPlanes.add(pi)
+            sk = tc7.sketches.add(pl)
+            sk.sketchCurves.sketchCircles.addByCenterRadius(sk.modelToSketchSpace(P(px, y_val, zv)), rad / 10.0)
+            return sk.profiles.item(0)
+        z_mid = PIN_D7 + 0.50 * (z_exit - PIN_D7)
+        y_mid = py + 0.50 * (y_exit - py)
+        li7 = tc7.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        li7.loftSections.add(make_c7_prof(PIN_D7 - 0.05, py,     PIN_R))
+        li7.loftSections.add(make_c7_prof(z_mid,         y_mid,  0.65))
+        li7.loftSections.add(make_c7_prof(z_exit,        y_exit, 0.05))
+        tc7.features.loftFeatures.add(li7)
+        pcon7 = tm.copy(tc7.bRepBodies.item(0))
+        tmp7c.deleteMe()
         pb7 = tm.copy(pcyl7)
         bop(pb7, pcon7, UNION, f"p7u_{zp}")
         bop(a07_cost_bed, tm.copy(pb7), DIFF, f"diff_p7_{zp}")
@@ -797,10 +885,11 @@ def run(_context):
     assert col_25.volume < 1e-5
 
     # 5c. Obstruccion taladro C02 en A06 -> 0
-    c02_chk = tm.copy(c02_bore)
-    bop(c02_chk, tm.copy(a06_der), INTER, "chk_c02")
-    print(f"   Obstruccion taladro C02 en A06 (debe ser 0):  {c02_chk.volume:.6f} cm3")
-    assert c02_chk.volume < 1e-5
+    if c02_bore is not None:
+        c02_chk = tm.copy(c02_bore)
+        bop(c02_chk, tm.copy(a06_der), INTER, "chk_c02")
+        print(f"   Obstruccion taladro C02 en A06 (debe ser 0):  {c02_chk.volume:.6f} cm3")
+        assert c02_chk.volume < 1e-5
 
     # 5d. Colision A06 vs A07 (corte plano t=0) -> 0.000000 cm3!
     col_67 = tm.copy(a06_der)
@@ -841,8 +930,9 @@ def run(_context):
     if UPDATE_A02:
         replace_comp(occ_a02, [('A02 Ala tramo punta DER (macho superior 3.6mm, sin AP03)', a02_der),
                                ('A02 Ala tramo punta IZQ (macho superior 3.6mm, sin AP03)', a02_izq)])
-    replace_comp(occ_a06, [('A06 Winglet mitad raiz DER (hembra cama + costillas V45 + plano t=0)', a06_der),
-                           ('A06 Winglet mitad raiz IZQ (hembra cama + costillas V45 + plano t=0)', a06_izq)])
+    if UPDATE_A06:
+        replace_comp(occ_a06, [('A06 Winglet mitad raiz DER (hembra cama + costillas V45 + plano t=0)', a06_der),
+                               ('A06 Winglet mitad raiz IZQ (hembra cama + costillas V45 + plano t=0)', a06_izq)])
     if UPDATE_A07:
         replace_comp(occ_a07, [('A07 Winglet mitad punta DER (plano t=0 con 2 pines O2.3 + 9 costillas)', a07_der),
                                ('A07 Winglet mitad punta IZQ (plano t=0 con 2 pines O2.3 + 9 costillas)', a07_izq)])
@@ -886,11 +976,14 @@ def run(_context):
     if UPDATE_A02:
         export_stl(a02_izq, mat_x_to_z_pos(), "A02. Ala tramo punta izq y der (2x LW-PLA costillado) - IZQ.stl")
         export_stl(a02_der, mat_x_to_z_neg(), "A02. Ala tramo punta izq y der (2x LW-PLA costillado) - DER.stl")
-    export_stl(a06_izq, mat_x_to_z_pos(), "A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - IZQ.stl")
-    export_stl(a06_der, mat_x_to_z_neg(), "A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - DER.stl")
+    if UPDATE_A06:
+        export_stl(a06_izq, mat_x_to_z_pos(), "A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - IZQ.stl")
+        export_stl(a06_der, mat_x_to_z_neg(), "A06. Winglet mitad raiz izq y der (2x LW-PLA costillado) - DER.stl")
     if UPDATE_A07:
-        export_stl(a07_izq, mat_align_z(( K45,  K45, 0.0)), "A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - IZQ.stl")
-        export_stl(a07_der, mat_align_z((-K45,  K45, 0.0)), "A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - DER.stl")
+        # IZQ usa ex_hint=(0,0,-1) (det=+1) para igualar la orientacion Y de DER (-Y lisa / +Y costillas)
+        # y asi fijar el inicio espiral en la costilla central completa R252 en ambas mitades!
+        export_stl(a07_izq, mat_align_z(( K45,  K45, 0.0), (0.0, 0.0, -1.0)), "A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - IZQ.stl")
+        export_stl(a07_der, mat_align_z((-K45,  K45, 0.0), (0.0, 0.0,  1.0)), "A07. Winglet mitad punta izq y der (2x LW-PLA costillado) - DER.stl")
 
     # =========================================================================
     # 7. CAPTURAS 3D OPACAS PARA VERIFICACION VISUAL COMPLETA
@@ -933,6 +1026,15 @@ def run(_context):
     cam.viewExtents = 15.0
     vp.camera = cam; vp.refresh()
     vp.saveAsImageFile(os.path.join(ART, "camino2_a02_a06_zoom_3d.png"), 1200, 900)
+
+    # 4. A07 aislado mostrando la cara trasera de costillas (+Y_bed) y pozos O2.50 mm en la base plana t=0
+    occ_a02.isLightBulbOn = False; occ_a06.isLightBulbOn = False; occ_a07.isLightBulbOn = True
+    cam.target = P(-615.0, 260.0, 265.0)
+    cam.eye    = P(-525.0, 210.0, 185.0)
+    cam.upVector = V(0, 1, 0)
+    cam.viewExtents = 18.0
+    vp.camera = cam; vp.refresh()
+    vp.saveAsImageFile(os.path.join(ART, "a07_fixed_3d.png"), 1200, 900)
 
     for o, st in vis: o.isLightBulbOn = st
     vp.fit(); vp.refresh()
