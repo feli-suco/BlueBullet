@@ -203,6 +203,38 @@ def run(_context):
     bop(E_full, tm.copy(eB5_m), UNION, "E_full_u")
     bop(E_full, tm.copy(cuna_te), UNION, "E_full_te")
 
+    # CRITICO: los cuerpos maestros v5 (eA5_m y eB5_m) heredaban taladros antiguos R=1.575 mm (O3.15 mm)
+    # y una raja frontal de 0.05 mm que dejaban solo 0.485 mm de pared en la punta de A05 (R_ext=2.06 mm),
+    # provocando que laminadores a >=0.48 mm borraran la nariz entera en las primeras 52 capas!
+    # Tapamos limpiamente los 4 taladros antiguos R=1.575 mm + su micro-raja antes de taladrar O2.55 mm real!
+    def plug_old_v5_bore(body, tag, x_lo, x_hi):
+        o, a, _, _ = pins_c02[tag]
+        u_fwd = unit((-a[2], 0.0, a[0]))
+        # 1) Cilindro macizo R=1.92 mm (dentro de R_ext>=2.06 mm) para rellenar el viejo taladro R=1.575 mm
+        p0 = pin_pt(tag, x_lo - 1.0)
+        p1 = pin_pt(tag, x_hi + 1.0)
+        pcyl = cil(p0, p1, 1.92)
+        bop(pcyl, box(x_lo, x_hi), INTER, f"plug_c_x_{tag}")
+        bop(body, pcyl, UNION, f"plug_c_u_{tag}")
+        # 2) Tira fina para cerrar la vieja raja de 0.05 mm (tanto delante como su cola trasera) respetando
+        #    la superficie exterior exacta mediante copia local desplazada +0.08 mm en +Y!
+        loc = tm.copy(body)
+        bop(loc, box(x_lo, x_hi), INTER, f"plug_s_loc_{tag}")
+        loc_up = mv(tm.copy(loc), 0.0, 0.08, 0.0)
+        mid = ((p0[0]+p1[0])/2.0 + u_fwd[0]*0.30,
+               (p0[1]+p1[1])/2.0 + u_fwd[1]*0.30,
+               (p0[2]+p1[2])/2.0 + u_fwd[2]*0.30)
+        L = math.sqrt((p1[0]-p0[0])**2 + (p1[1]-p0[1])**2 + (p1[2]-p0[2])**2)
+        strip = obox(mid, a, u_fwd, L, 5.4, 0.14)
+        bop(loc_up, strip, INTER, f"plug_s_i_{tag}")
+        if loc_up.volume > 1e-7:
+            bop(body, loc_up, UNION, f"plug_s_u_{tag}")
+
+    plug_old_v5_bore(E_full, 'tip',  -561.00, -549.50)
+    plug_old_v5_bore(E_full, 'mid',  -453.00, -441.55)
+    plug_old_v5_bore(E_full, 'mid',  -435.65, -424.20)
+    plug_old_v5_bore(E_full, 'root', -327.50, -316.20)
+
     # =========================================================================
     # 2. PREPARAR SOLIDOS BASE DE A04 Y A05 (con bolsillo AP02, rebaje AP04 y MACHO GORDO en A05!)
     # =========================================================================
@@ -399,7 +431,8 @@ def run(_context):
                    (m0[2]+m1[2])/2.0 + u_fwd[2]*2.95)
             L = math.sqrt((m1[0]-m0[0])**2 + (m1[1]-m0[1])**2 + (m1[2]-m0[2])**2)
             slit = obox(mid, a, u_fwd, L, 6.0, RAJA_PIN)
-            bop(slit, semi(p_apx, (-K45, 0.0, -K45)), DIFF, f"sl_r_{tag}")
+            # Rampa <= 36 deg reales en cama (+X) compensando la flecha +0.377*dX de la nariz!
+            bop(slit, semi(p_apx, (-0.35, 0.0, -1.0)), DIFF, f"sl_r_{tag}")
             bop(body, slit, DIFF, f"sdiff_{tag}")
             return p_apx[0]
         else:

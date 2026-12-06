@@ -2,6 +2,19 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 06/12/2026: Corrección del borde de ataque y taladros `C02` reales a `Ø2,55 mm` en `A04` y `A05` (`IZQ` y `DER`)
+
+- **Script actualizado:** [receta/reconstruir_elevones_v3.py](receta/reconstruir_elevones_v3.py) (reconstruye y exporta `A04 IZQ/DER` y `A05 IZQ/DER`).
+- **Causa raíz detectada:** los sólidos maestros heredados (`Elevon mitad A/B v5`) contenían taladros antiguos de **`Ø3,15 mm` (`R = 1,575 mm`)** y una micro-raja de `0,05 mm` que no se tapaban antes de restar el taladro nuevo de **`Ø2,55 mm` (`R = 1,275 mm`)**. En la punta exterior de `A05` (`R_ext = 2,06 mm`), ese hueco heredado dejaba solo **`0,485 mm` de pared** entre la piel exterior y el taladro en los primeros `10,5 mm` (`L0–L52`), provocando que en laminadores con ancho de pared `≥ 0,48 mm` (o primera capa `0,50 mm`) desapareciera sin extruir todo el frontal de la nariz (`~2,1 mm` en gris); en `A04` también dejaba los 2 alojamientos `C02` sobredimensionados a `Ø3,15 mm`.
+- **Solución aplicada (`A04` y `A05`, `IZQ` y `DER`, `lumps = 1`, `BED/TOP FACE loops = 1`):**
+  1. **Tapado completo de los 4 taladros heredados `Ø3,15 mm` + micro-raja antigua** antes de taladrar el **`Ø2,55 mm` real (`R = 1,275 mm`)** en los 4 extremos (punta, junta central en `A05`/`A04` y raíz).
+  2. **Espesor real de la vaina de bisagra reforzado en toda la envergadura:**
+     - **`A05` (`77,45 × 5,98 × 131,40 mm`, `12,59 cm³`):** punta **`0,485 → 0,785–0,80 mm`** (`+62 %`) y junta central **`0,67 → 0,97 mm`**.
+     - **`A04` (`82,99 × 6,99 × 119,20 mm`, `15,26 cm³`):** junta central **`0,71 → 1,02–1,03 mm`** y raíz **`1,24 → 1,52–1,53 mm`**.
+     - Sin modificar el contorno exterior, el macho-hembra `A05 ↔ A04`, el rebaje de `AP04` ni el bolsillo de `AP02` (**`0,000000 cm³` de colisión** frente a `A01`, `A02`, `A06`, `AP02`, `AP04`, `AP07` y `C02`).
+  3. **Rampa de entrada de la raja frontal en los taladros superiores suavizada a `≤ 36°`** (`0,145 mm/capa`) compensando la flecha del elevón.
+- **Auditoría OrcaSlicer (`A04` y `A05`, `DER` e `IZQ`, barrido completo `0,42 / 0,45 / 0,48 / 0,50 / 0,52 mm`, *Arachne* y *Classic*, `Slice gap closing radius = 0` y `0,049`):** `A05` (`657` capas, `Bottom = 0` y `2`) y `A04` (`596` capas, `Bottom = 0`), **`travs = 0`**, **`0` zonas grises ni pérdidas de borde de ataque** en las `25` configuraciones auditadas, `det = +1` en los 4 STL (`Z = 0`).
+
 ## 05/12/2026: Tope delantero contra `FP13` y adaptación integral del trineo `FP10` para **DJI O4 Air Unit Pro** (`0 %` viñeteo en `155°` Ultra-Wide)
 
 - **Scripts:** [receta/actualizar_fp10_trineo.py](receta/actualizar_fp10_trineo.py) y [receta/crear_ref_dji_o4_pro.py](receta/crear_ref_dji_o4_pro.py) (modifica únicamente `FP10`, sin tocar `FP13`, `F04`, `FP11` ni `FP15`).
