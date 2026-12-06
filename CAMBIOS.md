@@ -2,6 +2,14 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 06/12/2026: Protección 3D del borde de ataque curvo en `A06` (`IZQ` y `DER`, costilla delantera `Z = 320 mm`)
+
+- **Script actualizado:** [receta/reconstruir_camino2_a02_a06_a07.py](receta/reconstruir_camino2_a02_a06_a07.py) (reconstruye y exporta únicamente `A06 IZQ` y `A06 DER`; `A02` y `A07` intactas).
+- **Causa raíz detectada:** en `make_rib_a06` (`zw_r > 302 mm`), la protección contra el borde de ataque curvo solo aplicaba desplazamientos axiales en `-Y` y `-Z` (`0,70 mm`), sin diagonales `(-Y, -Z)` ni `(-X, -Z)`. En la esquina curva a `45°` del borde de ataque (`Z_bed ≈ 25–26,4 mm`, capas `L122–L132`), la distancia perpendicular real de la costilla `Z = 320 mm` a la piel se reducía a `0,70 / √2 = 0,495 mm`, provocando que en laminadores con ancho de pared `≥ 0,48 mm` se fusionara con la nariz y recortara **`1,6–2,5 mm`** del borde de ataque en esas capas.
+- **Solución aplicada (`A06 IZQ` y `A06 DER` — `151,10 × 26,10 × 37,03 mm`, `48,08 cm³`, `lumps = 1`):**
+  - Añadido blindaje 3D con **`LIG_LE = 0,90 mm`** en todas las direcciones del borde de ataque curvo (`0° / 30° / 45° / 60° / 90°` en `Y–Z` y `45°` en `X–Z`, tanto en `shifts_int` como en `shifts_ext`), manteniendo intacta la soldadura `LIG_WL = 0,70 mm` en la piel plana y **`0,000000 cm³` de colisión** frente a `A02`, `A05`, `A07`, `C02` y los 2 pines de carbono `Ø2,3 mm`.
+- **Auditoría OrcaSlicer (`A06 DER` e `IZQ`, barrido completo `0,42 / 0,45 / 0,48 / 0,50 / 0,52 mm`, *Arachne* y *Classic*, `Bottom = 0`):** `185` capas, **`travs = 0`**, **`0` muescas ni pérdidas en el borde de ataque** en las `12` configuraciones auditadas (`det = +1`, `17104` triángulos, `Z = 0`). Auditada también `A07` (`0,45` y `0,50 mm`, *Arachne* y *Classic*): 100 % limpia (`travs = 0`, `0` defectos).
+
 ## 06/12/2026: Corrección del borde de ataque y taladros `C02` reales a `Ø2,55 mm` en `A04` y `A05` (`IZQ` y `DER`)
 
 - **Script actualizado:** [receta/reconstruir_elevones_v3.py](receta/reconstruir_elevones_v3.py) (reconstruye y exporta `A04 IZQ/DER` y `A05 IZQ/DER`).

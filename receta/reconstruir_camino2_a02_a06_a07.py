@@ -523,6 +523,7 @@ def run(_context):
                                               P(A_WL[0], A_WL[1], zw_r + 2.0), (r_mid + LIG_WL/2.0)/10.0)
 
         # 1) Media costilla INTRADOS (-Y): sube a 45 deg desde y_in hasta r_mid+0.35 (y tras x_ext_stop continua a 45 deg hasta t=0.85!)
+        LIG_LE = 0.90  # ligamento 3D real en nariz curva (+Z) para resistir hasta 0.55 mm sin pellizcar el borde de ataque!
         core_int = tm.copy(band)
         shifts_int = [
             ( 0.0,         -LIG_WL,      0.0),
@@ -531,7 +532,14 @@ def run(_context):
             (-K45*LIG_WL,  -K45*LIG_WL,  0.0),
         ]
         if zw_r < 235.0: shifts_int.append((0.0, 0.0,  LIG_WL))
-        if zw_r > 302.0: shifts_int.append((0.0, 0.0, -LIG_WL))
+        if zw_r > 302.0:
+            shifts_int.extend([
+                ( 0.0,           0.0,           -LIG_LE),
+                ( 0.0,          -K45*LIG_LE,    -K45*LIG_LE),
+                ( 0.0,          -0.50*LIG_LE,   -0.866*LIG_LE),
+                ( 0.0,          -0.866*LIG_LE,  -0.50*LIG_LE),
+                (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
+            ])
         for idx_s, (dx, dy, dz) in enumerate(shifts_int, 1):
             bop(core_int, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ci_{zw_r}_{idx_s}")
             if core_int.volume < 1e-6: break
@@ -560,7 +568,14 @@ def run(_context):
             ( K45*LIG_WL,  -K45*LIG_WL,  0.0),
         ]
         if zw_r < 235.0: shifts_ext.append((0.0, 0.0,  LIG_WL))
-        if zw_r > 302.0: shifts_ext.append((0.0, 0.0, -LIG_WL))
+        if zw_r > 302.0:
+            shifts_ext.extend([
+                ( 0.0,           0.0,           -LIG_LE),
+                ( 0.0,           K45*LIG_LE,    -K45*LIG_LE),
+                ( 0.0,           0.50*LIG_LE,   -0.866*LIG_LE),
+                ( 0.0,           0.866*LIG_LE,  -0.50*LIG_LE),
+                (-K45*LIG_LE,    0.0,           -K45*LIG_LE),
+            ])
         for idx_s, (dx, dy, dz) in enumerate(shifts_ext, 1):
             bop(core_ext, mv(tm.copy(band), dx + (0.005*idx_s if dx == 0 else 0.0), dy, dz), INTER, f"ce_{zw_r}_{idx_s}")
             if core_ext.volume < 1e-6: break
