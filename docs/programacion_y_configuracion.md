@@ -1,89 +1,96 @@
-# Blue Bullet v3: programación y configuración
+# Blue Bullet v3: programación y configuración (INAV 8.0.1)
 
-**Estado: borrador de partida.** Recoge los parámetros iniciales de autolanzamiento (`NAV LAUNCH`) en INAV y avisos de la emisora RadioMaster (EdgeTX). Aún falta el volcado `diff all` definitivo del avión montado, así que **verifica cada ajuste en banco antes del primer vuelo.**
+Última actualización: **08/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).
 
-Última actualización: **22/11/2026**.
+---
 
-## Hardware al que se refiere
+## 1. Hardware y firmware verificados
 
-| Elemento | Modelo |
+| Elemento | Modelo / Configuración real |
 |---|---|
-| Controlador de vuelo | Matek F405-Wing V2 (montada en bandeja desmontable `FP16`, INAV `MatekF405SE`) |
-| Firmware | **INAV** (versión por confirmar tras el volcado `diff all`) |
-| Receptor | GEPRC ELRS GemX C3, 915 MHz y 2.4 GHz (dos antenas en T, una por banda) |
-| Variador (ESC) | BLHeli 50 A con UBEC de 5 A |
-| Motor y hélice | Axisflying Bando 2207.5 1860 KV, hélice 6×4 montada detrás (*pusher*) |
-| Vídeo | DJI O4 Air Unit Pro (en trineo `FP10`) |
-| GPS | GEPRC GEP-M10-DQ (en soporte TPU `FP18`, brújula sin usar) |
-| Servos | 2× MG90S (en tapas desmontables `AP05` + patillas `AP04`, relación 1:1) |
-| Emisora | RadioMaster, con EdgeTX |
+| **Controlador de vuelo** | Matek F405-Wing V2 (en bandeja `FP16`, rotada **`align_board_yaw = 1800`**) |
+| **Firmware** | **`INAV 8.0.1`** (`MATEKF405SE`, Mar 28 2025) |
+| **Sensores** | Gyro/Acc `ICM42605`, Baro `SPL06`, Pitot `VIRTUAL`, **Brújula desactivada (`mag_hardware = NONE`)** |
+| **GPS** | GEPRC GEP-M10-DQ (`UBLOX10`, `115200 baud`, GPS + Galileo + BeiDou + GLONASS, SBAS `AUTO`) |
+| **Receptor** | GEPRC ELRS GemX C3 (`CRSF`, 915 MHz + 2,4 GHz) |
+| **ESC y motor** | BLHeli 50 A (`STANDARD`, `motorstop_on_low = ON`, `throttle_idle = 5 %`) · Axisflying Bando 2207.5 1860 KV · Hélice `6×4` (*pusher*) |
+| **Vídeo FPV** | DJI O4 Air Unit Pro (prevista en `UART1` MSP DisplayPort, `osd_video_system = AUTO`) |
+| **Servos y mezcla** | 2× MG90S (`AP05` + `AP04`, relación 1:1) · `smix` ala volante ±50 Roll / +50 Pitch (`servo 2` invertido `-100`) |
+| **Emisora** | RadioMaster con EdgeTX |
 
-## 1. Autolanzamiento (NAV LAUNCH de INAV)
+---
 
-### Parámetros
+## 2. Puertos UART (`serial`)
 
-Están en la pestaña «Advanced Tuning» del Configurador de INAV.
+| Puerto | ID CLI | Función | Velocidad |
+|---|---|---|---|
+| **USB VCP** | `serial 20` | MSP (Configurador) | `115200` |
+| **UART1** | `serial 0` | MSP (reservado DJI O4 Pro / DisplayPort) | `115200` |
+| **UART2** | `serial 1` | Serial RX (`CRSF` ELRS) | `115200` |
+| **UART5** | `serial 4` | GPS (`UBLOX10`) | `115200` |
 
-| Parámetro (CLI) | Valor indicado | Notas |
-|---|---|---|
-| `nav_fw_launch_motor_delay` | 100 ms originalmente; se recomendó **300 a 500 ms** | No consta cuál se aplicó. Con 100 ms la hélice arranca casi al instante en tu mano. |
-| `nav_fw_launch_thr` | 1700 µs | Unos 70 % del recorrido del acelerador |
-| `nav_fw_launch_idle_thr` | 1200 µs | Ver aviso de abajo |
-| `nav_fw_launch_climb_angle` | 15° | Se puede subir a 18° o 20° si hace falta más ángulo |
+---
 
-Los nombres de parámetro son los habituales de INAV; compruébalos con `diff all` antes de darlos por buenos.
+## 3. Modos de vuelo e interruptores (`aux`)
 
-### Aviso: el motor en espera
+| Canal AUX | Rango µs | Modo INAV | Uso |
+|---|---:|---|---|
+| **AUX1 (CH5)** | `1700–2100` | **`ARM`** | Armado / parada de emergencia instantánea del motor |
+| **AUX2 (CH6)** | `900–1300` | **`ANGLE`** | Estabilizado (límite alabeo `55°`) — recomendado para despegue y aterrizaje |
+| **AUX2 (CH6)** | `1300–1700` | **`HORIZON`** | Mixto estabilizado / acrobático |
+| **AUX2 (CH6)** | `1700–2100` | **`MANUAL`** | Directo sin giróscopo (bypass de seguridad) |
+| **AUX3 (CH7)** | `1300–1700` | **`NAV POSHOLD`** | Loiter (círculos sobre posición GPS) |
+| **AUX3 (CH7)** | `1700–2100` | **`NAV RTH`** | Retorno a casa (`50 m` mínimo, `climb_first = ON`) |
+| **AUX6 (CH10 / SW1)** | `1875–2100` | **`NAV LAUNCH`** | Autolanzamiento asistido |
 
-El texto de Gemini dice que con 1200 µs de acelerador de reposo «el motor permanecerá detenido por MOTOR_STOP hasta el lanzamiento». Eso no cuadra del todo: en INAV el acelerador de reposo (`nav_fw_launch_idle_thr`) es el que se aplica mientras el avión espera el lanzamiento, y con un valor por encima del mínimo del motor la hélice puede girar despacio en espera.
+---
 
-Antes de lanzar a mano, **comprueba en banco y sin hélice** si el motor gira o no con el avión armado y NAV LAUNCH activo. Si gira, pon el valor de reposo en el mínimo (normalmente 1000 µs) para que se quede parado.
+## 4. Autolanzamiento (`NAV LAUNCH`), parada de motor y seguridades
 
-La hélice está en la cola, a unos 12 mm del borde de fuga. Agarra el avión siempre por delante, lejos del disco de la hélice.
+| Parámetro (CLI) | Valor real | Función |
+|---|---:|---|
+| `motorstop_on_low` | **`ON`** | Motor 100 % parado con stick al `0 %` en `ANGLE`/`HORIZON`/`MANUAL` (aterrizaje seguro) |
+| `nav_overrides_motor_stop` | **`ALL_NAV`** | Permite a `RTH`, `POSHOLD` y `NAV LAUNCH` acelerar solos aunque el stick esté abajo |
+| `nav_fw_launch_idle_thr` | **`1000`** | Motor **100 % parado** en mano mientras espera el lanzamiento |
+| `nav_fw_launch_motor_delay` | **`500 ms`** | Retardo de `0,5 s` tras soltar el avión antes de acelerar (protege la mano) |
+| `nav_fw_launch_thr` | **`1850`** | `85 %` de gas automático en lanzamiento (`battery_profile 1`) |
+| `nav_fw_launch_climb_angle` | **`18°`** | Ángulo de trepada estabilizada |
+| `nav_fw_launch_min_time` | **`1000 ms`** | Bloqueo `1 s` contra aborto accidental al volver la mano al stick |
+| `nav_fw_launch_timeout` | **`5000 ms`** | Duración máxima automática (`5 s` o `50 m` en `nav_fw_launch_max_altitude = 5000`) |
+| `nav_fw_launch_max_angle` | **`75°`** | Permite lanzar con inclinación sin bloquearse |
+| `nav_fw_launch_manual_throttle` | **`OFF`** | Gas automático gestionado por INAV durante el lanzamiento |
+| `nav_fw_cruise_thr` / `nav_fw_max_thr` | **`1400` / `1850`** | Crucero y techo de gas (`85 %`) en modos `NAV` (`battery_profile 1/2/3`) |
+| `failsafe_procedure` | **`RTH`** | Vuelta a casa automática a `50 m` (`nav_rth_allow_landing = FS_ONLY`) |
+| `nav_extra_arming_safety` | **`ALLOW_BYPASS`** | Permite armar sin GPS manteniendo **Yaw a tope a la derecha + ARM** |
 
-### Procedimiento en el campo
+### Procedimiento de lanzamiento en campo
+1. **Esperar GPS Fix (`> 6` satélites)** (la emisora avisa con `gps_fixed`). *Si no hubiera GPS y quieres probar en visual, arma con bypass (**Yaw a la derecha + ARM**) y no uses `RTH`/`POSHOLD`.*
+2. **`AUX2` en `ANGLE`** + **`SW1` (`NAV LAUNCH`) en ON** + **gas abajo (`0 %`)**.
+3. **Armar (`AUX1`)** y **subir el stick de gas al `60–70 %`** (el motor sigue parado; así al acabar `NAV LAUNCH` no se corta el motor en el aire).
+4. **Lanzar contra el viento**, firme y casi horizontal (`10°–15°`), sujetando el fuselaje por delante lejos de la cola. A los `0,5 s` entra el motor al `85 %` y trepa recto a `18°`.
+5. Pasados `2–4 s` a altura segura, mover suavemente sticks para tomar el control en `ANGLE` y desactivar `SW1` cuando estés cómodo.
 
-1. **Esperar el GPS:** más de 6 satélites. La emisora avisa con la pista de voz `gps_fixed`, o se miran en el OSD.
-2. **Activar NAV LAUNCH:** interruptor **SW1** en ON.
-3. **Modo de estabilización:** Angle o Nav Loiter.
-4. **Armar** con el interruptor normal. Los servos suben un poco como confirmación y el OSD parpadea `LAUNCH`.
-5. **Acelerador:** subir el stick al 70 a 80 %. El motor no gira todavía.
-6. **Lanzar** con un lanzamiento firme y recto. Tras el retardo programado, el motor acelera solo y el avión trepa estabilizado.
-7. **Retomar el control:** a altura de seguridad, mover un poco cabeceo o alabeo, y desactivar SW1.
+---
 
-### Armar en interiores o en banco, sin satélites
+## 5. Sintonía inicial (`control_profile 1`) y mezcla
 
-- **Síntoma:** al intentar armar, la luz azul parpadea rápido. Es el chequeo «Navigation is safe» de las comprobaciones previas al armado, que falla si no hay satélites.
-- **Ajuste:** `nav_extra_arming_safety` está en `ALLOW_BYPASS`.
-- **Procedimiento:** mantener el stick de **Yaw a la derecha** mientras se activa el interruptor de armado.
+- **PIDs de partida (maiden):** `fw_p_pitch = 15`, `fw_i_pitch = 5`, `fw_d_pitch = 5`, `fw_ff_pitch = 70` · `fw_p_roll = 15`, `fw_i_roll = 3`, `fw_d_roll = 7`, `fw_ff_roll = 70` · `gyro_main_lpf_hz = 25`, `dterm_lpf_hz = 10`, `rc_expo = 30`, `roll_rate = 18`, `pitch_rate = 9`.
+- **Autotrim continuo:** desactivado (`feature -FW_AUTOTRIM`) hasta validar CG y trim manual en los primeros vuelos.
+- **Elevones (`smix`):** `S1 = +50 Roll / +50 Pitch`, `S2 = −50 Roll / +50 Pitch` (`servo 2` con rate `-100`). En neutro manual dejar `~2–3 mm` de *reflex* hacia arriba.
 
-## 2. Emisora (RadioMaster, EdgeTX)
+---
+
+## 6. Emisora (RadioMaster, EdgeTX)
 
 | Elemento | Configuración |
 |---|---|
-| Activación del modo | **SW1**, más fiable y directo que un potenciómetro |
-| Aviso de GPS Fix | Interruptor lógico `L01` con la condición `Sats > 6` y retardo de 2,0 s |
-| Funciones especiales | `L01` lanza la pista de voz `gps_fixed` una sola vez (`1x`) |
-| LED | Función especial `RGB Led`, ligada a `L01` o a la posición `6P1`, para indicar el estado en verde |
+| Activación `NAV LAUNCH` | **SW1** (`AUX6 / CH10`) |
+| Aviso de GPS Fix | Interruptor lógico `L01` (`Sats > 6`, retardo `2,0 s`) → pista `gps_fixed` (`1x`) + LED RGB verde |
 
-## 3. Discrepancias y dudas
+---
 
-- **Dos textos con enfoques distintos:** el segundo texto de Gemini es genérico (arma, sube gas, lanza) y **no menciona el interruptor NAV LAUNCH**. El primero sí lo incluye y parece el que describe tu configuración real, así que el procedimiento de arriba sigue el primero.
-- **Motor en espera:** ver el aviso de la sección 1.
-- **Valor aplicado del retardo del motor:** ¿100 ms o 300 a 500 ms?
-- **Modo exacto de estabilización:** el texto dice «Angle o Nav Loiter». ¿Cuál usas normalmente?
+## 7. Respaldo completo y restauración
 
-## 4. Lo que falta por documentar
-
-Cuando tengas más, lo añado en estas secciones:
-
-1. **Configuración completa del controlador:** en la pestaña «CLI» del Configurador de INAV, escribe `diff all` y copia el resultado a un `.txt`. Es lo más fiable y lo cubre casi todo de una vez. Anota también la versión de INAV.
-2. **Mezcla de elevones:** recorridos, sentidos de giro y compensaciones.
-3. **Puertos del controlador:** qué UART usa cada elemento (receptor, GPS y OSD del DJI).
-4. **Receptor ELRS:** versión, modo de paquete, frecuencias y potencia. La frase de vinculación no se escribirá aquí.
-5. **DJI O4:** conexión con el controlador y ajustes del OSD.
-6. **Modos y interruptores del mando:** qué hace cada uno, además de SW1.
-7. **Seguridades:** failsafe y retorno a casa (RTH).
-8. **Sintonía:** valores de PID, ganancias y pruebas de vuelo, con fecha.
-9. **Batería y alimentación:** número de celdas, límites de tensión y aviso de batería baja.
-10. **Historial de pruebas y ajustes.**
+- **Archivo de respaldo completo (`diff all`):** [inav_diff_all_v3.txt](inav_diff_all_v3.txt)
+- **Cómo restaurar en caso de flasheo:** en la pestaña **CLI** de INAV Configurator (`8.0.1`, target `MATEKF405SE`), cargar o pegar el contenido de `inav_diff_all_v3.txt` (incluye `batch start` y `save` al final).
+- **Pendiente tras primeros vuelos y montaje de DJI O4 Pro:** ajustar `osd_video_system = DJI_NATIVE` / layout OSD MSP DisplayPort en `UART1`, añadir microSD para *Blackbox* y registrar PIDs/trims definitivos tras el primer vuelo.

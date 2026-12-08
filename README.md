@@ -35,7 +35,8 @@ Ala volante FPV impresa en 3D con empuje trasero (*pusher*), **alas y morro desm
 - **[Lista de Impresión y Ajustes](docs/lista_de_impresion.md)** — Inventario completo de todos los STLs definitivos, medidas en cama y perfiles de laminación.
 - **[Datos de Diseño y CG](docs/datos_de_diseno.md)** — Sistema de coordenadas, geometría, reparto en `Z`, centro de gravedad y margen estático.
 - **[Tabla de Pesos](docs/pesos.md)** — Pesos reales y estimados de la versión v3 y efecto en el equilibrio.
-- **[Programación y Configuración (INAV / EdgeTX)](docs/programacion_y_configuracion.md)** — Autolanzamiento (`NAV LAUNCH`), avisos de emisora y lista de comprobación.
+- **[Programación y Configuración (INAV / EdgeTX)](docs/programacion_y_configuracion.md)** — Configuración real `INAV 8.0.1` ([respaldo `diff all`](docs/inav_diff_all_v3.txt)), puertos, modos y seguridades.
+- **[Guía de Lanzamiento, Vuelo y Aterrizaje](docs/guia_de_vuelo.md)** — Checklist pre-vuelo, chuleta de interruptores, lanzamiento con `NAV LAUNCH`, aterrizaje en LW-PLA y ajustes tras el primer vuelo.
 - **[Arquitectura y Recetas CAD](docs/especificaciones_tecnicas_blue_bullet.md)** · [Receta del ala](docs/receta_ala.md) · [Arquitectura fuselaje v3](docs/fuselaje_v3_plan.md)
 
 ---
