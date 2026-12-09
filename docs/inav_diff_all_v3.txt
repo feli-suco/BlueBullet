@@ -13,7 +13,8 @@ defaults noreboot
 # Timer overrides
 
 # Outputs [servo]
-servo 2 1000 2000 1500 -100
+servo 1 1000 2000 1550 100
+servo 2 1000 2000 1430 -100
 
 # safehome
 
@@ -92,7 +93,7 @@ set dynamic_gyro_notch_q = 250
 set dynamic_gyro_notch_min_hz = 30
 set gyro_zero_x = 2
 set gyro_zero_z = 1
-set ins_gravity_cmss =  973.109
+set ins_gravity_cmss =  973.045
 set gyro_adaptive_filter_min_hz = 20
 set acc_hardware = ICM42605
 set acczero_x = -2
@@ -229,9 +230,9 @@ mmix 0  1.000  0.000  0.000  0.000
 # Mixer: servo mixer
 smix reset
 
-smix 0 1 0 50 0 -1
+smix 0 1 0 -50 0 -1
 smix 1 1 1 50 0 -1
-smix 2 2 0 -50 0 -1
+smix 2 2 0 50 0 -1
 smix 3 2 1 50 0 -1
 
 # mixer_profile

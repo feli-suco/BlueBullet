@@ -15,7 +15,7 @@
 | **Receptor** | GEPRC ELRS GemX C3 (`CRSF`, 915 MHz + 2,4 GHz) |
 | **ESC y motor** | BLHeli 50 A (`STANDARD`, `motorstop_on_low = ON`, `throttle_idle = 5 %`) · Axisflying Bando 2207.5 1860 KV · Hélice `6×4` (*pusher*) |
 | **Vídeo FPV** | DJI O4 Air Unit Pro (prevista en `UART1` MSP DisplayPort, `osd_video_system = AUTO`) |
-| **Servos y mezcla** | 2× MG90S (`AP05` + `AP04`, relación 1:1) · `smix` ala volante ±50 Roll / +50 Pitch (`servo 2` invertido `-100`) |
+| **Servos y mezcla** | 2× MG90S (`AP05` + `AP04`, relación 1:1) · `smix` ala volante `S1 = −50 Roll / +50 Pitch` (`Mid = 1550`), `S2 = +50 Roll / +50 Pitch` (`Mid = 1430`, invertido `-100`) |
 | **Emisora** | RadioMaster con EdgeTX |
 
 ---
@@ -76,7 +76,7 @@
 
 - **PIDs de partida (maiden):** `fw_p_pitch = 15`, `fw_i_pitch = 5`, `fw_d_pitch = 5`, `fw_ff_pitch = 70` · `fw_p_roll = 15`, `fw_i_roll = 3`, `fw_d_roll = 7`, `fw_ff_roll = 70` · `gyro_main_lpf_hz = 25`, `dterm_lpf_hz = 10`, `rc_expo = 30`, `roll_rate = 18`, `pitch_rate = 9`.
 - **Autotrim continuo:** desactivado (`feature -FW_AUTOTRIM`) hasta validar CG y trim manual en los primeros vuelos.
-- **Elevones (`smix`):** `S1 = +50 Roll / +50 Pitch`, `S2 = −50 Roll / +50 Pitch` (`servo 2` con rate `-100`). En neutro manual dejar `~2–3 mm` de *reflex* hacia arriba.
+- **Elevones (`smix` y `Outputs`):** `S1 = −50 Roll / +50 Pitch` (`Mid = 1550`), `S2 = +50 Roll / +50 Pitch` (`Mid = 1430`, `rate = -100`). En neutro manual quedan simétricos con `~2–3 mm` de *reflex* hacia arriba.
 
 ---
 
