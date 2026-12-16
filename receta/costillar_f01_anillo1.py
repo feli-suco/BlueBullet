@@ -87,6 +87,22 @@ def run(_context):
                          0.0, 0.0, 0.0, 1.0])
     def mirror_x(b):
         c = tm.copy(b); tm.transform(c, m_refl); return c
+    def zigzag_rib(x_center, amp, z_start, z_end, half_p, phase, y0, y1, raja):
+        pts = []; z = z_start; step = 0
+        while True:
+            sgn = phase if (step % 2 == 0) else -phase
+            pts.append((x_center + sgn * amp, z))
+            if z <= z_end - 0.1: break
+            z -= half_p; step += 1
+        u = None; ym = (y0 + y1) / 2.0; ly = abs(y1 - y0)
+        for i in range(len(pts) - 1):
+            xa, za = pts[i]; xb, zb = pts[i + 1]
+            dx, dz = xb - xa, zb - za; L = math.hypot(dx, dz)
+            nx, nz = -dz / L, dx / L
+            seg = obox(((xa + xb) / 2.0, ym, (za + zb) / 2.0), (nx, 0.0, nz), (0.0, 1.0, 0.0), raja, ly, L + raja * 1.6)
+            if u is None: u = seg
+            else: tm.booleanOperation(u, seg, UNION)
+        return u
 
     print("1. Cargando maestro de fuselaje (F01 liso a ras hasta Z=461.5 con hembra para camisa FP19)...")
     occ_m = root.occurrences.itemByName('Fuselaje v3 maestro:1')
@@ -118,7 +134,7 @@ def run(_context):
     tm.transform(s_cola, mat_sc)
     tunel_motor_ext = inset_xy8(s_cola, 0.56)
 
-    N_TR = 28
+    N_TR = 18
     for i in range(N_TR):
         t_frac = (i + 0.5) / float(N_TR)
         za = 366.0 + 11.0 * i / float(N_TR)
@@ -190,34 +206,34 @@ def run(_context):
         return b
 
     z_r_fp19 = C1 - 1.60   # 454.40 mm (1.60 mm de rampa para 1.46 mm de retranqueo -> 42.4 deg!)
-    reg_almas = band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 404.0, z_r_fp19 + 0.05, LIG_T)
-    N_RF = 6
+    reg_almas = band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 402.8, z_r_fp19 + 0.05, LIG_T, fast4=True)
+    N_RF = 4
     for i in range(N_RF):
         za = z_r_fp19 + (C1 - z_r_fp19) * i / float(N_RF) - 0.02
         zb = z_r_fp19 + (C1 - z_r_fp19) * (i + 1) / float(N_RF) + 0.03
         ins = LIG_T + (LIG_FP19 - LIG_T) * (i + 0.5) / float(N_RF)
         tm.booleanOperation(reg_almas, band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, za, zb, ins, fast4=True), UNION)
-    tm.booleanOperation(reg_almas, band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, C1 - 0.03, Z_CAMA + 1.0, LIG_FP19), UNION)
+    tm.booleanOperation(reg_almas, band_inset(F, X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, C1 - 0.03, Z_CAMA + 1.0, LIG_FP19, fast4=True), UNION)
 
     # Techo superior sobre nicho FP05 (zona abierta de FP19): LIG_T normal desde Capa 1!
-    reg_top_fp05 = band_inset(F, 0.0, 77.0, 232.0, 260.0, z_r_fp19 - 0.05, Z_CAMA + 1.0, LIG_T)
+    reg_top_fp05 = band_inset(F, 0.0, 77.0, 232.0, 260.0, z_r_fp19 - 0.05, Z_CAMA + 1.0, LIG_T, fast4=True)
     tm.booleanOperation(reg_top_fp05, box(0.60 + LIG_T, 76.16 - LIG_T, 236.0, 260.0, z_r_fp19 - 0.05, Z_CAMA + 1.0), INTER)
     tm.booleanOperation(reg_almas, reg_top_fp05, UNION)
 
-    DX_STATIONS = (24.0, 35.5, 47.0, 58.5, 70.0, 81.5, 93.0)
+    # 8+8 costillas ZIGZAG trianguladas delanteras (Z = 461.5 -> 403.0 mm, SIN rampas prematuras en el pasacables!)
+    # Paso 9.60 mm, amp = 4.30 mm -> picos soldados a ~0.80 mm entre si, rodeando tubo O8 y pasacables servo!
+    DX_FRONT = (24.0, 33.6, 43.2, 52.8, 62.4, 72.0, 81.6, 91.2)
     n_almas = 0
-    for sgn in (-1, 1):
-        for dx in DX_STATIONS:
-            xl = XC + sgn * dx
-            if xl < -57.5 or xl > 134.3:
-                continue
-            al = box(xl - RAJA / 2.0, xl + RAJA / 2.0, 180.0, 260.0, 405.5, Z_CAMA + 1.0)
-            tm.booleanOperation(al, semi((xl, Y_SV, 405.5), (0.0,  K, -K)), DIFF)
-            tm.booleanOperation(al, semi((xl, Y_SV, 405.5), (0.0, -K, -K)), DIFF)
-            tm.booleanOperation(al, tm.copy(reg_almas), INTER)
-            if al.volume > 0.0005:
-                tm.booleanOperation(cav, al, UNION)
-                n_almas += 1
+    for idx_f, dx in enumerate(DX_FRONT):
+        xl = XC - dx
+        ph = 1 if (idx_f % 2 == 0) else -1
+        al = zigzag_rib(xl, 4.30, Z_CAMA + 1.0, 403.0, 14.5, ph, 180.0, 260.0, RAJA)
+        tm.booleanOperation(al, box(-57.5, XC - 18.0, 180.0, 260.0, 403.0, Z_CAMA + 1.0), INTER)
+        tm.booleanOperation(al, tm.copy(reg_almas), INTER)
+        if al.volume > 0.0005:
+            tm.booleanOperation(cav, al, UNION)
+            tm.booleanOperation(cav, mirror_x(al), UNION)
+            n_almas += 2
 
     # H) Costillas verticales arriba (5 sobre nicho FP05 desde Capa 1!) y abajo (3 en panza, retranqueadas 2.25 mm en Z>=456!)
     reg_rad_tun = tm.copy(reg_almas)
@@ -246,6 +262,16 @@ def run(_context):
             tm.booleanOperation(rb_ar, tm.copy(gc_guard), DIFF)
         if rb_ar.volume > 0.0005:
             tm.booleanOperation(cav, rb_ar, UNION)
+
+    # 2 costillas de hombro inferior del tunel O32 (X = XC +- 13.0, Z = 461.5 -> 376.5) reforzando la panza!
+    y_tun_b13 = Y_TUN - math.sqrt(R_TUN * R_TUN - 13.0 * 13.0)
+    for dx_b in (-13.0, 13.0):
+        xb = XC + dx_b
+        rb_b13 = box(xb - RAJA / 2.0, xb + RAJA / 2.0, 180.0, Y_TUN, 376.5, Z_CAMA + 1.0)
+        tm.booleanOperation(rb_b13, semi((xb, y_tun_b13 + 0.5, 376.5), (0.0, -K, -K)), DIFF)
+        tm.booleanOperation(rb_b13, tm.copy(reg_rad_tun), INTER)
+        if rb_b13.volume > 0.0005:
+            tm.booleanOperation(cav, rb_b13, UNION)
 
     # 2 costillas intermedias sobre nicho FP05 (X = XC +- 3.8, Z = 461.5 -> 438.0)
     for dx_n in (-3.8, 3.8):
@@ -369,52 +395,88 @@ def run(_context):
         tm.booleanOperation(a1, mirror_x(s_abrazo), DIFF)
 
     # =========================================================================
-    # 5. COSTILLADO LONGITUDINAL COMPLETO PIEL-A-PIEL EN TOCONES TRASEROS (Z = 335 .. 401.5 mm)
+    # 5. COSTILLADO ZIGZAG CRUZADO TECHO <-> PANZA EN TOCONES TRASEROS (Z = 335 .. 401.5 mm)
+    #    Mitad superior desde el TECHO + mitad inferior desde la PANZA soldadas en Y_MID=217.5 ->
+    #    apuntala AMBAS PIELES nada mas pasar el pasacables de servo (0 techo hueco!) y triangula toda la cola!
     # =========================================================================
-    print("5. Generando 7+7 costillas longitudinales completas en tocones traseros (Z=335..401.5)...")
+    print("5. Generando 8+8 costillas ZIGZAG cruzadas TECHO<->PANZA + puntas en tocones traseros (Z=335..401.5)...")
+    Y_MID_T = 217.5
     f_tras = tm.copy(F)
     tm.booleanOperation(f_tras, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, 330.0, 405.0), INTER)
+
+    # Proteccion inferior (entran desde panza, protegen techo y borde de fuga +Z por LIG_T)
     f_tras_bot = tm.copy(f_tras)
-    for dy in (-4.0, -10.0):
-        tm.booleanOperation(f_tras_bot, mv(tm.copy(f_tras), 0.0, dy, 0.0), UNION)
+    tm.booleanOperation(f_tras_bot, mv(tm.copy(f_tras), 0.0, -8.0, 0.0), UNION)
     techo_tras = mv(tm.copy(f_tras_bot), 0.0, -LIG_T, 0.0)
-    for dx_s, dy_s, dz_s in (
-        ( LIG_T,       0.0,        0.0),
-        (-LIG_T,       0.0,        0.0),
-        ( LIG_T * K,  -LIG_T * K,  0.0),
-        (-LIG_T * K,  -LIG_T * K,  0.0),
-        ( 0.0,         0.0,        LIG_T),
-        ( 0.0,        -LIG_T * K,  LIG_T * K),
-        ( LIG_T * K,   0.0,        LIG_T * K),
-        (-LIG_T * K,   0.0,        LIG_T * K),
-    ):
+    for dx_s, dy_s, dz_s in ((LIG_T, 0.0, 0.0), (-LIG_T, 0.0, 0.0), (0.0, 0.0, LIG_T)):
         techo_tras = b_op(techo_tras, mv(tm.copy(f_tras_bot), dx_s, dy_s, dz_s), INTER)
 
-    reg_tras_izq = box(X_RAIZ_IZQ + 1.2, XC - 22.8, 180.0, 260.0, 335.0, 401.5)
-    tm.booleanOperation(reg_tras_izq, techo_tras, INTER)
+    # Proteccion superior (entran desde techo, protegen panza y borde de fuga +Z por LIG_T)
+    f_tras_top = tm.copy(f_tras)
+    tm.booleanOperation(f_tras_top, mv(tm.copy(f_tras), 0.0, 8.0, 0.0), UNION)
+    panza_tras = mv(tm.copy(f_tras_top), 0.0, LIG_T, 0.0)
+    for dx_s, dy_s, dz_s in ((LIG_T, 0.0, 0.0), (-LIG_T, 0.0, 0.0), (0.0, 0.0, LIG_T)):
+        panza_tras = b_op(panza_tras, mv(tm.copy(f_tras_top), dx_s, dy_s, dz_s), INTER)
 
+    # Blindaje alrededor del extremo trasero del pasacables de servo (Z >= 399.8) para garantizar 0 rotura hacia cav!
+    sv_guard_rear = box(X_RAIZ_IZQ - 2.0, X_RAIZ_DER + 2.0, Y_SV - r_sv - 0.90, Y_SV + r_sv + 0.90, 399.8, 405.0)
+
+    reg_tras_bot = box(X_RAIZ_IZQ + 1.2, XC - 22.4, 180.0, Y_MID_T - LIG_T / 2.0, 335.0, 401.5)
+    tm.booleanOperation(reg_tras_bot, techo_tras, INTER)
+    tm.booleanOperation(reg_tras_bot, tm.copy(sv_guard_rear), DIFF)
+
+    reg_tras_top = box(X_RAIZ_IZQ + 1.2, XC - 22.4, Y_MID_T + LIG_T / 2.0, 260.0, 335.0, 401.5)
+    tm.booleanOperation(reg_tras_top, panza_tras, INTER)
+    tm.booleanOperation(reg_tras_top, tm.copy(sv_guard_rear), DIFF)
+
+    # 8+8 zigzags triangulados (paso 9.40 mm, amp 4.22 mm -> picos soldados a ~0.80 mm!) + 1+1 costilla recta de punta (X=-63.0)
+    DX_REAR = (26.8, 36.2, 45.6, 55.0, 64.4, 73.8, 83.2, 92.6)
     n_tras = 0
-    u_tras_izq = None
-    for dx in DX_STATIONS:
+    for idx_r, dx in enumerate(DX_REAR):
         xl = XC - dx
-        if xl < X_RAIZ_IZQ + 2.0:
-            continue
+        ph = 1 if (idx_r % 2 == 0) else -1
         pr_t = tm.copy(f_tras)
-        tm.booleanOperation(pr_t, box(xl - 0.1, xl + 0.1, 180.0, 230.0, 401.2, 401.8), INTER)
+        tm.booleanOperation(pr_t, box(xl - 4.3, xl + 4.3, 180.0, 260.0, 401.2, 401.8), INTER)
         if pr_t.volume <= 0.0:
             continue
-        y_int = pr_t.boundingBox.minPoint.y * 10.0
-        s = box(xl - RAJA / 2.0, xl + RAJA / 2.0, 180.0, 260.0, 335.0, 401.5)
-        tm.booleanOperation(s, semi((xl, y_int - 0.3, 401.5), (0.0, K, K)), DIFF)
-        tm.booleanOperation(s, tm.copy(reg_tras_izq), INTER)
-        if s.volume > 0.0005:
-            if u_tras_izq is None: u_tras_izq = s
-            else: tm.booleanOperation(u_tras_izq, s, UNION)
+        y_bot0 = pr_t.boundingBox.minPoint.y * 10.0
+        y_top0 = pr_t.boundingBox.maxPoint.y * 10.0
+
+        sb = zigzag_rib(xl, 4.22, 401.8, 335.0, 14.5, ph, 180.0, Y_MID_T - LIG_T / 2.0, RAJA)
+        tm.booleanOperation(sb, semi((xl, y_bot0 - 0.3, 401.5), (0.0, K, K)), DIFF)
+        tm.booleanOperation(sb, tm.copy(reg_tras_bot), INTER)
+        if sb.volume > 0.0005:
+            tm.booleanOperation(a1, sb, DIFF)
+            tm.booleanOperation(a1, mirror_x(sb), DIFF)
             n_tras += 2
-    if u_tras_izq is not None:
-        tm.booleanOperation(a1, u_tras_izq, DIFF)
-        tm.booleanOperation(a1, mirror_x(u_tras_izq), DIFF)
-    print(f"   Costillas longitudinales traseras creadas: {n_tras} (7+7 estaciones alineadas)")
+
+        st = zigzag_rib(xl, 4.22, 401.8, 335.0, 14.5, ph, Y_MID_T + LIG_T / 2.0, 260.0, RAJA)
+        tm.booleanOperation(st, semi((xl, y_top0 + 0.3, 401.5), (0.0, -K, K)), DIFF)
+        tm.booleanOperation(st, tm.copy(reg_tras_top), INTER)
+        if st.volume > 0.0005:
+            tm.booleanOperation(a1, st, DIFF)
+            tm.booleanOperation(a1, mirror_x(st), DIFF)
+            n_tras += 2
+
+    # Costilla recta de punta exterior (X = -63.0 y espejo) reforzando la raiz externa detras del pasacables
+    pr_tip = tm.copy(f_tras)
+    tm.booleanOperation(pr_tip, box(-63.2, -62.8, 180.0, 260.0, 401.2, 401.8), INTER)
+    if pr_tip.volume > 0.0:
+        yb_tp = pr_tip.boundingBox.minPoint.y * 10.0
+        yt_tp = pr_tip.boundingBox.maxPoint.y * 10.0
+        for y0_tp, y1_tp, reg_tp, n_tp, y_ref in (
+            (180.0, Y_MID_T - LIG_T / 2.0, reg_tras_bot, (0.0,  K, K), yb_tp - 0.3),
+            (Y_MID_T + LIG_T / 2.0, 260.0, reg_tras_top, (0.0, -K, K), yt_tp + 0.3),
+        ):
+            stp = box(-63.0 - RAJA / 2.0, -63.0 + RAJA / 2.0, y0_tp, y1_tp, 335.0, 401.5)
+            tm.booleanOperation(stp, semi((-63.0, y_ref, 401.5), n_tp), DIFF)
+            tm.booleanOperation(stp, tm.copy(reg_tp), INTER)
+            if stp.volume > 0.0005:
+                tm.booleanOperation(a1, stp, DIFF)
+                tm.booleanOperation(a1, mirror_x(stp), DIFF)
+                n_tras += 2
+
+    print(f"   Costillas zigzag traseras TECHO<->PANZA creadas: {n_tras} (8+8 zigzags + puntas)")
 
     tm.booleanOperation(a1, box(X_RAIZ_IZQ, X_RAIZ_DER, 150.0, 300.0, Z_COLA, Z_CAMA), INTER)
     print(f"   F01 Anillo 1 v5 generado: vol={a1.volume:.2f} cm3, caras={a1.faces.count}, lumps={a1.lumps.count}")

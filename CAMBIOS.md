@@ -2,6 +2,18 @@
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
 
+## 16/12/2026: Refuerzo integral de `F01` (Anillo 1 – Cola): costillado zigzag cruzado piel a piel + cierre del hueco del pasacables de servo
+
+- **Script actualizado:** [receta/costillar_f01_anillo1.py](receta/costillar_f01_anillo1.py) (reconstruye y exporta `F01` manteniendo 100 % intactos `FP19`, `F02`, `F05`, `FP01`, `FP02`, `FP05`, tubo `Ø8`, pasacables servo y GPS).
+- **Problemas corregidos:**
+  1. **Zona hueca en torno al pasacables de servo (`Z = 406,6 mm`):** las `7+7` costillas delanteras se retiraban prematuramente con doble rampa a `45°` desde `Z = 426,5 mm`, y las traseras arrancaban solo desde la panza dejando todo el techo hueco otros `~25 mm`.
+  2. **Rigidez a torsión limitada:** solo `7+7` costillas rectas cada `11,5 mm`, sin triangulación.
+- **Solución aplicada (`F01` — `421,42 cm³`, `lumps = 1`, `det = +1`, `Z = 0`):**
+  1. **Zona delantera (`Z = 461,5 → 403,0 mm`):** eliminadas las rampas prematuras y sustituidas las `7+7` rectas por **`8+8` costillas ZIGZAG trianguladas (`amp = 4,30 mm`, paso `9,60 mm`, picos soldados a `~0,80 mm`)** que rodean el tubo `Ø8` y el pasacables de servo a altura completa hasta `Z = 403,0 mm`, respetando el retranqueo `LIG_FP19 = 2,25 mm` para la camisa `FP19`.
+  2. **Zona trasera (`Z = 401,5 → 335,0 mm`):** sustituidas las `7+7` rectas por **`8+8` costillas ZIGZAG trianguladas divididas `TECHO ↔ PANZA`** (soldadas en el plano medio `Y = 217,5 mm`, apuntalando ambas pieles nada más pasar el pasacables de servo) + **`1+1` costillas de punta exterior (`X = −63,0 / 139,76 mm`)** con blindaje dedicado alrededor del extremo del pasacables.
+  3. **Núcleo `Ø32` reforzado:** añadidas `2` costillas extra en los hombros inferiores del túnel (`X = XC ± 13,0 mm`, `Z = 461,5 → 376,5 mm`).
+- **Auditoría Fusion 360 y OrcaSlicer (`0,42 / 0,45 / 0,50 mm`, *Arachne* y *Classic*, `Bottom = 0`):** **`0,000000 cm³` de colisión en los 8 chequeos** (`F02`, `FP19` pared `0,45 mm` y cavidad/costillas, `F05`, `FP01`, `FP02_izq`, `FP02_der`, `FP05`); `635` capas, **`trav = 0`**, **`maxOv = 0,572 mm`** (`0` capas `> 0,85 mm`), `areaZ0 = 6.260,5 mm²`.
+
 ## 15/12/2026: Nueva unión estructural del morro por anillos de PLA con collar exterior (`FP20` + `FP21`, `4× M3` axiales, `0` cúter) + `F03` y `F04` con cuello macho y costillas desde Capa 1
 
 - **Script nuevo:** [receta/reconstruir_union_morro_pla_v3.py](receta/reconstruir_union_morro_pla_v3.py) (reconstruye y exporta `FP20`, `FP21`, `F03` y `F04`; sustituye por completo las piezas legacy `FP04`, `FP08` y `FP09`).
