@@ -1,4 +1,4 @@
-﻿# version
+# version
 # INAV/MATEKF405SE 8.0.1 Mar 28 2025 / 09:55:06 (ae47bcba) 
 # GCC-13.2.1 20231009
 
@@ -92,7 +92,9 @@ set gyro_main_lpf_hz = 25
 set dynamic_gyro_notch_q = 250
 set dynamic_gyro_notch_min_hz = 30
 set gyro_zero_x = 2
-set ins_gravity_cmss =  974.048
+set gyro_zero_y = -2
+set gyro_zero_z = 3
+set ins_gravity_cmss =  973.959
 set gyro_adaptive_filter_min_hz = 20
 set acc_hardware = ICM42605
 set acczero_x = -2
@@ -134,8 +136,10 @@ set nav_fw_launch_velocity = 200
 set nav_fw_launch_accel = 1350
 set nav_fw_launch_max_angle = 75
 set nav_fw_launch_detect_time = 25
+set nav_fw_launch_spinup_time = 50
 set nav_fw_launch_min_time = 1000
 set nav_fw_launch_max_altitude = 5000
+set nav_fw_launch_climb_angle = 28
 set i2c_speed = 800KHZ
 set tz_automatic_dst = EU
 
@@ -250,19 +254,21 @@ battery_profile 1
 
 set throttle_idle =  5.000
 set nav_fw_max_thr = 1850
-set nav_fw_launch_thr = 1850
+set nav_fw_launch_thr = 2000
 
 # battery_profile
 battery_profile 2
 
 set throttle_idle =  5.000
 set nav_fw_max_thr = 1850
+set nav_fw_launch_thr = 2000
 
 # battery_profile
 battery_profile 3
 
 set throttle_idle =  5.000
 set nav_fw_max_thr = 1850
+set nav_fw_launch_thr = 2000
 
 # restore original profile selection
 control_profile 1
@@ -271,3 +277,4 @@ battery_profile 1
 
 # save configuration
 save
+
