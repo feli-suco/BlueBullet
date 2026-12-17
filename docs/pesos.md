@@ -1,24 +1,24 @@
 # Blue Bullet v3 — Tabla de Pesos
 
-Última actualización: **26/11/2026** (Versión definitiva v3, basada en las áreas y volúmenes reales del ensamblaje `00. BLUE BULLET v3 - DEFINITIVO`).
+Última actualización: **17/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA `25 % gyroid / 3 paredes`).
 
 > **Cómo interpretar los pesos estimados:**
-> - **LW-PLA (modo espiral, flujo 55 %)**: calibrado con la medida real en báscula del proyecto (`~0,028 g/cm²` de superficie CAD).
-> - **PLA / PETG / TPU**: calculado a partir del volumen real CAD (`cm³`) × densidad × factor de relleno.
+> - **LW-PLA (modo espiral `0,45 mm`, flujo `55 %`)**: peso real físico en báscula para eSUN ePLA-LW (`1,60 g/m` de trayectoria a flujo nominal, equivalente a `55 %` de filamento sin espumar a `1,21 g/cm³`).
+> - **PLA / PETG / TPU**: calculado en OrcaSlicer sobre los STLs definitivos (`1,24 g/cm³` PLA, `1,23 g/cm³` PETG).
 > - Conforme imprimas y peses en báscula cada pieza, sustituye el valor estimado por el medido.
 
 ---
 
 ## 1. Fuselaje — Estructura LW-PLA (`01A`)
 
-| ID | Pieza | Cant. | Área CAD (cm²) | Peso est. (g) | Dato |
+| ID | Pieza | Cant. | Longitud fil. (100 %) | Peso est. real (g) | Dato |
 |---|---|---:|---:|---:|---|
-| **F01** | Fuselaje Anillo 1 – Cola (con pozos M2 y pasacables GPS) | 1 | 1.570 | 44 | Estimado |
-| **F02** | Fuselaje Anillo 2 – Centro | 1 | 1.786 | 50 | Estimado |
-| **F03** | Fuselaje Anillo 3 – Delantero | 1 | 1.806 | 51 | Estimado |
-| **F04** | Morro desmontable | 1 | 813 | 23 | Estimado |
-| **F05** | Tapa bahía superior | 1 | 743 | 21 | Estimado |
-| | **Subtotal Fuselaje LW-PLA** | **5** | | **~189 g** | |
+| **F01** | Fuselaje Anillo 1 – Cola (costillado cruzado `8+8`, pozos M2 y pasacables GPS) | 1 | 26,92 m | 43,1 | OrcaSlicer |
+| **F02** | Fuselaje Anillo 2 – Centro | 1 | 22,04 m | 35,3 | OrcaSlicer |
+| **F03** | Fuselaje Anillo 3 – Delantero (cuello macho Capa 1, celosía completa) | 1 | 36,09 m | 57,7 | OrcaSlicer |
+| **F04** | Morro desmontable (monocasco 360° Capa 1, cuello macho, 0 huecos) | 1 | 12,52 m | 20,0 | OrcaSlicer |
+| **F05** | Tapa bahía superior | 1 | 11,39 m | 18,2 | OrcaSlicer |
+| | **Subtotal Fuselaje LW-PLA** | **5** | | **~175 g** | |
 
 ---
 
@@ -26,38 +26,39 @@
 
 | ID | Pieza | Mat. | Cant. | Vol. total (cm³) | Peso est. (g) |
 |---|---|---|---:|---:|---:|
-| **FP01** | Bancada motor | PETG | 1 | 15,12 | 18,0 |
-| **FP02** | Placas raíz fuselaje (IZQ + DER) | PLA | 2 | 24,60 | 22,0 |
-| **FP04** | Pletina frontal cierre tapa | PLA | 1 | 3,02 | 3,0 |
-| **FP05** | Lengüeta trasera tapa | PLA | 1 | 2,67 | 2,8 |
-| **FP06** | Caja guía pestillo tapa | PLA | 1 | 4,93 | 4,5 |
+| **FP01** | Bancada motor aligerada | PETG | 1 | 9,39 | 11,4 |
+| **FP02** | Placas raíz fuselaje (IZQ + DER) | PLA | 2 | 24,67 | 22,0 |
+| **FP05** | Lengüeta trasera tapa | PLA | 1 | 2,79 | 2,8 |
+| **FP06** | Caja guía pestillo tapa | PLA | 1 | 4,92 | 4,5 |
 | **FP07** | Pestillo deslizante muelle Ø4,5 | PLA | 1 | 1,83 | 2,0 |
-| **FP08** | Soportes inserto M3 morro (IZQ + DER) | PLA | 2 | 1,21 | 1,5 |
-| **FP09** | Refuerzos cónicos morro (IZQ + DER) | PLA | 2 | 0,54 | 0,7 |
-| **FP10** | Trineo FPV DJI O4 Pro unificado | PLA | 1 | 10,33 | 9,5 |
+| **FP10** | Trineo FPV DJI O4 Pro unificado | PLA | 1 | 10,66 | 12,5 |
 | **FP11** | Rejilla antenas DJI | PLA | 1 | 1,73 | 1,8 |
-| **FP12** | Orejeta rosca M2 rejilla | PLA | 1 | 0,47 | 0,6 |
 | **FP13** | Tapa frontal aerodinámica cámara | PLA | 1 | 2,18 | 2,3 |
-| **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,49 | 0,6 |
+| **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,48 | 0,6 |
 | **FP15** | Pestaña delantera rejilla | PLA | 1 | 0,18 | 0,2 |
-| **FP16** | Bandeja Matek F405-Wing V2 (con clips) | PLA | 1 | 11,90 | 11,5 |
-| **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 15,24 | 14,0 |
+| **FP16** | Bandeja Matek F405-Wing V2 aligerada (con clips) | PLA | 1 | 7,21 | 8,3 |
+| **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 17,35 | 14,0 |
 | **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 |
-| | **Subtotal Auxiliares Fuselaje** | | **21** | **98,04** | **~97 g** |
+| **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 |
+| **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | PLA | 1 | 9,30 | 10,3 |
+| **FP21** | Anillo unión morro `F04` (brida `6 mm` + collar + 4× M3 + orejeta M2 `FP11` integrada) | PLA | 1 | 20,52 | 18,6 |
+| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~118 g** |
+
+*(Las antiguas `FP04`, `FP08`, `FP09` y `FP12` fueron sustituidas e integradas en los anillos `FP20` y `FP21`.)*
 
 ---
 
 ## 3. Alas, Elevones y Winglets — Estructura LW-PLA (`02A`)
 
-| ID | Pieza | Cant. | Área c/u (cm²) | Peso est. par (g) | Dato |
+| ID | Pieza | Cant. | Fil. c/u (100 %) | Peso est. par (g) | Dato |
 |---|---|---:|---:|---:|---|
-| **A01** | Ala tramo raíz (IZQ + DER) | 2 | 2.278 | 128 | Estimado |
-| **A02** | Ala tramo punta (IZQ + DER) | 2 | 1.229 | 68 | Estimado |
-| **A04** | Elevón mitad A interior (IZQ + DER) | 2 | 115 | 7 | Estimado |
-| **A05** | Elevón mitad B exterior (IZQ + DER) | 2 | 106 | 6 | Estimado |
-| **A06** | Winglet mitad raíz (IZQ + DER) | 2 | 168 | 10 | Estimado |
-| **A07** | Winglet mitad punta (IZQ + DER) | 2 | 250 | 14 | Estimado |
-| | **Subtotal Alas LW-PLA** | **12** | | **~233 g** | |
+| **A01** | Ala tramo raíz (IZQ + DER, costillado `±45°` paso `20 mm`) | 2 | 43,60 m | 139,5 | OrcaSlicer |
+| **A02** | Ala tramo punta (IZQ + DER, costillado `±45°` paso `20 mm` hasta punta) | 2 | 22,49 m | 72,0 | OrcaSlicer |
+| **A04** | Elevón mitad A interior (IZQ + DER) | 2 | 1,91 m | 6,1 | OrcaSlicer |
+| **A05** | Elevón mitad B exterior (IZQ + DER) | 2 | 1,75 m | 5,6 | OrcaSlicer |
+| **A06** | Winglet mitad raíz (IZQ + DER, 15 costillas zigzag, sin pines carbono) | 2 | 3,13 m | 10,0 | OrcaSlicer |
+| **A07** | Winglet mitad punta (IZQ + DER, 11 costillas zigzag, sin pines carbono) | 2 | 4,60 m | 14,7 | OrcaSlicer |
+| | **Subtotal Alas LW-PLA** | **12** | | **~248 g** | |
 
 ---
 
@@ -67,11 +68,11 @@
 |---|---|---:|---:|---:|
 | **AP01** | Placas raíz ala (IZQ + DER) | 2 | 26,35 | 24,0 |
 | **AP02** | Clips centrales elevón (IZQ + DER) | 2 | 0,18 | 0,3 |
-| **AP04** | Patillas elevón (IZQ + DER) | 2 | 0,54 | 0,7 |
-| **AP05** | Tapas servo ala (IZQ + DER) | 2 | 6,72 | 8,3 |
+| **AP04** | Patillas elevón reforzadas (IZQ + DER) | 2 | 1,52 | 1,9 |
+| **AP05** | Tapas servo ala macizas (IZQ + DER) | 2 | 9,20 | 11,4 |
 | **AP06** | Cuñas refuerzo bisagra `A01` (IZQ + DER) | 2 | 1,47 | 1,5 |
 | **AP07** | Cuñas refuerzo bisagra `A06` (IZQ + DER) | 2 | 0,47 | 0,6 |
-| | **Subtotal Auxiliares Alas** | **12** | **35,73** | **~35 g** |
+| | **Subtotal Auxiliares Alas** | **12** | **39,19** | **~40 g** |
 
 ---
 
@@ -86,11 +87,11 @@
 | **Matek F405-Wing V2** | 25,0 | Ficha |
 | **GPS GEP-M10-DQ** (sin soporte TPU) | 8,0 | Ficha |
 | **Receptor ELRS GemX C3 + 2 antenas T doble banda** | 11,7 | Ficha |
-| **Unidad DJI + cámara + 2 antenas** | 36,2 | Ficha |
+| **Unidad DJI O4 Air Unit Pro + cámara + 2 antenas** | 36,2 | Ficha |
 | **Cableado interno** | 25,0 | Estimado |
-| **Carbono (`C01` Ø8 + `C02` 6× Ø2,3×15 + 4× Ø2,3×12 winglets)** | 34,5 | Estimado |
-| **Tornillería M2/M3, 4× insertos M3, muelle, varillas, velcros y CA** | 26,0 | Estimado |
-| **Subtotal Electrónica + Montaje** | **~459 g** | |
+| **Carbono (`C01` Ø8 + `C02` 6× Ø2,3×15)** | 34,0 | Estimado |
+| **Tornillería M2/M3, 6× insertos M3, muelle, varillas, velcros y CA** | 28,5 | Estimado |
+| **Subtotal Electrónica + Montaje** | **~461 g** | |
 
 ---
 
@@ -99,11 +100,12 @@
 | Bloque | Peso estimado (g) |
 |---|---:|
 | Estructura impresa LW-PLA (`01A` + `02A`) | ~422 |
-| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~132 |
-| **Total estructura impresa completa** | **~554 g** |
-| Electrónica + propulsión + carbono + tornillería (sin batería) | ~276 |
+| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~158 |
+| **Total estructura impresa completa** | **~580 g** |
+| Electrónica + propulsión + carbono + tornillería (sin batería) | ~278 |
 | Batería LiPo 4S 1500 mAh | 183 |
-| **Peso total listo para volar (AUW)** | **~1.013 g** *(±40 g)* |
+| **Peso total listo para volar (AUW)** | **~1.041 g** *(±30 g · ~1.005 g sin DJI O4 Pro)* |
 
-- **Carga alar estimada** (sobre `22 dm²`): **`~46 g/dm²`** (`~15 oz/ft²`), muy adecuada para un ala volante FPV rápida con propulsión 4S 2207.5.
-- **Velocidades orientativas**: pérdida `~35–38 km/h`, crucero `~60–75 km/h`.
+- **Incremento total de los refuerzos estructurales** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** respecto a la v3 inicial.
+- **Carga alar estimada** (sobre `22 dm²`): **`~47–48,5 g/dm²`** (`~15,5 oz/ft²`), excelente para un ala volante FPV rápida con propulsión 4S 2207.5.
+- **Velocidades orientativas**: pérdida `~36–40 km/h`, crucero `~65–80 km/h`.

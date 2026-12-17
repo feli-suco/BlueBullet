@@ -25,16 +25,16 @@ def run(_context: str):
     #                    -> TODAS las costillas arrancan COMPLETAS desde Capa 1 (Z_bed=0)!
     #   - FP20 (PLA):    Z = 655.0 -> 662.5 | brida 2.5 mm (660..662.5) + COLLAR EXTERIOR 5 mm (655..660, pared 1.5 mm)
     #                    abrazando F03 por fuera a ras + ranura FP07 + 4 taladros M3 pasantes!
-    #   - FP21 (PLA):    Z = 662.5 -> 671.5 | brida 4.0 mm (662.5..666.5) + COLLAR EXTERIOR 5 mm (666.5..671.5, pared 1.5 mm)
-    #                    abrazando F04 por fuera a ras + 4 torretas anti-arrancamiento insertos M3 + libre FP11/FP12!
-    #   - F04  (LW-PLA): Z = 666.5 -> 739.5 | cuello macho exterior (inset=1.65 mm, Z=666.5..671.5, Loft 2.0 mm)
-    #                    -> TODAS las costillas monocasco 360 deg arrancan COMPLETAS desde Capa 1 (Z_bed=0)!
+    #   - FP21 (PLA):    Z = 662.5 -> 673.5 | brida 6.0 mm (662.5..668.5) + COLLAR EXTERIOR 5 mm (668.5..673.5, pared 1.5 mm)
+    #                    abrazando F04 por fuera a ras + 4 insertos M3 anti-arrancamiento ENRASADOS (0 mm saliente en F04!) + libre FP10/FP11/FP12!
+    #   - F04  (LW-PLA): Z = 668.5 -> 739.5 | cuello macho exterior (inset=1.65 mm, Z=668.5..673.5, Loft 1.65 mm)
+    #                    -> TODAS las costillas monocasco 360 deg 100% COMPLETAS desde Capa 1 (0 huecos, 0 rampas!)
     # =========================================================================
     C2            = 555.0
     C_HEMBRA_A2   = 560.5
     Z_F03_END     = 660.0
     Z_JOINT       = 662.5
-    Z_F04_START   = 666.5
+    Z_F04_START   = 668.5
     Z_MORRO_FRONT = 739.5
 
     LIP_LEN       = 5.00   # longitud total del collar exterior PLA (3.80 mm recto + 1.20 mm bisel interior)
@@ -57,7 +57,7 @@ def run(_context: str):
     R_INS    = 4.30 / 2.0
     R_PAS    = 3.25 / 2.0
     R_THRU   = 3.40 / 2.0
-    TUR_LEN  = 6.30        # Z = 662.5 -> 668.8 (1.80 mm pared anti-arrancamiento + 4.50 mm inserto + chaflan!)
+    TUR_LEN  = 6.00        # Z = 662.5 -> 668.5 ENRASADO con Z_F04_START (1.60 mm pared anti-arrancamiento + 4.40 mm inserto + chaflan, 0 mm saliente en F04!)
 
     def P(x, y, z): return adsk.core.Point3D.create(x / 10.0, y / 10.0, z / 10.0)
     def V(x, y, z): return adsk.core.Vector3D.create(x, y, z)
@@ -285,26 +285,28 @@ def run(_context: str):
     tm.booleanOperation(asiento_fp11, mv(tm.copy(f_rej_pad), 0.0, -PROF_REBAJE, 0.0), DIFF)
 
     mode = (_context or "").strip().lower()
-    DO_RINGS = (mode in ("", "rings"))
+    DO_RINGS = (mode in ("", "rings", "fp21", "morro"))
+    DO_FP20  = (mode in ("", "rings"))
+    DO_FP21  = (mode in ("", "rings", "fp21", "morro"))
     DO_F03   = (mode in ("", "f03"))
-    DO_F04   = (mode in ("", "f04"))
+    DO_F04   = (mode in ("", "f04", "morro"))
     fp20 = fp21 = a3_base = morro_base = None
 
     # =========================================================================
     # 1. ANILLOS PLA CON COLLAR EXTERIOR ABRAZANDO F03 Y F04 (FP20 y FP21, 0 SOPORTES!)
     # =========================================================================
     if DO_RINGS:
-        print("1. Construyendo FP20 y FP21 con COLLAR EXTERIOR 1.50 mm abrazando F03 y F04 (libre FP11/FP12)...")
+        print("1. Construyendo anillos PLA con COLLAR EXTERIOR 1.50 mm abrazando F03 y F04 (libre FP10/FP11/FP12)...")
         f_band_j = tm.copy(F_full)
-        tm.booleanOperation(f_band_j, box(-50.0, 130.0, 170.0, 270.0, 652.0, 675.0), INTER)
+        tm.booleanOperation(f_band_j, box(-50.0, 130.0, 170.0, 270.0, 652.0, 678.0), INTER)
         f_col_in = inset_xy_fast(f_band_j, COLLAR_THK)
         f_fl_in  = inset_xy_fast(f_band_j, 4.0)
 
-        win_center = box(14.5, 2.0*XC - 14.5, 198.0, 238.0, 654.0, 673.0)
-        win_bot    = box(16.0, 2.0*XC - 16.0, 187.5, 194.5, 654.0, 673.0)
-        win_side_l = tm.copy(f_fl_in); tm.booleanOperation(win_side_l, box(-50.0, 1.5, 170.0, 270.0, 654.0, 673.0), INTER)
+        win_center = box(14.5, 2.0*XC - 14.5, 198.0, 238.0, 654.0, 676.0)
+        win_bot    = box(16.0, 2.0*XC - 16.0, 187.5, 194.5, 654.0, 676.0)
+        win_side_l = tm.copy(f_fl_in); tm.booleanOperation(win_side_l, box(-50.0, 1.5, 170.0, 270.0, 654.0, 676.0), INTER)
         win_side_r = mirror_x(win_side_l)
-        win_mid_l  = box(2.5, 14.8, 214.0, 232.5, 654.0, 673.0)
+        win_mid_l  = box(2.5, 14.8, 214.0, 232.5, 654.0, 676.0)
         win_mid_r  = mirror_x(win_mid_l)
 
         def make_flange(z0, z1):
@@ -321,51 +323,60 @@ def run(_context: str):
 
         SLOT_X0, SLOT_X1 = 31.98, 44.78
         SLOT_Y0, SLOT_Y1 = 248.40, 252.60
+        f_col_lip = inset_xy_fast(f_band_j, COLLAR_LIP)
 
         # --- FP20 (en F03, Z=655..662.5): brida 2.5 mm + COLLAR EXTERIOR 5 mm con bisel interior 1.2 mm (costura 0.45 mm a ras!) ---
-        f_col_lip = inset_xy_fast(f_band_j, COLLAR_LIP)
-        fp20_bore = tm.copy(f_col_in)
-        tm.booleanOperation(fp20_bore, box(-50.0, 130.0, 170.0, 270.0, Z_F03_END - NECK_STR, Z_F03_END + 0.5), INTER)
-        fp20_flare = loft_sections_z(f_col_lip, Z_F03_END - LIP_LEN - 0.1, f_col_in, Z_F03_END - NECK_STR, 'TEMP_FLARE_FP20')
-        tm.booleanOperation(fp20_bore, fp20_flare, UNION)
-        fp20 = make_flange(Z_F03_END, Z_JOINT)
-        fp20_col = tm.copy(f_band_j)
-        tm.booleanOperation(fp20_col, fp20_bore, DIFF)
-        tm.booleanOperation(fp20_col, box(-50.0, 130.0, 170.0, 270.0, Z_F03_END - LIP_LEN, Z_F03_END + 0.2), INTER)
-        # Dejar libre la abertura superior de la tapa F05 (X=0.38..76.38, Y>233.6) -> 0 colision con F05!
-        tm.booleanOperation(fp20_col, box(XC - 38.0, XC + 38.0, 233.6, 270.0, Z_F03_END - LIP_LEN - 1.0, Z_F03_END + 0.1), DIFF)
-        tm.booleanOperation(fp20, fp20_col, UNION)
-        tm.booleanOperation(fp20, box(SLOT_X0, SLOT_X1, SLOT_Y0, SLOT_Y1, Z_F03_END - 1.0, Z_JOINT + 1.0), DIFF)
-        for bx, by in BOLTS:
-            tm.booleanOperation(fp20, cil((bx, by, Z_F03_END - 1.0), (bx, by, Z_JOINT + 1.0), R_PAS), DIFF)
+        if DO_FP20:
+            fp20_bore = tm.copy(f_col_in)
+            tm.booleanOperation(fp20_bore, box(-50.0, 130.0, 170.0, 270.0, Z_F03_END - NECK_STR, Z_F03_END + 0.5), INTER)
+            fp20_flare = loft_sections_z(f_col_lip, Z_F03_END - LIP_LEN - 0.1, f_col_in, Z_F03_END - NECK_STR, 'TEMP_FLARE_FP20')
+            tm.booleanOperation(fp20_bore, fp20_flare, UNION)
+            fp20 = make_flange(Z_F03_END, Z_JOINT)
+            fp20_col = tm.copy(f_band_j)
+            tm.booleanOperation(fp20_col, fp20_bore, DIFF)
+            tm.booleanOperation(fp20_col, box(-50.0, 130.0, 170.0, 270.0, Z_F03_END - LIP_LEN, Z_F03_END + 0.2), INTER)
+            tm.booleanOperation(fp20_col, box(XC - 38.0, XC + 38.0, 233.6, 270.0, Z_F03_END - LIP_LEN - 1.0, Z_F03_END + 0.1), DIFF)
+            tm.booleanOperation(fp20, fp20_col, UNION)
+            tm.booleanOperation(fp20, box(SLOT_X0, SLOT_X1, SLOT_Y0, SLOT_Y1, Z_F03_END - 1.0, Z_JOINT + 1.0), DIFF)
+            for bx, by in BOLTS:
+                tm.booleanOperation(fp20, cil((bx, by, Z_F03_END - 1.0), (bx, by, Z_JOINT + 1.0), R_PAS), DIFF)
+            print(f"   FP20: lumps={fp20.lumps.count}, vol={fp20.volume:.3f} cm3 (~{fp20.volume*1.24:.1f}g)")
+            assert fp20.lumps.count == 1
 
-        # --- FP21 (en F04, Z=662.5..671.5): brida 4.0 mm + COLLAR PRISMATICO 3.8 mm + BISEL INTERIOR 1.2 mm (costura 0.45 mm a ras!) ---
-        f_col_in_prism = prismatic_z(f_col_in, Z_F04_START + NECK_STR, Z_F04_START - 0.5, Z_F04_START + NECK_STR, 'TEMP_PRISM_FP21')
-        fp21_flare = loft_sections_z(f_col_in_prism, Z_F04_START + NECK_STR, f_col_lip, Z_F04_START + LIP_LEN + 0.1, 'TEMP_FLARE_FP21')
-        fp21_bore = tm.copy(f_col_in_prism)
-        tm.booleanOperation(fp21_bore, fp21_flare, UNION)
-        fp21 = make_flange(Z_JOINT, Z_F04_START)
-        for bx, by in BOLTS:
-            tur = cil((bx, by, Z_JOINT), (bx, by, Z_JOINT + TUR_LEN), R_TURRET)
-            tm.booleanOperation(tur, tm.copy(f_col_in_prism), INTER)
-            tm.booleanOperation(fp21, tur, UNION)
-        fp21_col = tm.copy(f_band_j)
-        tm.booleanOperation(fp21_col, fp21_bore, DIFF)
-        tm.booleanOperation(fp21_col, box(-50.0, 130.0, 170.0, 270.0, Z_F04_START - 0.2, Z_F04_START + LIP_LEN), INTER)
-        # Recortar del collar exterior de FP21 UNICAMENTE la forma exacta en V de FP11 en la piel exterior
-        # y despejar FP12 (Y<=252.57) solo por debajo de la piel (Y<=252.85) -> 0 muesca cuadrada y 0 colision!
-        tm.booleanOperation(fp21_col, tm.copy(asiento_fp11), DIFF)
-        tm.booleanOperation(fp21_col, box(31.8, 45.0, 246.5, 252.85, Z_F04_START - 0.2, Z_F04_START + LIP_LEN + 1.0), DIFF)
-        tm.booleanOperation(fp21, fp21_col, UNION)
-        tm.booleanOperation(fp21, box(SLOT_X0, SLOT_X1, SLOT_Y0, SLOT_Y1, Z_JOINT - 1.0, Z_F04_START + 1.0), DIFF)
-        for bx, by in BOLTS:
-            tm.booleanOperation(fp21, cil((bx, by, Z_JOINT - 0.1), (bx, by, Z_JOINT + 2.30), R_THRU), DIFF)
-            tm.booleanOperation(fp21, cone((bx, by, Z_JOINT + 1.80), R_THRU, (bx, by, Z_JOINT + 2.25), R_INS), DIFF)
-            tm.booleanOperation(fp21, cil((bx, by, Z_JOINT + 2.20), (bx, by, Z_JOINT + TUR_LEN + 0.1), R_INS), DIFF)
-            tm.booleanOperation(fp21, cone((bx, by, Z_JOINT + TUR_LEN - 0.45), R_INS, (bx, by, Z_JOINT + TUR_LEN + 0.1), R_INS + 0.55), DIFF)
-
-        print(f"   FP20: lumps={fp20.lumps.count}, vol={fp20.volume:.3f} cm3 (~{fp20.volume*1.24:.1f}g) | FP21: lumps={fp21.lumps.count}, vol={fp21.volume:.3f} cm3 (~{fp21.volume*1.24:.1f}g)")
-        assert fp20.lumps.count == 1 and fp21.lumps.count == 1
+        # --- FP21 (en F04, Z=662.5..673.5): brida 6.0 mm ENRASADA (0 mm saliente en F04!) + COLLAR PRISMATICO 3.8 mm + BISEL 1.2 mm ---
+        if DO_FP21:
+            f_col_in_prism = prismatic_z(f_col_in, Z_F04_START + NECK_STR, Z_F04_START - 0.5, Z_F04_START + NECK_STR, 'TEMP_PRISM_FP21')
+            fp21_flare = loft_sections_z(f_col_in_prism, Z_F04_START + NECK_STR, f_col_lip, Z_F04_START + LIP_LEN + 0.1, 'TEMP_FLARE_FP21')
+            fp21_bore = tm.copy(f_col_in_prism)
+            tm.booleanOperation(fp21_bore, fp21_flare, UNION)
+            fp21 = make_flange(Z_JOINT, Z_F04_START)
+            # Despejar el paso de la base del trineo FP10 (X=12.58..64.18, Y=200.2..203.8, Z>=666.7) -> 0 colision con FP10 y +0.50 mm libres respecto a torreta inferior!
+            tm.booleanOperation(fp21, box(12.20, 2.0*XC - 12.20, 199.5, 204.5, Z_JOINT - 1.0, Z_F04_START + 1.0), DIFF)
+            fp21_col = tm.copy(f_band_j)
+            tm.booleanOperation(fp21_col, fp21_bore, DIFF)
+            tm.booleanOperation(fp21_col, box(-50.0, 130.0, 170.0, 270.0, Z_F04_START - 0.2, Z_F04_START + LIP_LEN), INTER)
+            # --- FP12 INTEGRADA EN FP21 (orejeta maciza M2 en X=38.38, Z=674.50, 0 soportes!) ---
+            # 1) Dejar libre el rebaje hexagonal de FP11 en el collar exterior y la bolsa ciega de FP07 (Z=662.5..665.4, +0.60 mm delante de FP07!)
+            tm.booleanOperation(fp21_col, tm.copy(asiento_fp11), DIFF)
+            tm.booleanOperation(fp21, fp21_col, UNION)
+            tm.booleanOperation(fp21, tm.copy(asiento_fp11), DIFF)
+            # Bolsa ciega del pestillo FP07 (Z=662.5..665.4 -> puente corto 12.8 mm en PLA, 0 soportes; tope limpio a +0.60 mm de FP07!)
+            tm.booleanOperation(fp21, box(SLOT_X0, SLOT_X1, SLOT_Y0, SLOT_Y1, Z_JOINT - 1.0, 665.40), DIFF)
+            # Lengueta maciza M2 integrada (Z=665.4..678.5): cara superior a 0.55 mm bajo el suelo de asiento_fp11 (0.45 mm piel F04 + 0.10 mm holgura!)
+            lug_m2 = box(32.13, 44.63, 246.80, 256.00, 665.40, 678.50)
+            tm.booleanOperation(lug_m2, mv(tm.copy(f_rej_pad), 0.0, -(PROF_REBAJE + 0.55), 0.0), INTER)
+            # Chaflan guia delantero a 45 deg en la punta (Z=677.5..678.5) para encaje suave al deslizar F04
+            tm.booleanOperation(lug_m2, semi((XC, 250.30, 678.50), (0.0, K, K)), DIFF)
+            tm.booleanOperation(fp21, lug_m2, UNION)
+            # Taladro rosca M2 exacto coaxial con FP11 (X=38.38, Z=674.50, Ø1.85 mm -> r=0.925 mm)
+            tm.booleanOperation(fp21, cil((XC, 246.00, 674.50), (XC, 256.00, 674.50), 0.925), DIFF)
+            for bx, by in BOLTS:
+                tm.booleanOperation(fp21, cil((bx, by, Z_JOINT - 0.1), (bx, by, Z_JOINT + 2.10), R_THRU), DIFF)
+                tm.booleanOperation(fp21, cone((bx, by, Z_JOINT + 1.60), R_THRU, (bx, by, Z_JOINT + 2.05), R_INS), DIFF)
+                tm.booleanOperation(fp21, cil((bx, by, Z_JOINT + 2.00), (bx, by, Z_JOINT + TUR_LEN + 0.1), R_INS), DIFF)
+                tm.booleanOperation(fp21, cone((bx, by, Z_JOINT + TUR_LEN - 0.45), R_INS, (bx, by, Z_JOINT + TUR_LEN + 0.1), R_INS + 0.55), DIFF)
+            print(f"   FP21 (brida 6.0 mm enrasada + FP12 M2 integrada): lumps={fp21.lumps.count}, vol={fp21.volume:.3f} cm3 (~{fp21.volume*1.24:.1f}g)")
+            assert fp21.lumps.count == 1
 
     # =========================================================================
     # 2. F03 (ANILLO 3, LW-PLA ESPIRAL): CUELLO MACHO EXTERIOR 5 mm + COSTILLAS DESDE CAPA 1!
@@ -409,10 +420,10 @@ def run(_context: str):
         tm.booleanOperation(hueco_bahia, rail_der, DIFF)
         tm.booleanOperation(a3_base, hueco_bahia, DIFF)
 
-        clip_der = box(-0.30, xw_min + 1.5, 215.00, 220.40, 636.50, 654.80)
-        tm.booleanOperation(clip_der, obox((xw_min, 217.70, 636.50), (K, 0, K),  (0, 1, 0), 5.6, 5.4, 5.6), UNION)
-        tm.booleanOperation(clip_der, obox((xw_min, 217.70, 654.80), (K, 0, -K), (0, 1, 0), 5.6, 5.4, 5.6), UNION)
-        tm.booleanOperation(clip_der, box(-0.30, xw_min + 1.5, 215.00, 220.40, 631.00, 659.50), INTER)
+        clip_der = box(-0.30, xw_min + 1.5, 211.80, 220.40, 636.50, 654.80)
+        tm.booleanOperation(clip_der, obox((xw_min, 216.10, 636.50), (K, 0, K),  (0, 1, 0), 5.6, 8.6, 5.6), UNION)
+        tm.booleanOperation(clip_der, obox((xw_min, 216.10, 654.80), (K, 0, -K), (0, 1, 0), 5.6, 8.6, 5.6), UNION)
+        tm.booleanOperation(clip_der, box(-0.30, xw_min + 1.5, 211.80, 220.40, 631.00, 659.50), INTER)
         tm.booleanOperation(a3_base, clip_der, DIFF)
         tm.booleanOperation(a3_base, mirror_x(clip_der), DIFF)
 
@@ -490,7 +501,7 @@ def run(_context: str):
         tm.booleanOperation(s_bay, tm.copy(reg_toc_l), INTER)
         r_rail = box(-2.0, x_ur - LIG, 201.0 - RAJA/2.0, 201.0 + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
         tm.booleanOperation(s_bay, r_rail, UNION)
-        for y_rung in (207.5, 213.5, 222.0, 228.5):
+        for y_rung in (207.5, 210.5, 222.0, 228.5):
             r_in = box(-2.0, xw_min - LIG, y_rung - RAJA/2.0, y_rung + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
             tm.booleanOperation(s_bay, r_in, UNION)
         for y_out in (202.0, 228.5):
@@ -542,17 +553,13 @@ def run(_context: str):
         f_m_prot = tm.copy(f_m_hi_prot)
         tm.booleanOperation(f_m_prot, f_m_neck_prot, UNION)
 
-        # Tunel estricto de FP10 + DJI O4 Pro + camara + FP11 + FP12 + holgura 2.5 mm para las 4 puntas de torreta FP21!
+        # Tunel estricto de FP10 + DJI O4 Pro + camara + FP11 + FP12 (0 torretas sobresaliendo de FP21 -> 0 huecos en Capa 1!)
         z_proh = box(12.0, 2.0*XC - 12.0, 199.4, 203.9, 665.0, 742.0)
         tm.booleanOperation(z_proh, box(20.0, 2.0*XC - 20.0, 203.5, 234.8, 665.0, 742.0), UNION)
         rej_ex = hex_rejilla(d_diag_hex + 1.8, d_side_hex + 1.8)
         tm.booleanOperation(rej_ex, box(XC - 30.0, XC + 30.0, 236.0, 275.0, 665.0, 730.0), INTER)
         tm.booleanOperation(z_proh, rej_ex, UNION)
         tm.booleanOperation(z_proh, box(XC - 8.0, XC + 8.0, 240.0, 275.0, 665.0, 682.0), UNION)
-        # Esquivar las 4 puntas de torreta M3 de FP21 (Z=666.5..668.8, R=4.30 -> +0.4 mm holgura y cono 45 deg arriba -> 0 colision y 0 voladizo!)
-        for bx, by in BOLTS:
-            tm.booleanOperation(z_proh, cil((bx, by, Z_F04_START - 1.0), (bx, by, Z_JOINT + TUR_LEN + 0.4), R_TURRET + 0.45), UNION)
-            tm.booleanOperation(z_proh, cone((bx, by, Z_JOINT + TUR_LEN + 0.35), R_TURRET + 0.45, (bx, by, Z_JOINT + TUR_LEN + 0.35 + R_TURRET + 0.45), 0.1), UNION)
 
         f_m_open_bot = tm.copy(f_m_prot)
         tm.booleanOperation(f_m_open_bot, mv(tm.copy(f_m_prot), 0.0, -6.0, 0.0), UNION)
@@ -577,38 +584,34 @@ def run(_context: str):
                 n_pm += 1
 
         # 3b. FLANCOS 100% CERRADOS TECHO <-> PANZA DESDE CAPA 1 (SIN RAMPAS INFERIORES, CERO HUECOS!)
-        #     Mitad superior (desde techo hasta Y=219.4) + mitad inferior (desde panza hasta Y=218.6) -> soldadas desde Capa 1!
+        #     Mitad superior + mitad inferior soldadas punta-a-punta con LIG_MID_M=0.58 mm (+0.26 mm a 0.42, +0.32 mm a 0.45)!
         Y_MID_M = 219.0
-        reg_fl_top = box(-40.0, 11.8, Y_MID_M + LIG/2.0, 270.0, z_m_rib0 - 0.5, z_m_rib1)
+        LIG_MID_M = 0.58
+        reg_fl_top = box(-40.0, 11.8, Y_MID_M + LIG_MID_M/2.0, 270.0, z_m_rib0 - 0.5, z_m_rib1)
         tm.booleanOperation(reg_fl_top, tm.copy(f_m_open_top), INTER)
         tm.booleanOperation(reg_fl_top, tm.copy(z_proh), DIFF)
 
-        reg_fl_bot = box(-40.0, 11.8, 170.0, Y_MID_M - LIG/2.0, z_m_rib0 - 0.5, z_m_rib1)
+        reg_fl_bot = box(-40.0, 11.8, 170.0, Y_MID_M - LIG_MID_M/2.0, z_m_rib0 - 0.5, z_m_rib1)
         tm.booleanOperation(reg_fl_bot, tm.copy(f_m_open_bot), INTER)
         tm.booleanOperation(reg_fl_bot, tm.copy(z_proh), DIFF)
 
         n_sl = 0
         for x_s, ph_s in ((-20.5, 1), (-12.5, -1), (-4.5, 1), (3.5, -1)):
-            s_t = zigzag_rib(x_s, 3.60, z_m_rib1 + 0.5, z_m_rib0 - 1.0, 15.0, ph_s, Y_MID_M + LIG/2.0, 270.0, RAJA)
+            s_t = zigzag_rib(x_s, 3.60, z_m_rib1 + 0.5, z_m_rib0 - 1.0, 15.0, ph_s, Y_MID_M + LIG_MID_M/2.0, 270.0, RAJA)
             tm.booleanOperation(s_t, tm.copy(reg_fl_top), INTER)
             if s_t.volume > 0.0005:
                 tm.booleanOperation(morro_base, s_t, DIFF)
                 tm.booleanOperation(morro_base, mirror_x(s_t), DIFF)
                 n_sl += 2
-            s_b = zigzag_rib(x_s, 3.60, z_m_rib1 + 0.5, z_m_rib0 - 1.0, 15.0, ph_s, 170.0, Y_MID_M - LIG/2.0, RAJA)
+            s_b = zigzag_rib(x_s, 3.60, z_m_rib1 + 0.5, z_m_rib0 - 1.0, 15.0, ph_s, 170.0, Y_MID_M - LIG_MID_M/2.0, RAJA)
             tm.booleanOperation(s_b, tm.copy(reg_fl_bot), INTER)
             if s_b.volume > 0.0005:
                 tm.booleanOperation(morro_base, s_b, DIFF)
                 tm.booleanOperation(morro_base, mirror_x(s_b), DIFF)
                 n_sl += 2
 
-        # Muro guia vertical TECHO <-> PANZA pegado a FP10 (X=11.4 y espejo X=65.36):
-        # Ambas mitades libran las torretas M3 (11.5, 240) y (7.4, 206.5) con rampa exacta a 45 deg -> maxOv <= 0.45 mm!
-        reg_g_top = tm.copy(reg_fl_top)
-        tm.booleanOperation(reg_g_top, semi((11.4, 245.5, Z_JOINT + TUR_LEN + 0.6), (0.0, -K, -K)), DIFF)
-        reg_g_bot = tm.copy(reg_fl_bot)
-        tm.booleanOperation(reg_g_bot, semi((11.4, 203.8, Z_JOINT + TUR_LEN + 0.4), (0.0,  K, -K)), DIFF)
-        for reg_g, y0g, y1g in ((reg_g_top, Y_MID_M + LIG/2.0, 270.0), (reg_g_bot, 170.0, Y_MID_M - LIG/2.0)):
+        # Muro guia vertical TECHO <-> PANZA 100% COMPLETO DESDE CAPA 1 (0 huecos, 0 rampas!) pegado a FP10 (X=11.4 y espejo X=65.36)
+        for reg_g, y0g, y1g in ((reg_fl_top, Y_MID_M + LIG_MID_M/2.0, 270.0), (reg_fl_bot, 170.0, Y_MID_M - LIG_MID_M/2.0)):
             sg = box(11.4 - RAJA/2.0, 11.4 + RAJA/2.0, y0g, y1g, z_m_rib0 - 0.5, z_m_rib1)
             tm.booleanOperation(sg, tm.copy(reg_g), INTER)
             if sg.volume > 0.0005:
@@ -617,12 +620,13 @@ def run(_context: str):
                 n_sl += 2
 
         # 3c. TABIQUES INTERIORES EN "L" PEGADOS A DJI O4 PRO DESDE CAPA 1 (X=16.4 + pata horizontal en Y=204 soldada a X=11.4!)
-        reg_in_l = box(11.4 + LIG, 17.0, 204.0, 270.0, z_m_rib0 - 0.5, z_m_rib1)
+        LIG_FOOT = 0.62
+        reg_in_l = box(11.4 + LIG_FOOT, 17.0, 204.0, 270.0, z_m_rib0 - 0.5, z_m_rib1)
         tm.booleanOperation(reg_in_l, tm.copy(f_m_open_top), INTER)
         tm.booleanOperation(reg_in_l, tm.copy(z_proh), DIFF)
         for x_in in (16.4,):
             si = box(x_in - RAJA/2.0, x_in + RAJA/2.0, 204.0, 270.0, z_m_rib0 - 0.5, z_m_rib1)
-            si_foot = box(11.4 + LIG, x_in + RAJA/2.0, 204.0, 204.0 + RAJA, z_m_rib0 - 0.5, z_m_rib1)
+            si_foot = box(11.4 + LIG_FOOT, x_in + RAJA/2.0, 204.0, 204.0 + RAJA, z_m_rib0 - 0.5, z_m_rib1)
             tm.booleanOperation(si, si_foot, UNION)
             tm.booleanOperation(si, tm.copy(reg_in_l), INTER)
             if si.volume > 0.0005:
@@ -670,10 +674,9 @@ def run(_context: str):
 
     if DO_F03:   upsert_comp(occ_01a, occ_f03.component.name, 'F03 Anillo 3 Costillado LW-PLA (cuello macho Capa 1, 0 cuter)', a3_base)
     if DO_F04:   upsert_comp(occ_01a, occ_f04.component.name, 'F04 Morro Monocasco 360 LW-PLA (cuello macho Capa 1)', morro_base)
-    if DO_RINGS:
-        upsert_comp(occ_01b, 'FP20. Anillo union morro F03 (PLA)', 'FP20 Anillo collar exterior F03 (4x M3 + ranura FP07)', fp20)
-        upsert_comp(occ_01b, 'FP21. Anillo union morro F04 (PLA)', 'FP21 Anillo collar exterior F04 (4x insertos M3 anti-arranc.)', fp21)
-    for leg in ('FP04.', 'FP08.', 'FP09.'):
+    if DO_FP20:  upsert_comp(occ_01b, 'FP20. Anillo union morro F03 (PLA)', 'FP20 Anillo collar exterior F03 (4x M3 + ranura FP07)', fp20)
+    if DO_FP21:  upsert_comp(occ_01b, 'FP21. Anillo union morro F04 (PLA)', 'FP21 Anillo collar exterior F04 (brida 6 mm + 4x M3 + orejeta M2 FP11 integrada)', fp21)
+    for leg in ('FP04.', 'FP08.', 'FP09.', 'FP12.'):
         o_leg = find_occ(occ_01b, leg)
         if o_leg: o_leg.isLightBulbOn = False
 
@@ -684,16 +687,20 @@ def run(_context: str):
     b_fp12 = tm.copy(occ_fp12.component.bRepBodies.item(0))
     b_f05  = tm.copy(occ_f05.component.bRepBodies.item(0))
     chk_list = []
-    if DO_RINGS:
-        chk_list += [("FP20 vs FP21", fp20, fp21), ("FP20 vs F05", fp20, b_f05), ("FP20 vs FP07", fp20, b_fp07),
-                     ("FP20 vs FP16", fp20, b_fp16), ("FP21 vs FP07", fp21, b_fp07), ("FP21 vs FP10", fp21, b_fp10),
-                     ("FP21 vs FP11", fp21, b_fp11), ("FP21 vs FP12", fp21, b_fp12)]
+    if DO_FP20:
+        b_fp21_chk = fp21 if DO_FP21 else tm.copy(find_occ(occ_01b, 'FP21.').component.bRepBodies.item(0))
+        chk_list += [("FP20 vs FP21", fp20, b_fp21_chk), ("FP20 vs F05", fp20, b_f05), ("FP20 vs FP07", fp20, b_fp07),
+                     ("FP20 vs FP16", fp20, b_fp16)]
+    if DO_FP21:
+        b_fp20_chk = fp20 if DO_FP20 else tm.copy(find_occ(occ_01b, 'FP20.').component.bRepBodies.item(0))
+        chk_list += [("FP21 vs FP20", fp21, b_fp20_chk), ("FP21 vs FP07", fp21, b_fp07), ("FP21 vs FP10", fp21, b_fp10),
+                     ("FP21 vs FP11", fp21, b_fp11)]
     if DO_F03:
-        b_fp20 = tm.copy(find_occ(occ_01b, 'FP20.').component.bRepBodies.item(0))
-        chk_list += [("F03 vs FP20", a3_base, b_fp20), ("F03 vs F05", a3_base, b_f05)]
+        b_fp20 = fp20 if DO_FP20 else tm.copy(find_occ(occ_01b, 'FP20.').component.bRepBodies.item(0))
+        chk_list += [("F03 vs FP20", a3_base, b_fp20), ("F03 vs F05", a3_base, b_f05), ("F03 vs FP16", a3_base, b_fp16)]
     if DO_F04:
-        b_fp21 = tm.copy(find_occ(occ_01b, 'FP21.').component.bRepBodies.item(0))
-        chk_list += [("F04 vs FP21 (collar+torr)", morro_base, b_fp21), ("F04 vs FP11", morro_base, b_fp11)]
+        b_fp21 = fp21 if DO_FP21 else tm.copy(find_occ(occ_01b, 'FP21.').component.bRepBodies.item(0))
+        chk_list += [("F04 vs FP21 (collar)", morro_base, b_fp21), ("F04 vs FP11", morro_base, b_fp11)]
     for nm, ba, bb in chk_list:
         v = vol_inter(ba, bb)
         print(f"   Colision {nm:26s}: {v:.6f} cm3 {'OK' if v < 1e-4 else 'COLISION!'}")
@@ -728,6 +735,6 @@ def run(_context: str):
 
     if DO_F03:   export_stl(a3_base,    True,  OUT_01A, "F03. Fuselaje Anillo 3 - Delantero (LW-PLA costillado).stl")
     if DO_F04:   export_stl(morro_base, False, OUT_01A, "F04. Morro desmontable (LW-PLA costillado).stl")
-    if DO_RINGS: export_stl(fp20,       True,  OUT_01B, "FP20. Anillo union morro F03 (PLA).stl")
-    if DO_RINGS: export_stl(fp21,       False, OUT_01B, "FP21. Anillo union morro F04 (PLA).stl")
+    if DO_FP20:  export_stl(fp20,       True,  OUT_01B, "FP20. Anillo union morro F03 (PLA).stl")
+    if DO_FP21:  export_stl(fp21,       False, OUT_01B, "FP21. Anillo union morro F04 (PLA).stl")
     print("UNION MORRO COLLAR EXTERIOR + CAPA 1 COMPLETADA.")
