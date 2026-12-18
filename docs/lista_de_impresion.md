@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/PRINTING_LIST.md)
+
 # Blue Bullet v3 — Lista de Impresión y Ajustes
 
 Última actualización: **17/12/2026** (Versión definitiva v3 reforzada).

@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](README.en.md)
+
 # Blue Bullet v3
 
 [![Licencia: CC BY-NC-ND 4.0](https://img.shields.io/badge/Licencia-CC%20BY--NC--ND%204.0-lightgrey.svg)](LICENSE)
@@ -45,7 +47,8 @@ Ala volante FPV impresa en 3D con empuje trasero (*pusher*), **alas y morro desm
 
 ```text
 Blue Bullet/
-├── README.md                             Resumen general del proyecto (este archivo)
+├── README.md                             Resumen general del proyecto (español)
+├── README.en.md                          Project overview (English)
 ├── CAMBIOS.md                            Historial de versiones hasta v3 definitiva
 ├── Blue Bullet slicer project.3mf        Proyecto de laminación (Anycubic Slicer Next)
 ├── STL_DEFINITIVO_v3/                    Todos los STLs listos para imprimir (Z = 0 en cama)
@@ -55,8 +58,9 @@ Blue Bullet/
 │   └── 02. ALAS, ELEVONES Y WINGLETS/
 │       ├── 02A. Estructura Alas y Superficies (LW-PLA costillado)/  A01, A02, A04 – A07
 │       └── 02B. Piezas Auxiliares Alas (PLA)/               AP01, AP02, AP04 – AP07
-├── docs/                                 Guía de montaje, impresión, diseño, pesos e INAV
-│   └── imagenes/                         Renders paso a paso del montaje v3
+├── docs/                                 Guía de montaje, impresión, diseño, pesos e INAV (ES)
+│   ├── en/                               Documentación completa en inglés (EN)
+│   └── imagenes/                         Renders paso a paso del montaje v3 (compartidos ES/EN)
 └── receta/                               Scripts paramétricos definitivos en Python (Fusion 360)
 ```
 

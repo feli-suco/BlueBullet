@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/FUSELAGE_V3_PLAN.md)
+
 # Arquitectura Definitiva — Fuselaje Blue Bullet v3
 
 Última actualización: **17/12/2026** (Versión definitiva v3 reforzada y validada en OrcaSlicer *Arachne* y *Classic*).

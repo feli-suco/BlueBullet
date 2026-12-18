@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/INAV_SETUP.md)
+
 # Blue Bullet v3: programación y configuración (INAV 8.0.1)
 
 Última actualización: **08/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).

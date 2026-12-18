@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/ASSEMBLY_GUIDE.md)
+
 # Guía de Montaje — Blue Bullet v3
 
 Manual paso a paso para construir el ala volante FPV **Blue Bullet v3** desde las piezas recién impresas hasta la comprobación previa al primer vuelo.

@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/FLIGHT_GUIDE.md)
+
 # Blue Bullet v3 — Guía de Lanzamiento, Vuelo y Aterrizaje
 
 Guía práctica de campo para el **Blue Bullet v3** (`1.205 mm`, LW-PLA modo espiral, *pusher* `6×4`, `4S 1500 mAh`, `INAV 8.0.1`). Pensada para consultarla en el móvil antes de volar.
@@ -94,6 +96,6 @@ Condiciones ideales de estreno: **viento flojo (`< 15 km/h`)** y siempre **lanza
 |---|---|---|
 | **Hunde el morro al lanzar** | Lanzamiento flojo/muy picado o poco *reflex* | Lanzar más firme a `10°–15°`, subir *reflex* `+1 mm` o subir `nav_fw_launch_climb_angle` a `20°` |
 | **Pica al soltar sticks en `MANUAL`** | CG algo adelantado o falta *reflex* | Subir ambos elevones `~1 mm` (o retrasar batería `5 mm` si el CG estaba `> 38,5 mm`) |
-| **Encabrita / muy nervioso en cabeceo** | CG retrasado (`< 38 mm`) | **Adelantar batería `5–10 mm` en `FP17`** antes del siguiente vuelo |
+| **Encabrita / muy nervioso en cabeceo** | CG retrasado (`< 32,5 mm`) | **Adelantar batería `5–10 mm` en `FP17`** antes del siguiente vuelo |
 | **Vibra/oscila rápido en `ANGLE` al acelerar** | Ganancia `P` un poco alta | Bajar `fw_p_pitch` / `fw_p_roll` de `15` a `11–12` en `control_profile 1` |
 | **Tiende siempre a un lado** | Trim mecánico de un elevón | Ajustar media vuelta de varilla en el elevón o activar trimado fino tras comprobar CG |

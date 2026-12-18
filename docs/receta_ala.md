@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/WING_RECIPE.md)
+
 # Receta del ala v3 (Versión Definitiva Reforzada — 17/12/2026)
 
 Esta es la documentación paramétrica del ala de **Blue Bullet v3** (`receta/receta_ala.py` + scripts de refuerzo v3).

@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/DESIGN_DATA.md)
+
 # Blue Bullet v3 — Datos de Diseño y Centro de Gravedad
 
 Última actualización: **17/12/2026** (Versión definitiva v3 reforzada). Todas las cotas están en **milímetros** salvo indicación contraria.

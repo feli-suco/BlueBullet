@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/TECHNICAL_SPECIFICATIONS.md)
+
 # Especificación Técnica y Manual de Arquitectura CAD/CAM: Aeromodelo Impreso en 3D "Blue Bullet v3"
 
 > **Nota de estado (22/11/2026):** Este documento recoge los fundamentos aerodinámicos y de diseño en modo espiral del proyecto. Para las piezas finales listas para imprimir, medidas exactas en cama y secuencia de ensamblado de la **versión definitiva v3**, consulta **[lista_de_impresion.md](lista_de_impresion.md)** y **[GUIA_DE_MONTAJE.md](GUIA_DE_MONTAJE.md)**.

@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](en/WEIGHTS.md)
+
 # Blue Bullet v3 — Tabla de Pesos
 
 Última actualización: **18/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA/PETG, con pesos reales medidos en báscula incorporados).

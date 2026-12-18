@@ -1,3 +1,5 @@
+🌐 **Idioma / Language:** **Español** | [English](docs/en/CHANGELOG.md)
+
 # Blue Bullet: registro de cambios
 
 Se anota aquí cada cambio de diseño que afecta a los archivos de impresión definitivos en `STL_DEFINITIVO_v3/`.
