@@ -26,7 +26,7 @@
 | **Alargamiento** | `~5,3` |
 | **Cuerda Media Aerodinámica (MAC)** | `209,6 mm` (borde de ataque en `Z = 538,0`) |
 | **Punto Neutro (NP)** | **`Z = 485,6 mm`** |
-| **Margen estático objetivo** | **4 % – 7 % MAC** → **CG objetivo: `Z = 494,0 – 500,3 mm`** (`38 – 44 mm` por delante de la junta `F01–F02` en `Z = 456`) |
+| **Margen estático objetivo** | **4 % – 7 % MAC** → **CG objetivo: `Z = 494,0 – 500,3 mm`** (`32,5 – 38,8 mm` por delante de la junta exterior `F01–F02` en `Z = 461,5`) |
 
 ---
 

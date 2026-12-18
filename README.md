@@ -15,7 +15,7 @@ Ala volante FPV impresa en 3D con empuje trasero (*pusher*), **alas y morro desm
 | **Envergadura** | `1.205 mm` con winglets (`1.078 mm` sin winglets) |
 | **Longitud fuselaje** | `412 mm` (`Z = 332 → 744 mm`) |
 | **Perfil alar** | `MH60` (autotrimado para ala volante, borde de fuga reforzado `1,15 mm`) |
-| **Superficie alar** | `~22 dm²` · **MAC**: `209,6 mm` · **CG objetivo**: `Z = 494–500 mm` (`38–44 mm` delante de la junta `F01–F02`) |
+| **Superficie alar** | `~22 dm²` · **MAC**: `209,6 mm` · **CG objetivo**: `Z = 494–500 mm` (`32,5–38,5 mm` delante de la junta exterior `F01–F02`) |
 | **Impresora / Laminador** | Anycubic Kobra 3 (`0,4 mm`) · Anycubic Slicer Next / OrcaSlicer |
 | **Materiales** | **LW-PLA** (estructura espiral 0 % relleno), **PLA** (auxiliares/bandejas/tapas), **PETG** (bancada motor), **TPU** (soporte GPS) |
 | **Motor y hélice** | Axisflying Bando 2207.5 1860 KV · Hélice 6×4 (*pusher*) |
@@ -51,7 +51,7 @@ Blue Bullet/
 ├── STL_DEFINITIVO_v3/                    Todos los STLs listos para imprimir (Z = 0 en cama)
 │   ├── 01. FUSELAJE/
 │   │   ├── 01A. Estructura Fuselaje (LW-PLA)/               F01 – F05
-│   │   └── 01B. Piezas Auxiliares Fuselaje (PETG y PLA)/    FP01 – FP19 (incl. TPU GPS y camisa F01-F02)
+│   │   └── 01B. Piezas Auxiliares Fuselaje (PETG y PLA)/    FP01 – FP21 (incl. anillos morro FP20-FP21, TPU GPS y camisa FP19)
 │   └── 02. ALAS, ELEVONES Y WINGLETS/
 │       ├── 02A. Estructura Alas y Superficies (LW-PLA costillado)/  A01, A02, A04 – A07
 │       └── 02B. Piezas Auxiliares Alas (PLA)/               AP01, AP02, AP04 – AP07

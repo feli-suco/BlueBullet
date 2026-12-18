@@ -24,7 +24,7 @@ Guía práctica de campo para el **Blue Bullet v3** (`1.205 mm`, LW-PLA modo esp
 
 ## 2. Checklist pre-vuelo (2 minutos en el campo)
 
-1. **Centro de Gravedad (CG):** entre **`38 y 44 mm` por delante de la junta `F01–F02`** *(para el primer vuelo, ideal **`42–44 mm`**, un punto adelantado)*.
+1. **Centro de Gravedad (CG):** entre **`32,5 y 38,5 mm` por delante de la junta exterior `F01–F02`** (`Z = 461,5 mm`; para el primer vuelo, ideal **`36–38,5 mm`**, un punto adelantado).
    - **Si vuelas sin la DJI O4 Pro (`~36 g` menos en el morro):** compensa adelantando la batería a tope en `FP17` o añadiendo `~25–30 g` de lastre provisional en el morro.
 2. **Neutro de elevones (*reflex*):** en `MANUAL` y sticks centrados, ambos elevones ligeramente levantados **`~2–3 mm`** respecto al perfil.
 3. **Sentido de mandos y estabilización (sin motor):**
@@ -93,7 +93,7 @@ Condiciones ideales de estreno: **viento flojo (`< 15 km/h`)** y siempre **lanza
 | Síntoma en `MANUAL` / vuelo | Causa más probable | Solución |
 |---|---|---|
 | **Hunde el morro al lanzar** | Lanzamiento flojo/muy picado o poco *reflex* | Lanzar más firme a `10°–15°`, subir *reflex* `+1 mm` o subir `nav_fw_launch_climb_angle` a `20°` |
-| **Pica al soltar sticks en `MANUAL`** | CG algo adelantado o falta *reflex* | Subir ambos elevones `~1 mm` (o retrasar batería `5 mm` si el CG estaba `> 44 mm`) |
+| **Pica al soltar sticks en `MANUAL`** | CG algo adelantado o falta *reflex* | Subir ambos elevones `~1 mm` (o retrasar batería `5 mm` si el CG estaba `> 38,5 mm`) |
 | **Encabrita / muy nervioso en cabeceo** | CG retrasado (`< 38 mm`) | **Adelantar batería `5–10 mm` en `FP17`** antes del siguiente vuelo |
 | **Vibra/oscila rápido en `ANGLE` al acelerar** | Ganancia `P` un poco alta | Bajar `fw_p_pitch` / `fw_p_roll` de `15` a `11–12` en `control_profile 1` |
 | **Tiende siempre a un lado** | Trim mecánico de un elevón | Ajustar media vuelta de varilla en el elevón o activar trimado fino tras comprobar CG |

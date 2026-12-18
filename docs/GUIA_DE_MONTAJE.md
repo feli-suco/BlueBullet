@@ -61,7 +61,7 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 
 1. **Insertos térmicos M3 (6 uds.)**: con el soldador a ~200–220 °C, inserta al ras:
    - **2× insertos térmicos de latón `M3 × Ø5 × L4 mm`** en los alojamientos superior e inferior de la bancada **`FP01`** (PETG).
-   - **4× insertos térmicos de latón `M3 × Ø5 × L4 mm`** en las 4 torretas de **`FP21`** (entrando **por la cara delantera del anillo**, de forma que el tornillo tire del inserto contra la pared de PLA en modo anti-arrancamiento).
+   - **4× insertos térmicos de latón `M3 × Ø5 × L4 mm`** en los 4 alojamientos enrasados de **`FP21`** (entrando **por la cara delantera del anillo**, la que quedará mirando hacia el interior de `F04`, de forma que el tornillo tire del inserto contra la brida en modo anti-arrancamiento). **Hazlo obligatoriamente ANTES de pegar `FP21` a `F04`**: una vez pegado, esa cara queda cerrada dentro del morro y no podrás meter el soldador.
 2. **Abrir membranas finas con cúter** *(diseñadas para mantener el modo espiral continuo sin puentes)*:
    - En **`F01`** (ambas caras de raíz): corta siguiendo las marcas guía hundidas de `0,35 mm` para destapar el paso del **tubo Ø8** y el **pasacables de servo**.
    - En **`F01`** (lomo superior, detrás de los 4 pozos del GPS): corta la marca guía rectangular de `9,5 × 4,0 mm` para destapar el **pasacables del GPS**.
@@ -77,6 +77,8 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 
 1. **Unir los 3 anillos del fuselaje**:
    - Encaja en seco **`F01`** (Anillo 1 – Cola) y **`F02`** (Anillo 2 – Centro) mediante la **camisa machihembrada `FP19`** (`5,5 mm` dentro de `F01` + `5,5 mm` dentro de `F02`). Comprueba que los bordes laterales de la raíz quedan perfectamente alineados y pega con CA medio.
+
+![Detalle de la camisa machihembrada FP19 sobresaliendo 5,5 mm por la cara delantera de F01 junto a las placas de raíz FP02](imagenes/02b_camisa_fp19_y_uniones_fuselaje.png)
    - Repite el proceso uniendo **`F02`** con **`F03`** (Anillo 3 – Delantero) mediante su solape macho/hembra. Asegúrate de que el suelo de la bahía (`Y = 200`) y los labios superiores de la tapa queden completamente alineados y planos.
 2. **Pegar las placas de raíz del fuselaje (`FP02` IZQ y DER)**:
    - Comprueba en seco que cada placa **`FP02`** apoya plana contra el costado de `F01+F02+F03`, haciendo coincidir el agujero Ø8 del larguero, las 2 ventanas de los cajetines de ala y el óvalo del cable de servo.
@@ -109,14 +111,16 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 ![Interior de la bahía electrónica con bandejas FP16 y FP17](imagenes/04_bahia_electronica_bandejas.png)
 
 1. **Pegar la bandeja de batería (`FP17`) apoyada sobre los dos raíles laterales**:
-   - Introduce **`FP17`** deslizando desde delante por la boca de `F03` (antes de montar el anillo `FP20` y la Matek `FP16`), o ligeramente inclinada por la tapa, con el **tope delantero anti-impacto mirando hacia delante** (a `4 mm` de `FP16`).
-   - **Apoyo, autocentrado y pegado:** presenta primero **`FP16`** encajada en seco en `F03` (con sus topes delanteros apoyando contra `FP20`), desliza **`FP17`** apoyada sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** hasta que su cara delantera (`Z = 601,0`) **haga tope limpio contra los dos topes traseros de `FP16`** abrazando sus 2 lengüetas inferiores *(sin manchar `FP16` de CA!)* y pega `FP17` con CA sobre ambos raíles y contra las paredes de la bahía. Así queda todo autocentrando al milímetro.
+   - Introduce **`FP17`** inclinada por la abertura superior de la bahía (o deslizando desde delante antes de pegar `FP20`), con el **tope delantero anti-impacto mirando hacia delante** (`Z = 601,0 mm`).
+   - **Apoyo, autocentrado y pegado:** presenta primero **`FP20`** (en seco o ya pegado en `F03`) y **`FP16`** encajada en seco en `F03` (con sus topes delanteros apoyando contra `FP20`), desliza **`FP17`** apoyada sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** hasta que su cara delantera (`Z = 601,0`) **haga tope limpio contra los dos topes traseros de `FP16`** abrazando sus 2 lengüetas inferiores *(sin manchar `FP16` de CA!)* y pega `FP17` con CA sobre ambos raíles y contra las paredes de la bahía. Así queda todo autocentrando al milímetro.
    - **Túnel inferior de `5,1 mm`**: debajo de **`FP17`** queda un paso libre de `5,1 mm` de alto de lado a lado para pasar cómodamente las **2 cintas de velcro de 20 mm** por sus ranuras verticales y todos los cables del motor/ESC/GPS.
    - Añade una tira de velcro adhesivo o goma antideslizante encima para que la LiPo 4S no resbale. El **ESC de pie** (`12 × 28 mm`) encaja directamente sobre el carril izquierdo integrado de la propia bandeja (`12,4 mm` libres, con ventanas de refrigeración).
 2. **Montar la controladora en la bandeja Matek (`FP16`)**:
    - Fuera del avión, atornilla la **Matek F405-Wing V2** sobre las 4 torretas de **`FP16`** metiendo **4× tornillos M2 × 8–10 mm desde la cara inferior** (sus cabezas quedan totalmente embutidas en los avellanados cónicos).
    - Conecta servos, ESC, GPS y receptor (el receptor ELRS **GemX C3** se fija con doble cara encima de la Matek).
    - **Anclaje sin herramientas (3 puntos):** inclina ligeramente **`FP16`** para meter primero sus **2 lengüetas traseras (`5,5 mm`) por debajo del borde delantero de `FP17`**, aprieta los dos tiradores delanteros hacia dentro, bájala hasta apoyar en el suelo de `F03` y suelta — **los dos dientes harán clic dentro de las muescas laterales de `F03` (`Y = 211,8..220,4`)**, dejándola bloqueada delante y detrás sin juego vertical. Para sacarla, pinza los dos tiradores, levanta el morro ~15° y extrae hacia arriba.
+
+![Detalle del enclavamiento en 3 puntos: topes delanteros de FP16 contra FP20 y doble lengüeta trasera de FP16 encajada bajo FP17](imagenes/04b_detalle_lenguetas_fp16_fp17.png)
 
 ---
 
@@ -159,10 +163,18 @@ El morro **`F04`** va sujeto a **`F03`** de forma **100 % desmontable y rígida*
 - **`FP20`** (pegado en **`F03`**): brida frontal `2,5 mm` + collar exterior `5 mm` abrazando el cuello macho de `F03`, con 4 taladros pasantes M3 y la ranura superior del pestillo `FP07`.
 - **`FP21`** (pegado en **`F04`**): brida trasera `6,0 mm` enrasada (`0 mm` saliente en `F04`) + collar exterior `5 mm` abrazando el cuello macho de `F04`, con **4 alojamientos anti-arrancamiento enrasados** para los 4 insertos térmicos de latón **`M3 × Ø5 × L4 mm`** y la **orejeta rosca M2 integrada** para la rejilla `FP11` (sustituye `FP12`).
 
+![Conjunto de unión del morro desmontable: anillos FP20 y FP21 enfrentados, pestillo FP07, trineo FP10 con DJI O4 Pro y rejilla FP11](imagenes/06b_union_morro_fp20_fp21.png)
+
 ### 7.1 Preparación y pegado de `FP21` en el morro `F04`
 
-1. **Instalar los 4 insertos térmicos M3 en `FP21`**:
-   - Inserta con el soldador los **4× insertos de latón `M3 × Ø5 × L4 mm`** entrando **por la cara delantera de las 4 torretas** (hacia `F04`), de modo que al apretar los tornillos desde atrás (desde la bahía de `F03`) los insertos trabajen a compresión contra el cuerpo de PLA y no puedan arrancarse.
+1. **Instalar los 4 insertos térmicos M3 en `FP21` ANTES de pegarlo a `F04`** ⚠️:
+
+![Cara delantera de FP21 mostrando los 4 alojamientos enrasados donde se instalan los insertos térmicos M3 antes de pegar el anillo a F04, la ranura de FP10 y la orejeta M2 superior](imagenes/06c_insertos_fp21_cara_delantera.png)
+
+   > **¡MUY IMPORTANTE!** Los 4 insertos entran **por la cara delantera de `FP21`** (la que queda mirando hacia dentro de `F04`). Si pegas primero `FP21` al morro, esa cara queda inaccesible para el soldador y además derretirías el LW-PLA. Instala y comprueba los 4 insertos siempre **con `FP21` suelto sobre la mesa**.
+
+   - Inserta con el soldador a ~200–220 °C los **4× insertos de latón `M3 × Ø5 × L4 mm`** al ras en los 4 alojamientos enrasados de la brida de `6,0 mm` (entrando por la cara delantera hacia `F04`), de modo que al apretar los tornillos desde atrás (desde la bahía de `F03`) los insertos trabajen a compresión contra el cuerpo de `FP21` y no puedan arrancarse.
+   - Comprueba roscando a mano un tornillo M3 desde la cara trasera plana que los 4 pasos entran limpios y rectos.
 2. **Pegar `FP21` al cuello macho trasero de `F04`**:
    - Presenta en seco el cuello macho trasero de **`F04`** dentro del collar exterior de `5 mm` de **`FP21`** hasta hacer tope firme al ras exterior (`0` cúter, centrado automático 360°): la orejeta M2 integrada de `FP21` entra limpiamente por debajo del asiento trasero de la rejilla `FP11` con `0,10 mm` de holgura bajo el techo de `F04`.
    - Pega **`FP21`** a **`F04`** aplicando CA medio en todo el contorno interior del collar exterior *(sin manchar la cara plana trasera de apoyo con `FP20` ni las roscas M3/M2)*.
@@ -177,7 +189,7 @@ El morro **`F04`** va sujeto a **`F03`** de forma **100 % desmontable y rígida*
 2. **Trineo FPV DJI unificado (`FP10`)**:
    - Fuera del morro, atornilla la **unidad DJI O4 Air Unit Pro** a los 4 agujeros de la base de **`FP10`** con **4× tornillos M2 × 6 mm** *(nunca más largos de 6 mm para no dañar la PCB de DJI)*, con las aletas de refrigeración hacia la ventana central de `FP10` y el conector de cámara hacia delante.
    - Atornilla la **cámara DJI** entre las dos paredes verticales frontales de **`FP10`** (eje inferior + ranura superior en arco para elegir el ángulo de inclinación).
-   - Introduce el conjunto **`FP10`** por la boca trasera de **`F04`**, apóyalo centrado sobre el suelo plano interior del morro hasta que el frente de la cámara quede enrasado con la boca delantera, y pega la base de `FP10` al suelo de `F04` con CA (o velcro de perfil bajo si quieres extraer la unidad sin despegar).
+   - Desliza el conjunto **`FP10`** (`52,20 mm` de ancho) por la ranura trasera de **`FP21`** (`52,36 mm`): entra **ajustado a presión (`0,08 mm/lado`)** sin necesidad de pegamento, apoyando centrado sobre el suelo plano interior de `F04` hasta que el frente de la cámara quede enrasado con la boca delantera *(queda desmontable para mantenimiento; si prefieres fijarlo definitivamente, añade un punto mínimo de CA o velcro fino)*.
 3. **Tapa frontal aerodinámica (`FP13`)**:
    - Encaja **`FP13`** en la cara delantera de **`F04`** verificando que la lente de la cámara queda centrada y que las rendijas de ventilación superior/inferior quedan completamente despejadas, y pégala con CA.
 
@@ -205,6 +217,8 @@ Repite estos pasos para el ala izquierda (`IZQ`) y el ala derecha (`DER`):
    - Presenta en seco **`A01`** y **`A02`** usando el tubo de carbono **`C01`** Ø8 como guía de alineación.
    - Comprueba que el solape macho/hembra asienta a tope, que el extradós e intradós continúan lisos sin escalón y que el conducto pasacables del servo queda alineado. Pega la unión con CA medio.
 2. **Preparar y pegar la placa de raíz del ala (`AP01`)**:
+
+![Detalle de las placas de raíz desmontables FP02 y AP01 enfrentadas sobre el tubo de carbono principal C01](imagenes/07c_placas_raiz_fp02_ap01.png)
    - Inserta las **2 tuercas M3** en sus cajetines hexagonales dentro de **`AP01`** (una gota minúscula de CA en el borde exterior de la tuerca evita que se caiga al desmontar el ala; no manches la rosca).
    - Prueba en seco **`AP01`** en la cara de raíz de **`A01`** alineándola con el tubo Ø8 y el óvalo del cable de servo, y pégala con CA.
 3. **Montaje desmontable en el fuselaje**:
@@ -258,7 +272,7 @@ Repite para ambos lados (`IZQ` y `DER`), **con el elevón (`A04+A05`) ya present
 ## 11. Verificación final antes del primer vuelo
 
 1. **Centro de Gravedad (CG)**:
-   - Con **todo montado** (batería, morro, DJI, tapa y hélice), el CG objetivo está entre **`Z = 494 y 500 mm`** (margen estático **4 % – 7 %** respecto al punto neutro `Z = 485,6 mm`; mide desde la unión `F01–F02` en `Z = 456 mm`: el CG debe quedar **`38 a 44 mm` por delante de la junta `F01–F02`**).
+   - Con **todo montado** (batería, morro, DJI, tapa y hélice), el CG objetivo está entre **`Z = 494 y 500 mm`** (margen estático **4 % – 7 %** respecto al punto neutro `Z = 485,6 mm`; mide desde la unión exterior `F01–F02` en `Z = 461,5 mm`: el CG debe quedar **`32,5 a 38,5 mm` por delante de la junta `F01–F02`**).
    - Desliza la batería hacia delante o hacia atrás sobre la bandeja **`FP17`** y fíjala con los 2 velcros hasta equilibrar en ese punto.
 2. **Sentido de los elevones y recorridos** *(en INAV / emisora)*:
    - Palanca atrás (subir): **ambos elevones suben**.
