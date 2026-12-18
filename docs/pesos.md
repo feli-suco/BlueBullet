@@ -1,6 +1,6 @@
 # Blue Bullet v3 — Tabla de Pesos
 
-Última actualización: **17/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA `25 % gyroid / 3 paredes`).
+Última actualización: **18/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA/PETG, con pesos reales medidos en báscula incorporados).
 
 > **Cómo interpretar los pesos estimados:**
 > - **LW-PLA (modo espiral `0,45 mm`, flujo `55 %`)**: peso real físico en báscula para eSUN ePLA-LW (`1,60 g/m` de trayectoria a flujo nominal, equivalente a `55 %` de filamento sin espumar a `1,21 g/cm³`).
@@ -40,9 +40,9 @@
 | **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 17,35 | 14,0 | Estimado |
 | **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 | Estimado |
 | **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 | Estimado |
-| **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | PLA | 1 | 9,30 | 10,3 | Estimado |
+| **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | **PETG** | 1 | 9,30 | **9,9** | **Medido** |
 | **FP21** | Anillo unión morro `F04` (brida `6 mm` + collar + 4× M3 + orejeta M2 `FP11` integrada) | **PETG** | 1 | 20,52 | **17,1** | **Medido** *(10 %, 3 par.)* |
-| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~117 g** | |
+| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~116 g** | |
 
 *(Las antiguas `FP04`, `FP08`, `FP09` y `FP12` fueron sustituidas e integradas en los anillos `FP20` y `FP21`.)*
 
@@ -100,11 +100,11 @@
 | Bloque | Peso estimado (g) |
 |---|---:|
 | Estructura impresa LW-PLA (`01A` + `02A`) | ~424 |
-| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~157 |
-| **Total estructura impresa completa** | **~581 g** |
+| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~156 |
+| **Total estructura impresa completa** | **~580 g** |
 | Electrónica + propulsión + carbono + tornillería (sin batería) | ~278 |
 | Batería LiPo 4S 1500 mAh | 183 |
-| **Peso total listo para volar (AUW)** | **~1.042 g** *(±30 g · ~1.006 g sin DJI O4 Pro)* |
+| **Peso total listo para volar (AUW)** | **~1.041 g** *(±30 g · ~1.005 g sin DJI O4 Pro)* |
 
 - **Incremento total de los refuerzos estructurales** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** respecto a la v3 inicial.
 - **Carga alar estimada** (sobre `22 dm²`): **`~47–48,5 g/dm²`** (`~15,5 oz/ft²`), excelente para un ala volante FPV rápida con propulsión 4S 2207.5.
