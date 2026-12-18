@@ -38,9 +38,10 @@ def run(_context=""):
     BLEND_DZ   = 14.0
     RAJA       = 0.08
     LIG_WL     = 0.76   # soldadura limpia en 0.42/0.45 mm y margen seguro en 0.50 mm
-    LIG_MID    = 0.62   # holgura central entre rib_int y rib_ext -> fusion solida +0.28 mm a 0.45 mm!
+    LIG_MID    = 0.58   # holgura central entre rib_int y rib_ext -> fusion solida +0.26/+0.32 mm (igual que F01/F03/F04!)
     LIG_LE     = 0.92   # blindaje 3D nariz curva de A06 (Z > 296 mm)
-    LIG_OUT_7  = 0.82   # ligamento en cara aerodinamica lisa -Y_bed de A07 (0 tunelado espiral)
+    LIG_OUT_7  = 0.75   # ligamento en cara aerodinamica lisa -Y_bed de A07 (suelda a 0.42 mm y 0 tunelado hasta 0.50 mm!)
+    A06_STOP_T = 0.54   # 0.54 * sqrt(2) = 0.76 mm horizontal en plano de corte 45 deg -> suelda 100 % a cara de pegado (antes 0.85 dejaba 0.36 mm aire!)
     A06_Z_RIB  = 3.85   # 0.25 mm exactos sobre el macho 3.60 mm de A02 (antes 4.20 mm)
     RAMP_DY_DZ = 1.20   # rampa 39.8 deg (0.24 mm/capa) -> ambas mitades llegan a la vez en V cerrada!
 
@@ -133,8 +134,83 @@ def run(_context=""):
     occ_a06  = [c for c in occ_02a.childOccurrences if c.component.name.startswith('A06.')][0]
     occ_a07  = [c for c in occ_02a.childOccurrences if c.component.name.startswith('A07.')][0]
 
-    occ_wl = [o for o in root.occurrences if o.component.name == 'Winglet izq v2'][0]
-    M_wl   = tm.copy(occ_wl.component.bRepBodies.itemByName('Winglet izq v2 macizo'))
+    # Localizar maestro M_wl (Winglet izq v2 -> Ala v3 maestra -> reconstruir exacto desde NURBS de A06+A07 y guardar en Ala v3 maestra)
+    m_wl_src = None
+    for o in root.occurrences:
+        if o.component.name == 'Winglet izq v2':
+            m_wl_src = o.component.bRepBodies.itemByName('Winglet izq v2 macizo')
+            if m_wl_src: break
+    if m_wl_src is None:
+        occ_ma = [o for o in root.occurrences if o.name.startswith('Ala v3 maestra')][0]
+        m_wl_src = occ_ma.component.bRepBodies.itemByName('Winglet izq v2 macizo')
+    if m_wl_src is None:
+        print("0. Reconstruyendo maestro 'Winglet izq v2 macizo' exacto desde NURBS de A06+A07...")
+        b6_cur = [b for b in occ_a06.component.bRepBodies if b.boundingBox.minPoint.x*10 < 0][0]
+        b7_cur = [b for b in occ_a07.component.bRepBodies if b.boundingBox.minPoint.x*10 < 0][0]
+        f6_n = [f for f in b6_cur.faces if f.geometry.objectType.endswith('NurbsSurface') and f.area > 50.0][0]
+        p6_rng = f6_n.geometry.evaluator.parametricRange()
+        fs7_n = [f for f in b7_cur.faces if f.geometry.objectType.endswith('NurbsSurface') and f.area > 5.0]
+        patches7 = [(f.geometry.evaluator, f.geometry.evaluator.parametricRange()) for f in fs7_n]
+        tip_pl = [f for f in b7_cur.faces if f.geometry.objectType.endswith('Plane') and f.geometry.normal.y > 0.95 and f.area > 1.0][0]
+        y_tip_mm = tip_pl.geometry.origin.y * 10.0
+        def _eval_uv(u, v):
+            if v <= p6_rng.maxPoint.y + 1e-5:
+                ok, p = f6_n.geometry.evaluator.getPointAtParameter(adsk.core.Point2D.create(u, min(v, p6_rng.maxPoint.y)))
+                if ok: return (p.x, p.y, p.z)
+            ev, r = max(patches7, key=lambda x: min(u-x[1].minPoint.x, x[1].maxPoint.x-u, v-x[1].minPoint.y, x[1].maxPoint.y-v))
+            _, p = ev.getPointAtParameter(adsk.core.Point2D.create(max(r.minPoint.x, min(r.maxPoint.x, u)), max(r.minPoint.y, min(r.maxPoint.y, v))))
+            return (p.x, p.y, p.z)
+        N_H = 28
+        u_lo = [0.5 * 0.5 * (1.0 - math.cos(math.pi * i / N_H)) for i in range(N_H + 1)]
+        u_hi = [0.5 + 0.5 * 0.5 * (1.0 - math.cos(math.pi * i / N_H)) for i in range(N_H + 1)]
+        vs_m = [0.000, 0.045, 0.090, 0.135, 0.180, 0.225, 0.270, 0.317, 0.365, 0.420, 0.500, 0.600, 0.700, 0.800, 0.870, 0.970]
+        for o in list(root.occurrences):
+            if o.component.name == 'TEMP_WLR_MWL': o.deleteMe()
+        to_m = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        to_m.component.name = 'TEMP_WLR_MWL'
+        tcm = to_m.component
+        li_m = tcm.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        for v in vs_m:
+            def _gp(u):
+                if v <= 0.875: return _eval_uv(u, v)
+                t_ex = (v - 0.75) / (0.85 - 0.75)
+                p1 = _eval_uv(u, 0.75); p2 = _eval_uv(u, 0.85)
+                return tuple(p1[i] + t_ex*(p2[i] - p1[i]) for i in range(3))
+            pts_lo = [_gp(u) for u in u_lo]
+            pts_hi = [_gp(u) for u in u_hi]
+            sk3 = tcm.sketches.add(tcm.xYConstructionPlane)
+            sp1 = sk3.sketchPoints.add(adsk.core.Point3D.create(*pts_lo[0]))
+            sp2 = sk3.sketchPoints.add(adsk.core.Point3D.create(*pts_lo[-1]))
+            sp3 = sk3.sketchPoints.add(adsk.core.Point3D.create(*pts_lo[N_H // 2]))
+            pi = tcm.constructionPlanes.createInput(); pi.setByThreePoints(sp1, sp2, sp3)
+            pl = tcm.constructionPlanes.add(pi)
+            sk = tcm.sketches.add(pl); sk.isComputeDeferred = True
+            def _to2d(q):
+                p2 = sk.modelToSketchSpace(adsk.core.Point3D.create(*q))
+                return adsk.core.Point3D.create(p2.x, p2.y, 0.0)
+            c1 = adsk.core.ObjectCollection.create()
+            for q in pts_lo: c1.add(_to2d(q))
+            s1 = sk.sketchCurves.sketchFittedSplines.add(c1)
+            c2 = adsk.core.ObjectCollection.create()
+            c2.add(s1.endSketchPoint)
+            for q in pts_hi[1:-1]: c2.add(_to2d(q))
+            c2.add(s1.startSketchPoint)
+            sk.sketchCurves.sketchFittedSplines.add(c2)
+            sk.isComputeDeferred = False
+            best_pr = max([sk.profiles.item(k) for k in range(sk.profiles.count)], key=lambda pr: pr.areaProperties().area)
+            li_m.loftSections.add(best_pr)
+        tcm.features.loftFeatures.add(li_m)
+        m_wl_tmp = tm.copy(tcm.bRepBodies.item(0))
+        to_m.deleteMe()
+        bop(m_wl_tmp, box(-700.0, X0_WL, 180.0, y_tip_mm, 150.0, 400.0), INTER, "mwl_clip")
+        occ_ma = [o for o in root.occurrences if o.name.startswith('Ala v3 maestra')][0]
+        bf_m = occ_ma.component.features.baseFeatures.add(); bf_m.startEdit()
+        m_wl_src = occ_ma.component.bRepBodies.add(m_wl_tmp, bf_m)
+        m_wl_src.name = 'Winglet izq v2 macizo'
+        m_wl_src.isLightBulbOn = False
+        bf_m.finishEdit()
+        print(f"   Maestro reconstruido y guardado en 'Ala v3 maestra': faces={m_wl_src.faces.count}, vol={m_wl_src.volume:.3f} cm3")
+    M_wl = tm.copy(m_wl_src)
     b_a02_der = [b for b in occ_a02.component.bRepBodies if b.boundingBox.minPoint.x*10 < 0][0]
     b_a05_der = [b for b in occ_a05.component.bRepBodies if b.boundingBox.minPoint.x*10 < 0][0]
 
@@ -442,16 +518,16 @@ def run(_context=""):
 
     a06_der = tm.copy(a06_macizo)
     # Costilla trasera Z=211 desde Capa 1
-    sl_211 = make_straight_rib_a06(211.0, stop_t_lim=0.85)
+    sl_211 = make_straight_rib_a06(211.0, stop_t_lim=A06_STOP_T)
     if sl_211 and sl_211.volume > 1e-6:
         bop(a06_der, sl_211, DIFF, "rib6_211")
 
-    # 13 costillas ZIGZAG trianguladas en contrafase (Z=237..327 mm, paso=7.5, amp=3.35 -> nodos 0.80 mm, rellena toda la nariz!)
+    # 13 costillas ZIGZAG trianguladas en contrafase (Z=237..327 mm, paso=7.5, amp=3.41 -> nodos 0.68 mm CAD / 0.60 mm solido, soldadura firme!)
     ZZ6_ZS = [237.0 + 7.5 * i for i in range(13)]   # 237.0, 244.5, ..., 312.0, 319.5, 327.0
-    ZZ6_AMP, ZZ6_HP = 3.35, 10.5
+    ZZ6_AMP, ZZ6_HP = 3.41, 10.5
     n6_ok = 0
     for idx_z, zc in enumerate(ZZ6_ZS):
-        sl = make_zigzag_rib_a06(zc, ZZ6_AMP, ZZ6_HP, idx_z % 2, stop_t_lim=0.85)
+        sl = make_zigzag_rib_a06(zc, ZZ6_AMP, ZZ6_HP, idx_z % 2, stop_t_lim=A06_STOP_T)
         if sl and sl.volume > 1e-6:
             bop(a06_der, sl, DIFF, f"zz6_diff_{zc}")
             n6_ok += 1
@@ -488,7 +564,7 @@ def run(_context=""):
     bop(slit_c02_cyl, box(x_bed - c02_zb_cyl - 0.02, x_bed + 1.0, 205.0, 240.0, 223.5, 229.5), INTER, "slit_c02_x")
     bop(a06_der, slit_c02_cyl, DIFF, "diff_slit_c02")
 
-    rib_c02_up = make_straight_rib_a06(zw_c02, stop_t_lim=0.85)
+    rib_c02_up = make_straight_rib_a06(zw_c02, stop_t_lim=A06_STOP_T)
     bop(rib_c02_up, box(x_top_clean, x_bed - c02_zb_cyl + 0.05, 195.0, 260.0, zw_c02 - 1.0, zw_c02 + 1.0), INTER, "rib_c02_x")
     bop(a06_der, rib_c02_up, DIFF, "diff_rib_c02_up")
 
@@ -543,7 +619,7 @@ def run(_context=""):
             return rib
 
         RIBS_ZW7 = [204.0 + 10.0 * i for i in range(11)]
-        ZZ7_AMP, ZZ7_HP = 4.60, 13.0
+        ZZ7_AMP, ZZ7_HP = 4.66, 13.0
         a07_cost_bed = tm.copy(a07_bed)
         n7_ok = 0
         for idx_r, zw_r in enumerate(RIBS_ZW7):
