@@ -458,7 +458,7 @@ def run(_context: str):
         tm.booleanOperation(reg_panza, suelo_panza, INTER)
 
         for dx_p, ph in ((-24.8, 1), (-12.4, -1), (0.0, 1), (12.4, -1), (24.8, 1)):
-            s = zigzag_rib(XC + dx_p, 5.72, Z_F03_END + 0.5, C_HEMBRA_A2 - 0.5, 17.5, ph, 170.0, 206.0, RAJA)
+            s = zigzag_rib(XC + dx_p, 5.86, Z_F03_END + 0.5, C_HEMBRA_A2 - 0.5, 17.5, ph, 170.0, 206.0, RAJA)
             tm.booleanOperation(s, tm.copy(reg_panza), INTER)
             if s.volume > 0.002:
                 tm.booleanOperation(a3_base, s, DIFF)
@@ -480,32 +480,32 @@ def run(_context: str):
         reg_toc_l = box(X_RAIZ_IZQ + 8.0, -1.5, 175.0, 265.0, C_HEMBRA_A2, Z_F03_END + 0.5)
         tm.booleanOperation(reg_toc_l, techo_ext, INTER)
 
-        # 5 costillas zigzag trianguladas (amp=4.30, paso=9.60): picos soldados a 0.76-0.84 mm contra -58.3, entre si y contra -9.5!
+        # 5 costillas zigzag trianguladas (amp=4.46, paso=9.60 -> nodos soldados a 0.60 mm entre si y contra -58.22 / -9.58!)
         for xr_t, ph in ((-53.12, 1), (-43.52, -1), (-33.92, 1), (-24.32, -1), (-14.72, 1)):
-            s_t = zigzag_rib(xr_t, 4.30, Z_F03_END + 0.5, C_HEMBRA_A2 - 0.5, 17.5, ph, 175.0, 265.0, RAJA)
+            s_t = zigzag_rib(xr_t, 4.46, Z_F03_END + 0.5, C_HEMBRA_A2 - 0.5, 17.5, ph, 175.0, 265.0, RAJA)
             tm.booleanOperation(s_t, tm.copy(reg_toc_l), INTER)
             if s_t.volume > 0.002:
                 tm.booleanOperation(a3_base, s_t, DIFF)
                 tm.booleanOperation(a3_base, mirror_x(s_t), DIFF)
 
-        for x_st in (-9.5, -58.3):
+        for x_st in (-9.58, -58.22):
             s_st = box(x_st - RAJA/2.0, x_st + RAJA/2.0, 175.0, 265.0, C_HEMBRA_A2, Z_F03_END + 0.5)
             tm.booleanOperation(s_st, tm.copy(reg_toc_l), INTER)
             if s_st.volume > 0.002:
                 tm.booleanOperation(a3_base, s_st, DIFF)
                 tm.booleanOperation(a3_base, mirror_x(s_st), DIFF)
 
-        # Muro escalera junto a la bahia (X=-2.0) con 5 travesanos hacia la pared de bahia/rail (el de Y=201 suelda en T a s_ur!)
-        # y 2 travesanos hacia fuera (soldando en X=-9.5+LIG) -> cavidad interior 100% rigida y 0 paredes flojas!
+        # Muro escalera junto a la bahia (X=-2.0) con travesanos internos a LIG_INT=0.58 mm (+0.26 mm solape a 0.42, +0.32 mm a 0.45!)
+        LIG_INT = 0.58
         s_bay = box(-2.0 - RAJA/2.0, -2.0 + RAJA/2.0, 175.0, 265.0, C_HEMBRA_A2, Z_F03_END + 0.5)
         tm.booleanOperation(s_bay, tm.copy(reg_toc_l), INTER)
-        r_rail = box(-2.0, x_ur - LIG, 201.0 - RAJA/2.0, 201.0 + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
+        r_rail = box(-2.0, x_ur - LIG_INT, 201.0 - RAJA/2.0, 201.0 + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
         tm.booleanOperation(s_bay, r_rail, UNION)
         for y_rung in (207.5, 210.5, 222.0, 228.5):
-            r_in = box(-2.0, xw_min - LIG, y_rung - RAJA/2.0, y_rung + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
+            r_in = box(-2.0, xw_min - LIG_INT, y_rung - RAJA/2.0, y_rung + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
             tm.booleanOperation(s_bay, r_in, UNION)
         for y_out in (202.0, 228.5):
-            r_out = box(-9.5 + LIG, -2.0, y_out - RAJA/2.0, y_out + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
+            r_out = box(-9.58 + LIG_INT, -2.0, y_out - RAJA/2.0, y_out + RAJA/2.0, C_HEMBRA_A2, Z_F03_END + 0.5)
             tm.booleanOperation(r_out, tm.copy(reg_toc_l), INTER)
             if r_out.volume > 0.0005:
                 tm.booleanOperation(s_bay, r_out, UNION)
@@ -661,6 +661,9 @@ def run(_context: str):
             occ = parent_occ.component.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = comp_name
         comp = occ.component
+        for feat in reversed(list(comp.features)):
+            try: feat.deleteMe()
+            except Exception: pass
         for bf in list(comp.features.baseFeatures): bf.deleteMe()
         for b in list(comp.bRepBodies): b.deleteMe()
         bf = comp.features.baseFeatures.add()
@@ -684,7 +687,6 @@ def run(_context: str):
     b_fp10 = tm.copy(occ_fp10.component.bRepBodies.item(0))
     b_fp07 = tm.copy(occ_fp07.component.bRepBodies.item(0))
     b_fp11 = tm.copy(occ_fp11.component.bRepBodies.item(0))
-    b_fp12 = tm.copy(occ_fp12.component.bRepBodies.item(0))
     b_f05  = tm.copy(occ_f05.component.bRepBodies.item(0))
     chk_list = []
     if DO_FP20:

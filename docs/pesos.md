@@ -36,8 +36,8 @@
 | **FP13** | Tapa frontal aerodinámica cámara | PLA | 1 | 2,18 | 2,3 | Estimado |
 | **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,48 | 0,6 | Estimado |
 | **FP15** | Pestaña delantera rejilla | PLA | 1 | 0,18 | 0,2 | Estimado |
-| **FP16** | Bandeja Matek F405-Wing V2 aligerada (con clips) | PLA | 1 | 7,21 | 8,3 | Estimado |
-| **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 17,35 | 14,0 | Estimado |
+| **FP16** | Bandeja Matek F405-Wing V2 (tope `FP20` + clips + 2 lengüetas/tope `FP17`) | PLA | 1 | 8,25 | 9,2 | Estimado |
+| **FP17** | Bandeja batería (`121 mm`, tope directo con `FP16`) | PLA | 1 | 18,00 | 14,5 | Estimado |
 | **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 | Estimado |
 | **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 | Estimado |
 | **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | **PETG** | 1 | 9,30 | **9,9** | **Medido** |

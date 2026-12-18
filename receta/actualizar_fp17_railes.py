@@ -77,7 +77,7 @@ def build_battery_tray_rails(root, tm):
     Y_WALL = 214.10          # rebordes laterales de contencion bateria + tope delantero (6.5 mm sobre placa)
 
     Z0 = 480.0
-    Z1 = 598.0
+    Z1 = 601.0  # +3.0 mm adelante para hacer tope directo contra FP16 (Z=601.25) y abrazar sus 2 lenguetas traseras (Z=595.5..601.0)!
 
     # 1. Flat full-width deck spanning rail to rail
     tray = box_mm(tm, X_RAIL_L, X_RAIL_R, Y0, Y_DECK, Z0, Z1)
@@ -193,7 +193,7 @@ def run(_context: str):
                 def_bodies[k] = [b for b in leaf.component.bRepBodies]
 
     # Test real battery (77x40.5x34.5) & ESC (73x28x12) seated on the new rail tray (Y=207.65) against F05 tapa!
-    bat_test = box_mm(tm, 35.00 - 20.25, 35.00 + 20.25, 207.65, 207.65 + 34.50, 518.0, 595.0)
+    bat_test = box_mm(tm, 35.00 - 20.25, 35.00 + 20.25, 207.65, 207.65 + 34.50, 521.0, 598.0)
     esc_test = box_mm(tm, 58.10, 58.10 + 12.00, 207.65, 207.65 + 28.00, 500.0, 573.0)
 
     bb = b_fp17.boundingBox
@@ -238,47 +238,4 @@ def run(_context: str):
     fp_stl = os.path.join(OUT_01B, "FP17. Bandeja bateria (PLA).stl")
     dims, kb = export_bed_flat_y_to_z(root, des, tm, nb, fp_stl)
     print(f"EXPORTED FP17: {fp_stl} | {kb:.1f} KB | {dims}")
-
-    # Render updated bay view (save both to artifacts and docs/imagenes/04_bahia_electronica_bandejas.png!)
-    orig_vis = root.isOriginFolderLightBulbOn
-    root.isOriginFolderLightBulbOn = False
-    occ_02.isLightBulbOn = False
-    for k, occ in leaves.items():
-        if k.startswith(('F0', 'FP')):
-            vis = k in ('F02', 'F03', 'FP16', 'FP17', 'FP08')
-            occ.isLightBulbOn = vis
-            op = 0.42 if k in ('F02', 'F03') else 1.0
-            for b in occ.component.bRepBodies:
-                b.opacity = op
-
-    vp = app.activeViewport
-    cam = vp.camera
-    cam.isSmoothTransition = False
-    cam.cameraType = adsk.core.CameraTypes.PerspectiveCameraType
-    cam.eye = adsk.core.Point3D.create(cm(195.0), cm(405.0), cm(445.0))
-    cam.target = adsk.core.Point3D.create(cm(38.4), cm(212.0), cm(565.0))
-    cam.upVector = adsk.core.Vector3D.create(0, 1, 0)
-    cam.viewExtents = cm(215.0)
-    vp.camera = cam
-    vp.refresh()
-    vp.saveAsImageFile(os.path.join(ART_DIR, "fp17_railes_encaje.png"), 1280, 900)
-    vp.saveAsImageFile(os.path.join(DOC_IMG, "04_bahia_electronica_bandejas.png"), 1280, 900)
-
-    # Front cross-section view looking into F02+F03 from Z=440 showing the 5.1 mm cable/velcro tunnel underneath!
-    cam.eye = adsk.core.Point3D.create(cm(38.4), cm(215.0), cm(390.0))
-    cam.target = adsk.core.Point3D.create(cm(38.4), cm(210.0), cm(540.0))
-    cam.upVector = adsk.core.Vector3D.create(0, 1, 0)
-    cam.viewExtents = cm(95.0)
-    vp.camera = cam
-    vp.refresh()
-    vp.saveAsImageFile(os.path.join(ART_DIR, "fp17_railes_tunel_inferior.png"), 1280, 900)
-
-    # Restore everything visible & 100% opacity
-    occ_02.isLightBulbOn = True
-    for k, occ in leaves.items():
-        occ.isLightBulbOn = True
-        for b in occ.component.bRepBodies:
-            b.opacity = 1.0
-    root.isOriginFolderLightBulbOn = orig_vis
-    vp.refresh()
-    print("Renders y restauracion OK.")
+    print("COMPLETADO CON EXITO.")

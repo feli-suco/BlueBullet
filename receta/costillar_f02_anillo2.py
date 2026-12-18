@@ -13,7 +13,7 @@ def run(_context):
     c_hembra = 467.50                     # 6.0 mm de camisa hembra trasera limpia para la camisa machihembrada FP19 (Z=461.5..467.0)
     c2 = 555.0
     c2_macho = 560.5                      # 5.5 mm de cuello macho delantero (plano en cama Z_stl = 0)
-    z_ramp_start = c2 - 1.20              # rampa suave delantera de 1.20 mm por Loft (0.60 mm en 1.20 mm -> 26.6 deg, 0 voladizos!)
+    z_ramp_start = c2 - 0.40              # rampa limpia de 0.40 mm (2 capas x 0.30 mm/capa -> junta exterior 3x mas fina, 0.00 mm interferencia con F03!)
     MACHO_IN = 0.60
     RAJA = 0.08
     LIG = 0.76                            # panza -> +0.14 mm soldadura real en pared 0.45 mm
@@ -201,7 +201,7 @@ def run(_context):
     # Cuerpo principal Z = c1 .. z_ramp_start (d_off = 0.00), rampa suave en 4 escalones finos (0.15 mm c/u = 0.10 mm/capa!) y cuello macho Z = c2 .. c2_macho (d_off = 0.60)
     hb_main, xw_min, xw_max = build_bay_cut(0.0, c1 - 1.0, z_ramp_start + 0.02)
     tm.booleanOperation(a2_base, hb_main, DIFF)
-    N_RAMP = 4
+    N_RAMP = 2
     for i in range(N_RAMP):
         za = z_ramp_start + (c2 - z_ramp_start) * i / float(N_RAMP)
         zb = z_ramp_start + (c2 - z_ramp_start) * (i + 1) / float(N_RAMP) + 0.02
@@ -226,10 +226,9 @@ def run(_context):
     # Rampa limpia 45 deg al terminar en Z=461.5 (inicio hembra F01)
     tm.booleanOperation(reg_panza, semi((XC, 200.0, z_cost_min), (0.0, -K, -K)), DIFF)
 
-    # 5 costillas zigzag en contrafase (paso 12.4 mm, amp +-5.72 mm -> pared solida entre nodos 0.86 mm -> soldadura LW-PLA con 0 pinzamientos!)
-    # Los picos exteriores alcanzan XC +- 30.52 mm (a 0.98 mm de los railes X = XC +- 31.50 mm!)
+    # 5 costillas zigzag en contrafase (paso 12.4 mm, amp +-5.86 mm -> ligamento CAD 0.60 mm -> +0.24 mm a 0.42 / +0.30 mm a 0.45!)
     PANZA_STATIONS = [(-24.8, 1), (-12.4, -1), (0.0, 1), (12.4, -1), (24.8, 1)]
-    AMP_P = 5.72
+    AMP_P = 5.86
     HP_P = 16.5   # 6 medios ciclos en 99 mm -> angulo 35.0 deg (0.14 mm/capa!)
     n_panza = 0
     for dx_p, ph in PANZA_STATIONS:
@@ -262,18 +261,18 @@ def run(_context):
     # Limite lateral contra la pared vertical de la bahia (X=xw_min=+2.88) Y contra el escalon superior de la tapa (X=x_tapa0=+0.38 en Y>=234.0)!
     # Bisel empinado (2,1,0) desde (x_tapa0-LIG_T, y_escalon_tapa-LIG_T): sube 0.29 mm/capa y termina en X=-7.4 mm (3.2 mm libre del nodo X=-10.6 mm!)
     reg_mej = tm.copy(techo_ext)
-    guard_bahia = box(xw_min - LIG_T, XC, 140.0, 270.0, c1 - 1.0, c2_macho + 2.0)
-    tm.booleanOperation(guard_bahia, box(xw_min - MACHO_IN - LIG_T, XC, 140.0, 270.0, z_ramp_start, c2_macho + 2.0), UNION)
+    LIG_BAHIA = 0.62
+    guard_bahia = box(xw_min - LIG_BAHIA, XC, 140.0, 270.0, c1 - 1.0, c2_macho + 2.0)
+    tm.booleanOperation(guard_bahia, box(xw_min - MACHO_IN - LIG_BAHIA, XC, 140.0, 270.0, z_ramp_start, c2_macho + 2.0), UNION)
     g_can1 = semi((x_tapa0 - LIG_T, y_escalon_tapa - LIG_T, 500.0), (2.0, 1.0, 0.0))
     tm.booleanOperation(g_can1, box(-15.0, XC, y_escalon_tapa - LIG_T, 270.0, c1 - 1.0, c2_macho + 2.0), INTER)
     tm.booleanOperation(guard_bahia, g_can1, UNION)
     tm.booleanOperation(guard_bahia, box(x_tapa0 - MACHO_IN - LIG_T, XC, y_escalon_tapa - MACHO_IN - LIG_T, 270.0, z_ramp_start, c2_macho + 2.0), UNION)
     tm.booleanOperation(reg_mej, guard_bahia, DIFF)
 
-    # 5 costillas zigzag en contrafase en cada mejilla (paso 13.5 mm, amp +-6.26 mm -> pared solida entre nodos 0.88 mm -> soldadura LW-PLA, 0 pinzamientos!)
-    # Fase inicial = -1 en la costilla interior (-4.25): en Z=543, 508, 473 llega a +2.01 mm (0.87 mm de la pared bahia +2.88 -> SOLDADA!)
+    # 5 costillas zigzag en contrafase en cada mejilla (paso 13.5 mm, amp +-6.36 mm -> ligamento 0.70 mm -> 0.566 mm normal > 0.50 mm, 0 pinzamientos hasta 0.50 mm!)
     MEJ_STATIONS = [(-4.25, -1), (-17.75, 1), (-31.25, -1), (-44.75, 1), (-58.25, -1)]
-    AMP_M = 6.26
+    AMP_M = 6.36
     HP_M = 17.5   # angulo 35.9 deg (0.145 mm/capa!)
     n_tocon = 0
     for xc_m, ph in MEJ_STATIONS:

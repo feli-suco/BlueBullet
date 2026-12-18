@@ -221,13 +221,13 @@ def run(_context):
     tm.booleanOperation(reg_almas, reg_top_fp05, UNION)
 
     # 8+8 costillas ZIGZAG trianguladas delanteras (Z = 461.5 -> 403.0 mm, SIN rampas prematuras en el pasacables!)
-    # Paso 9.60 mm, amp = 4.30 mm -> picos soldados a ~0.80 mm entre si, rodeando tubo O8 y pasacables servo!
+    # Paso 9.60 mm, amp = 4.46 mm -> nodos soldados a 0.60 mm (+0.24 mm a 0.42 / +0.30 mm a 0.45), rodeando tubo O8 y pasacables servo!
     DX_FRONT = (24.0, 33.6, 43.2, 52.8, 62.4, 72.0, 81.6, 91.2)
     n_almas = 0
     for idx_f, dx in enumerate(DX_FRONT):
         xl = XC - dx
         ph = 1 if (idx_f % 2 == 0) else -1
-        al = zigzag_rib(xl, 4.30, Z_CAMA + 1.0, 403.0, 14.5, ph, 180.0, 260.0, RAJA)
+        al = zigzag_rib(xl, 4.46, Z_CAMA + 1.0, 403.0, 14.5, ph, 180.0, 260.0, RAJA)
         tm.booleanOperation(al, box(-57.5, XC - 18.0, 180.0, 260.0, 403.0, Z_CAMA + 1.0), INTER)
         tm.booleanOperation(al, tm.copy(reg_almas), INTER)
         if al.volume > 0.0005:
@@ -421,15 +421,16 @@ def run(_context):
     # Blindaje alrededor del extremo trasero del pasacables de servo (Z >= 399.8) para garantizar 0 rotura hacia cav!
     sv_guard_rear = box(X_RAIZ_IZQ - 2.0, X_RAIZ_DER + 2.0, Y_SV - r_sv - 0.90, Y_SV + r_sv + 0.90, 399.8, 405.0)
 
-    reg_tras_bot = box(X_RAIZ_IZQ + 1.2, XC - 22.4, 180.0, Y_MID_T - LIG_T / 2.0, 335.0, 401.5)
+    LIG_MID_T = 0.58  # soldadura punta-a-punta techo<->panza en Y_MID_T (+0.26 mm a 0.42 / +0.32 mm a 0.45!)
+    reg_tras_bot = box(X_RAIZ_IZQ + 1.2, XC - 22.4, 180.0, Y_MID_T - LIG_MID_T / 2.0, 335.0, 401.5)
     tm.booleanOperation(reg_tras_bot, techo_tras, INTER)
     tm.booleanOperation(reg_tras_bot, tm.copy(sv_guard_rear), DIFF)
 
-    reg_tras_top = box(X_RAIZ_IZQ + 1.2, XC - 22.4, Y_MID_T + LIG_T / 2.0, 260.0, 335.0, 401.5)
+    reg_tras_top = box(X_RAIZ_IZQ + 1.2, XC - 22.4, Y_MID_T + LIG_MID_T / 2.0, 260.0, 335.0, 401.5)
     tm.booleanOperation(reg_tras_top, panza_tras, INTER)
     tm.booleanOperation(reg_tras_top, tm.copy(sv_guard_rear), DIFF)
 
-    # 8+8 zigzags triangulados (paso 9.40 mm, amp 4.22 mm -> picos soldados a ~0.80 mm!) + 1+1 costilla recta de punta (X=-63.0)
+    # 8+8 zigzags triangulados (paso 9.40 mm, amp 4.36 mm -> nodos soldados a 0.60 mm!) + 1+1 costilla recta de punta (X=-63.0)
     DX_REAR = (26.8, 36.2, 45.6, 55.0, 64.4, 73.8, 83.2, 92.6)
     n_tras = 0
     for idx_r, dx in enumerate(DX_REAR):
@@ -442,7 +443,7 @@ def run(_context):
         y_bot0 = pr_t.boundingBox.minPoint.y * 10.0
         y_top0 = pr_t.boundingBox.maxPoint.y * 10.0
 
-        sb = zigzag_rib(xl, 4.22, 401.8, 335.0, 14.5, ph, 180.0, Y_MID_T - LIG_T / 2.0, RAJA)
+        sb = zigzag_rib(xl, 4.36, 401.8, 335.0, 14.5, ph, 180.0, Y_MID_T - LIG_MID_T / 2.0, RAJA)
         tm.booleanOperation(sb, semi((xl, y_bot0 - 0.3, 401.5), (0.0, K, K)), DIFF)
         tm.booleanOperation(sb, tm.copy(reg_tras_bot), INTER)
         if sb.volume > 0.0005:
@@ -450,7 +451,7 @@ def run(_context):
             tm.booleanOperation(a1, mirror_x(sb), DIFF)
             n_tras += 2
 
-        st = zigzag_rib(xl, 4.22, 401.8, 335.0, 14.5, ph, Y_MID_T + LIG_T / 2.0, 260.0, RAJA)
+        st = zigzag_rib(xl, 4.36, 401.8, 335.0, 14.5, ph, Y_MID_T + LIG_MID_T / 2.0, 260.0, RAJA)
         tm.booleanOperation(st, semi((xl, y_top0 + 0.3, 401.5), (0.0, -K, K)), DIFF)
         tm.booleanOperation(st, tm.copy(reg_tras_top), INTER)
         if st.volume > 0.0005:
@@ -465,8 +466,8 @@ def run(_context):
         yb_tp = pr_tip.boundingBox.minPoint.y * 10.0
         yt_tp = pr_tip.boundingBox.maxPoint.y * 10.0
         for y0_tp, y1_tp, reg_tp, n_tp, y_ref in (
-            (180.0, Y_MID_T - LIG_T / 2.0, reg_tras_bot, (0.0,  K, K), yb_tp - 0.3),
-            (Y_MID_T + LIG_T / 2.0, 260.0, reg_tras_top, (0.0, -K, K), yt_tp + 0.3),
+            (180.0, Y_MID_T - LIG_MID_T / 2.0, reg_tras_bot, (0.0,  K, K), yb_tp - 0.3),
+            (Y_MID_T + LIG_MID_T / 2.0, 260.0, reg_tras_top, (0.0, -K, K), yt_tp + 0.3),
         ):
             stp = box(-63.0 - RAJA / 2.0, -63.0 + RAJA / 2.0, y0_tp, y1_tp, 335.0, 401.5)
             tm.booleanOperation(stp, semi((-63.0, y_ref, 401.5), n_tp), DIFF)

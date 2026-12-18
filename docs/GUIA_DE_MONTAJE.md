@@ -110,13 +110,13 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 
 1. **Pegar la bandeja de batería (`FP17`) apoyada sobre los dos raíles laterales**:
    - Introduce **`FP17`** deslizando desde delante por la boca de `F03` (antes de montar el anillo `FP20` y la Matek `FP16`), o ligeramente inclinada por la tapa, con el **tope delantero anti-impacto mirando hacia delante** (a `4 mm` de `FP16`).
-   - **Apoyo y pegado**: **`FP17`** asienta directamente sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** puenteando la junta `F02–F03`; pega con CA tanto el asiento inferior sobre ambos raíles como las dos pestañas laterales exteriores contra las paredes de la bahía.
+   - **Apoyo, autocentrado y pegado:** presenta primero **`FP16`** encajada en seco en `F03` (con sus topes delanteros apoyando contra `FP20`), desliza **`FP17`** apoyada sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** hasta que su cara delantera (`Z = 601,0`) **haga tope limpio contra los dos topes traseros de `FP16`** abrazando sus 2 lengüetas inferiores *(sin manchar `FP16` de CA!)* y pega `FP17` con CA sobre ambos raíles y contra las paredes de la bahía. Así queda todo autocentrando al milímetro.
    - **Túnel inferior de `5,1 mm`**: debajo de **`FP17`** queda un paso libre de `5,1 mm` de alto de lado a lado para pasar cómodamente las **2 cintas de velcro de 20 mm** por sus ranuras verticales y todos los cables del motor/ESC/GPS.
    - Añade una tira de velcro adhesivo o goma antideslizante encima para que la LiPo 4S no resbale. El **ESC de pie** (`12 × 28 mm`) encaja directamente sobre el carril izquierdo integrado de la propia bandeja (`12,4 mm` libres, con ventanas de refrigeración).
 2. **Montar la controladora en la bandeja Matek (`FP16`)**:
    - Fuera del avión, atornilla la **Matek F405-Wing V2** sobre las 4 torretas de **`FP16`** metiendo **4× tornillos M2 × 8–10 mm desde la cara inferior** (sus cabezas quedan totalmente embutidas en los avellanados cónicos).
    - Conecta servos, ESC, GPS y receptor (el receptor ELRS **GemX C3** se fija con doble cara encima de la Matek).
-   - **Anclaje sin herramientas**: sujeta **`FP16`** por los dos tiradores superiores plegados de sus brazos elásticos, apriétalos ligeramente hacia dentro, bájala recta por la abertura de la bahía hasta apoyar en el suelo de `F03` y suelta — **los dos dientes harán clic dentro de las muescas laterales de `F03` (`Y = 211,8..220,4`)**, bloqueándola en los 3 ejes. Para sacarla en el campo, basta con pinzar las dos pestañas hacia dentro y tirar hacia arriba.
+   - **Anclaje sin herramientas (3 puntos):** inclina ligeramente **`FP16`** para meter primero sus **2 lengüetas traseras (`5,5 mm`) por debajo del borde delantero de `FP17`**, aprieta los dos tiradores delanteros hacia dentro, bájala hasta apoyar en el suelo de `F03` y suelta — **los dos dientes harán clic dentro de las muescas laterales de `F03` (`Y = 211,8..220,4`)**, dejándola bloqueada delante y detrás sin juego vertical. Para sacarla, pinza los dos tiradores, levanta el morro ~15° y extrae hacia arriba.
 
 ---
 
