@@ -47,7 +47,7 @@ Todos los archivos definitivos se encuentran en **`STL_DEFINITIVO_v3/`**, ya **o
 | **FP05** | `FP05. Lengueta trasera tapa (PLA).stl` | PLA | 1 | `21,5 × 11,0 × 18,8` | 50 % | Tope trasero de `F05`, lengüeta engrosada a `3,25 mm` (`0,25 mm` de ajuste firme bajo `F01` + chaflán de entrada `45°`) |
 | **FP06** | `FP06. Caja guia pestillo tapa (PLA).stl` | PLA | 1 | `21,0 × 43,4 × 9,6` | 30 % | Aloja muelle `Ø4,5 × 20 mm` |
 | **FP07** | `FP07. Pestillo deslizante muelle O4.5 (PLA).stl` | PLA | 1 | `36,3 × 10,8 × 12,0` | 50 % | Orientado para máxima resistencia a cizalladura |
-| **FP10** | `FP10. Trineo FPV DJI O4 Pro unificado (PLA).stl` | PLA | 1 | `51,6 × 70,7 × 33,4` | 25 % | **Optimizado DJI O4 Air Unit Pro (`12,47 g` PLA, `0` soportes):** base prolongada hasta tope con `FP13` (`0,10 mm`) y `F03` atrás, laterales de cámara `+1,5 mm` (`+1,25 mm` libres frente a O4 Pro y `0 %` viñeteo en `155°` Ultra-Wide) |
+| **FP10** | `FP10. Trineo FPV DJI O4 Pro unificado (PLA).stl` | PLA | 1 | `52,2 × 70,7 × 33,4` | 25 % | **Optimizado DJI O4 Air Unit Pro (`~12,5 g`, `0` soportes):** ensanchado a `52,2 mm` para ajuste firme a presión en `FP21` (`0,08 mm/lado`) con chaflán guía `0,5 mm`, base hasta tope con `FP13` (`0,10 mm`) y laterales de cámara `+1,5 mm` (`0 %` viñeteo en `155°`) |
 | **FP11** | `FP11. Rejilla antenas DJI (PLA).stl` | PLA | 1 | `39,2 × 56,5 × 14,4` | 30 % | Ventilación superior DJI (atornilla atrás directo sobre la orejeta M2 integrada en `FP21`) |
 | **FP13** | `FP13. Tapa frontal aerodinamica camara (PLA).stl` | PLA | 1 | `62,0 × 36,6 × 7,3` | 30 % | Cara plana en cama |
 | **FP14A/B** | `FP14A / FP14B. Vaina antena DJI izq / der a 45 deg (PLA).stl` | PLA | 2 | `6,5 × 6,6 × 16,1` | 100 % | Usar Brim pequeño (piezas ligeras) |

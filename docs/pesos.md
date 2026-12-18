@@ -16,33 +16,33 @@
 | **F01** | Fuselaje Anillo 1 – Cola (costillado cruzado `8+8`, pozos M2 y pasacables GPS) | 1 | 26,92 m | 43,1 | OrcaSlicer |
 | **F02** | Fuselaje Anillo 2 – Centro | 1 | 22,04 m | 35,3 | OrcaSlicer |
 | **F03** | Fuselaje Anillo 3 – Delantero (cuello macho Capa 1, celosía completa) | 1 | 36,09 m | 57,7 | OrcaSlicer |
-| **F04** | Morro desmontable (monocasco 360° Capa 1, cuello macho, 0 huecos) | 1 | 12,52 m | 20,0 | OrcaSlicer |
+| **F04** | Morro desmontable (monocasco 360° Capa 1, cuello macho, 0 huecos) | 1 | 12,52 m | **21,3** | **Medido** |
 | **F05** | Tapa bahía superior | 1 | 11,39 m | 18,2 | OrcaSlicer |
-| | **Subtotal Fuselaje LW-PLA** | **5** | | **~175 g** | |
+| | **Subtotal Fuselaje LW-PLA** | **5** | | **~176 g** | |
 
 ---
 
 ## 2. Fuselaje — Piezas Auxiliares (`01B`: PETG, PLA y TPU)
 
-| ID | Pieza | Mat. | Cant. | Vol. total (cm³) | Peso est. (g) |
-|---|---|---|---:|---:|---:|
-| **FP01** | Bancada motor aligerada | PETG | 1 | 9,39 | 11,4 |
-| **FP02** | Placas raíz fuselaje (IZQ + DER) | PLA | 2 | 24,67 | 22,0 |
-| **FP05** | Lengüeta trasera tapa | PLA | 1 | 2,79 | 2,8 |
-| **FP06** | Caja guía pestillo tapa | PLA | 1 | 4,92 | 4,5 |
-| **FP07** | Pestillo deslizante muelle Ø4,5 | PLA | 1 | 1,83 | 2,0 |
-| **FP10** | Trineo FPV DJI O4 Pro unificado | PLA | 1 | 10,66 | 12,5 |
-| **FP11** | Rejilla antenas DJI | PLA | 1 | 1,73 | 1,8 |
-| **FP13** | Tapa frontal aerodinámica cámara | PLA | 1 | 2,18 | 2,3 |
-| **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,48 | 0,6 |
-| **FP15** | Pestaña delantera rejilla | PLA | 1 | 0,18 | 0,2 |
-| **FP16** | Bandeja Matek F405-Wing V2 aligerada (con clips) | PLA | 1 | 7,21 | 8,3 |
-| **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 17,35 | 14,0 |
-| **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 |
-| **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 |
-| **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | PLA | 1 | 9,30 | 10,3 |
-| **FP21** | Anillo unión morro `F04` (brida `6 mm` + collar + 4× M3 + orejeta M2 `FP11` integrada) | PLA | 1 | 20,52 | 18,6 |
-| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~118 g** |
+| ID | Pieza | Mat. | Cant. | Vol. total (cm³) | Peso (g) | Dato |
+|---|---|---|---:|---:|---:|---|
+| **FP01** | Bancada motor aligerada | PETG | 1 | 9,39 | 11,4 | Estimado |
+| **FP02** | Placas raíz fuselaje (IZQ + DER) | PLA | 2 | 24,67 | 22,0 | Estimado |
+| **FP05** | Lengüeta trasera tapa | PLA | 1 | 2,79 | 2,8 | Estimado |
+| **FP06** | Caja guía pestillo tapa | PLA | 1 | 4,92 | 4,5 | Estimado |
+| **FP07** | Pestillo deslizante muelle Ø4,5 | PLA | 1 | 1,83 | 2,0 | Estimado |
+| **FP10** | Trineo FPV DJI O4 Pro unificado | PLA | 1 | 10,66 | 12,5 | Estimado |
+| **FP11** | Rejilla antenas DJI | PLA | 1 | 1,73 | 1,8 | Estimado |
+| **FP13** | Tapa frontal aerodinámica cámara | PLA | 1 | 2,18 | 2,3 | Estimado |
+| **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,48 | 0,6 | Estimado |
+| **FP15** | Pestaña delantera rejilla | PLA | 1 | 0,18 | 0,2 | Estimado |
+| **FP16** | Bandeja Matek F405-Wing V2 aligerada (con clips) | PLA | 1 | 7,21 | 8,3 | Estimado |
+| **FP17** | Bandeja batería (5 aberturas) | PLA | 1 | 17,35 | 14,0 | Estimado |
+| **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 | Estimado |
+| **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 | Estimado |
+| **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | PLA | 1 | 9,30 | 10,3 | Estimado |
+| **FP21** | Anillo unión morro `F04` (brida `6 mm` + collar + 4× M3 + orejeta M2 `FP11` integrada) | **PETG** | 1 | 20,52 | **17,1** | **Medido** *(10 %, 3 par.)* |
+| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~117 g** | |
 
 *(Las antiguas `FP04`, `FP08`, `FP09` y `FP12` fueron sustituidas e integradas en los anillos `FP20` y `FP21`.)*
 
@@ -99,12 +99,12 @@
 
 | Bloque | Peso estimado (g) |
 |---|---:|
-| Estructura impresa LW-PLA (`01A` + `02A`) | ~422 |
-| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~158 |
-| **Total estructura impresa completa** | **~580 g** |
+| Estructura impresa LW-PLA (`01A` + `02A`) | ~424 |
+| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~157 |
+| **Total estructura impresa completa** | **~581 g** |
 | Electrónica + propulsión + carbono + tornillería (sin batería) | ~278 |
 | Batería LiPo 4S 1500 mAh | 183 |
-| **Peso total listo para volar (AUW)** | **~1.041 g** *(±30 g · ~1.005 g sin DJI O4 Pro)* |
+| **Peso total listo para volar (AUW)** | **~1.042 g** *(±30 g · ~1.006 g sin DJI O4 Pro)* |
 
 - **Incremento total de los refuerzos estructurales** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** respecto a la v3 inicial.
 - **Carga alar estimada** (sobre `22 dm²`): **`~47–48,5 g/dm²`** (`~15,5 oz/ft²`), excelente para un ala volante FPV rápida con propulsión 4S 2207.5.

@@ -61,6 +61,7 @@ def run(_context: str):
     occ_fp13, b_fp13 = get_body('FP13.')
     occ_fp11, b_fp11 = get_body('FP11.')
     occ_fp15, b_fp15 = get_body('FP15.')
+    occ_fp21, b_fp21 = get_body('FP21.')
 
     # Envolvente maestra del morro (para comprobar piel real 0.60 mm de F04!)
     occ_f = root.occurrences.itemByName('Fuselaje v3 maestro:1')
@@ -109,6 +110,19 @@ def run(_context: str):
 
     fp10_new = tm.copy(base_only)
     tm.booleanOperation(fp10_new, ext_tray, UNION)
+    # 4. Ensanchar aletas laterales de la base (51.60 -> 52.20 mm, X=[12.28, 64.48]) para ajuste firme a presion en FP21 (52.36 mm -> 0.08 mm/lado)!
+    wing_probe = tm.copy(base_only)
+    tm.booleanOperation(wing_probe, box(0.0, 15.0, 199.0, 204.0, 660.0, 720.0), INTER)
+    wb = wing_probe.boundingBox
+    z_w0, z_w1 = wb.minPoint.z * 10.0, wb.maxPoint.z * 10.0
+    print(f"  Aletas actuales: X_min={wb.minPoint.x*10:.2f}, Z=[{z_w0:.2f}, {z_w1:.2f}] -> ensanchando a X=[12.28, 64.48] (52.20 mm)")
+    wing_l = box(12.28, 13.50, Y_DECK_0, Y_DECK_1, z_w0, z_w1)
+    wing_r = box(2.0*XC - 13.50, 2.0*XC - 12.28, Y_DECK_0, Y_DECK_1, z_w0, z_w1)
+    # Chaflan guia delantero 0.50 mm a 45 deg para entrada suave a presion
+    tm.booleanOperation(wing_l, semi((12.78, 201.7, z_w1), (-K, 0.0, K)), DIFF)
+    tm.booleanOperation(wing_r, semi((2.0*XC - 12.78, 201.7, z_w1), (K, 0.0, K)), DIFF)
+    tm.booleanOperation(fp10_new, wing_l, UNION)
+    tm.booleanOperation(fp10_new, wing_r, UNION)
     tm.booleanOperation(fp10_new, walls_root, UNION)
     tm.booleanOperation(fp10_new, walls_root_r, UNION)
     tm.booleanOperation(fp10_new, walls, UNION)
@@ -122,11 +136,12 @@ def run(_context: str):
     print(f"  BBox: X=[{bb.minPoint.x*10:.2f},{bb.maxPoint.x*10:.2f}] Y=[{bb.minPoint.y*10:.2f},{bb.maxPoint.y*10:.2f}] Z=[{bb.minPoint.z*10:.2f},{bb.maxPoint.z*10:.2f}]")
 
     checks = [
-        ('FP10 vs FP13 (tope 0.10mm)', fp10_new, b_fp13),
-        ('FP10 vs F03 (tope trasero)', fp10_new, b_f03),
-        ('FP10 vs F04_belly_0.60mm',   fp10_new, f04_belly_shell),
-        ('FP10 vs FP11 (rejilla)',     fp10_new, b_fp11),
-        ('FP10 vs FP15 (pestana)',     fp10_new, b_fp15),
+        ('FP10 vs FP21 (ajuste 0.08mm)', fp10_new, b_fp21),
+        ('FP10 vs FP13 (tope 0.10mm)',   fp10_new, b_fp13),
+        ('FP10 vs F03 (tope trasero)',   fp10_new, b_f03),
+        ('FP10 vs F04_belly_0.60mm',     fp10_new, f04_belly_shell),
+        ('FP10 vs FP11 (rejilla)',       fp10_new, b_fp11),
+        ('FP10 vs FP15 (pestana)',       fp10_new, b_fp15),
     ]
     for lbl, ba, bb_ref in checks:
         v = vol_inter(ba, bb_ref)
