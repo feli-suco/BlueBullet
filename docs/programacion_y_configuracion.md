@@ -2,7 +2,7 @@
 
 # Blue Bullet v3: programación y configuración (INAV 8.0.1)
 
-Última actualización: **22/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).
+Última actualización: **27/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).
 
 ---
 
@@ -16,7 +16,7 @@
 | **GPS** | GEPRC GEP-M10-DQ (`UBLOX10`, `115200 baud`, GPS + Galileo + BeiDou + GLONASS, SBAS `AUTO`) |
 | **Receptor** | GEPRC ELRS GemX C3 (`CRSF`, 915 MHz + 2,4 GHz) |
 | **ESC y motor** | BLHeli 50 A (`STANDARD`, `motorstop_on_low = ON`, `throttle_idle = 5 %`) · Axisflying Bando 2207.5 1860 KV · Hélice `6×4` (*pusher*) |
-| **Vídeo FPV** | DJI O4 Air Unit Pro (prevista en `UART1` MSP DisplayPort, `osd_video_system = AUTO`) |
+| **Vídeo FPV** | DJI O4 Air Unit Pro + DJI Goggles Integra (`UART1` `MSP DisplayPort`, `osd_video_system = BFHDCOMPAT`, lienzo HD `53×20`) |
 | **Servos y mezcla** | 2× MG90S (`AP05` + `AP04`, relación 1:1) · `smix` ala volante `S1 = −50 Roll / +50 Pitch` (`Mid = 1550`), `S2 = +50 Roll / +50 Pitch` (`Mid = 1430`, invertido `-100`) |
 | **Emisora** | RadioMaster con EdgeTX |
 
@@ -27,7 +27,7 @@
 | Puerto | ID CLI | Función | Velocidad |
 |---|---|---|---|
 | **USB VCP** | `serial 20` | MSP (Configurador) | `115200` |
-| **UART1** | `serial 0` | MSP (reservado DJI O4 Pro / DisplayPort) | `115200` |
+| **UART1** | `serial 0` | `MSP DisplayPort` (`33554432` — DJI O4 Pro) | `115200` |
 | **UART2** | `serial 1` | Serial RX (`CRSF` ELRS) | `115200` |
 | **UART5** | `serial 4` | GPS (`UBLOX10`) | `115200` |
 
@@ -93,8 +93,20 @@
 
 ---
 
-## 7. Respaldo completo y restauración
+## 7. OSD HD `53×20` (DJI O4 Pro + Goggles Integra)
+
+Configurado en `UART1` (`serial 0 33554432 115200 115200 0 115200`), `osd_video_system = BFHDCOMPAT` y `osd_units = METRIC` (en las **Goggles Integra**: *Ajustes → Pantalla → Modo Lienzo = HD* y *OSD personalizado = Activado*). Todos los datos van pegados a los bordes dejando el centro limpio y respetando la barra nativa de DJI en la esquina inferior derecha:
+
+![Vista previa OSD HD 53x20](imagenes/osd_hd_53x20_preview.png)
+
+- **Arriba:** Satélites GPS (`SAT`), distancia a casa (`H`), flecha de retorno a casa (`OSD_HOME_DIR`) + rumbo (`°`), y calidad/potencia ELRS (`LQ %` + `dBm`).
+- **Laterales centro:** Velocidad GPS (`km/h`) y gas (`%`) a la izquierda; mira central (`OSD_CROSSHAIRS`); altitud (`m`) y variómetro (`m/s`) a la derecha.
+- **Abajo:** Amperios, `mAh`, voltaje por celda, voltaje total y modo de vuelo a la izquierda; mensajes/avisos en el centro inferior; distancia recorrida (`TRIP`) y tiempo de vuelo a la derecha (por encima de la barra DJI).
+
+---
+
+## 8. Respaldo completo y restauración
 
 - **Archivo de respaldo completo (`diff all`):** [inav_diff_all_v3.txt](inav_diff_all_v3.txt)
 - **Cómo restaurar en caso de flasheo:** en la pestaña **CLI** de INAV Configurator (`8.0.1`, target `MATEKF405SE`), cargar o pegar el contenido de `inav_diff_all_v3.txt` (incluye `batch start` y `save` al final).
-- **Pendiente tras primeros vuelos y montaje de DJI O4 Pro:** ajustar `osd_video_system = DJI_NATIVE` / layout OSD MSP DisplayPort en `UART1`, añadir microSD para *Blackbox* y registrar PIDs/trims definitivos tras el primer vuelo.
+- **Pendiente tras primeros vuelos:** añadir microSD para *Blackbox* y registrar PIDs/trims definitivos tras el vuelo inaugural.

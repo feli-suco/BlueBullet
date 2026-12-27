@@ -50,6 +50,7 @@ blackbox SERVOS
 # Receiver: Channel map
 
 # Ports
+serial 0 33554432 115200 115200 0 115200
 serial 4 2 115200 115200 0 115200
 serial 30 0 115200 115200 0 115200
 
@@ -78,6 +79,26 @@ aux 6 36 5 1875 2100
 #wp 0 invalid
 
 # OSD [osd_layout]
+osd_layout 0 0 0 0 H
+osd_layout 0 1 9 17 V
+osd_layout 0 2 25 9 V
+osd_layout 0 7 1 18 V
+osd_layout 0 9 1 10 V
+osd_layout 0 11 1 16 V
+osd_layout 0 12 9 16 V
+osd_layout 0 13 1 9 V
+osd_layout 0 14 1 0 V
+osd_layout 0 15 46 9 V
+osd_layout 0 22 25 0 V
+osd_layout 0 23 1 1 V
+osd_layout 0 24 27 0 V
+osd_layout 0 26 45 10 V
+osd_layout 0 28 46 17 V
+osd_layout 0 30 16 18 V
+osd_layout 0 32 1 17 V
+osd_layout 0 40 44 16 V
+osd_layout 0 109 45 1 V
+osd_layout 0 110 45 0 V
 
 # Programming: logic
 
@@ -92,9 +113,9 @@ set gyro_main_lpf_hz = 25
 set dynamic_gyro_notch_q = 250
 set dynamic_gyro_notch_min_hz = 30
 set gyro_zero_x = 2
-set gyro_zero_y = -2
-set gyro_zero_z = 3
-set ins_gravity_cmss =  973.959
+set gyro_zero_y = -1
+set gyro_zero_z = 1
+set ins_gravity_cmss =  973.759
 set gyro_adaptive_filter_min_hz = 20
 set acc_hardware = ICM42605
 set acczero_x = -2
@@ -140,6 +161,7 @@ set nav_fw_launch_spinup_time = 50
 set nav_fw_launch_min_time = 1000
 set nav_fw_launch_max_altitude = 5000
 set nav_fw_launch_climb_angle = 28
+set osd_video_system = BFHDCOMPAT
 set i2c_speed = 800KHZ
 set tz_automatic_dst = EU
 
@@ -277,4 +299,3 @@ battery_profile 1
 
 # save configuration
 save
-
