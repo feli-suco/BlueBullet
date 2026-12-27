@@ -53,10 +53,10 @@ Ideal maiden conditions: **light wind (`< 15 km/h`)**, always **launching direct
    - With `nav_fw_launch_idle_thr = 1000`, the motor **stays 100% stopped** waiting for the throw.
    - Raising throttle now ensures the motor doesn't cut out in mid-air when `NAV LAUNCH` exits.
 4. **Safe *pusher* grip:** hold the aircraft **underneath the forward fuselage (nose / bay area)**, keeping hand and forearm well ahead of the rear prop.
-5. **The throw:** give a **firm, straight, nearly level push (`10°–15°` nose up, never straight at the sky)** so INAV detects the launch immediately.
+5. **The throw:** give a **firm, straight, nearly level push (`10°–15°` nose up, never straight at the sky)** (`> 1.35 G`, sensitive `25 ms` detection tuned for palm launch).
 6. **Automatic launch sequence after release:**
    - **`0.0 → 0.5 s`:** the wing glides 3–4 m clear of your hand before the prop spins up (`nav_fw_launch_motor_delay = 500 ms`).
-   - **`0.5 → 1.0 s`:** motor spools to **`85%`** (`1850`) and climbs wings-level at **`18°`**; sticks are ignored for `1 s` to prevent accidental abort.
+   - **`0.5 → 1.0 s`:** motor spools to **`100%`** (`2000`, `spinup = 50 ms`) and climbs wings-level at **`28°`**; sticks are ignored for `1 s` to prevent accidental abort.
    - **`1.0 → 5.0 s`:** continues climbing automatically up to `5 s` (or `50 m`). Once at safe altitude (`25–40 m`), gently move roll/pitch to assume control in **`ANGLE`**.
    - **If you forget `SW1` ON in flight:** no problem; `NAV LAUNCH` triggers only once per arming cycle and **never re-triggers in mid-air**.
 
@@ -94,7 +94,7 @@ Ideal maiden conditions: **light wind (`< 15 km/h`)**, always **launching direct
 
 | Symptom in `MANUAL` / Flight | Most Likely Cause | Fix |
 |---|---|---|
-| **Nose drops on launch** | Weak/nose-down throw or insufficient *reflex* | Throw firmer at `10°–15°`, add `+1 mm` *reflex*, or raise `nav_fw_launch_climb_angle` to `20°` |
+| **Nose drops on launch** | Nose-down throw or insufficient *reflex* | Throw level at `10°–15°` or add `+1 mm` *reflex* |
 | **Dives when sticks released in `MANUAL`** | Slightly nose-heavy CG or low *reflex* | Raise both elevons `~1 mm` (or slide battery back `5 mm` if CG was `> 38.5 mm`) |
 | **Pitches up / twitchy in pitch** | Tail-heavy CG (`< 32.5 mm`) | **Slide battery forward `5–10 mm` on `FP17`** before the next flight |
 | **Fast wobble/oscillation in `ANGLE` under throttle** | `P` gain slightly too high | Lower `fw_p_pitch` / `fw_p_roll` from `15` to `11–12` in `control_profile 1` |

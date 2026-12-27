@@ -53,10 +53,10 @@ Condiciones ideales de estreno: **viento flojo (`< 15 km/h`)** y siempre **lanza
    - Con `nav_fw_launch_idle_thr = 1000`, el motor **seguirá 100 % parado** esperando el impulso.
    - Subir el gas ahora evita que el motor se apague en el aire cuando acabe `NAV LAUNCH`.
 4. **Agarre seguro (*pusher*):** sujeta el avión **por debajo del fuselaje, bien adelantado (zona del morro / bahía)**, manteniendo mano y antebrazo muy lejos de la cola.
-5. **Lanzamiento:** da un empujón **firme, recto y casi horizontal (`10°–15°` arriba, nunca hacia el cielo)** con decisión (`> 1,9 G` para que INAV detecte el lanzamiento al instante).
+5. **Lanzamiento:** da un empujón **firme, recto y casi horizontal (`10°–15°` arriba, nunca hacia el cielo)** (`> 1,35 G`, disparo sensible en `25 ms` para lanzamiento con palma).
 6. **Secuencia automática tras soltarlo:**
    - **`0,0 → 0,5 s`:** el avión planea ya 3–4 m delante de tu mano antes de arrancar la hélice (`nav_fw_launch_motor_delay = 500 ms`).
-   - **`0,5 → 1,0 s`:** el motor entra al **`85 %`** (`1850`) y trepa solo nivelado a **`18°`**; los sticks se ignoran `1 s` para evitar abortos accidentales.
+   - **`0,5 → 1,0 s`:** el motor entra al **`100 %`** (`2000`, `spinup = 50 ms`) y trepa solo nivelado a **`28°`**; los sticks se ignoran `1 s` para evitar abortos accidentales.
    - **`1,0 → 5,0 s`:** sigue trepando solo hasta los `5 s` (o `50 m`). En cuanto esté a altura segura (`25–40 m`), mueve suavemente alabeo/cabeceo para tomar el control en **`ANGLE`**.
    - **Si olvidas quitar `SW1` en vuelo:** no pasa nada; `NAV LAUNCH` solo actúa una vez por armado y **nunca se reactiva en el aire** mientras no desarmes.
 
@@ -94,7 +94,7 @@ Condiciones ideales de estreno: **viento flojo (`< 15 km/h`)** y siempre **lanza
 
 | Síntoma en `MANUAL` / vuelo | Causa más probable | Solución |
 |---|---|---|
-| **Hunde el morro al lanzar** | Lanzamiento flojo/muy picado o poco *reflex* | Lanzar más firme a `10°–15°`, subir *reflex* `+1 mm` o subir `nav_fw_launch_climb_angle` a `20°` |
+| **Hunde el morro al lanzar** | Lanzamiento muy picado o poco *reflex* | Lanzar recto a `10°–15°` o subir *reflex* `+1 mm` |
 | **Pica al soltar sticks en `MANUAL`** | CG algo adelantado o falta *reflex* | Subir ambos elevones `~1 mm` (o retrasar batería `5 mm` si el CG estaba `> 38,5 mm`) |
 | **Encabrita / muy nervioso en cabeceo** | CG retrasado (`< 32,5 mm`) | **Adelantar batería `5–10 mm` en `FP17`** antes del siguiente vuelo |
 | **Vibra/oscila rápido en `ANGLE` al acelerar** | Ganancia `P` un poco alta | Bajar `fw_p_pitch` / `fw_p_roll` de `15` a `11–12` en `control_profile 1` |

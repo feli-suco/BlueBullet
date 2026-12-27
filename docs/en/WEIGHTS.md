@@ -2,7 +2,7 @@
 
 # Blue Bullet v3 — Weight Table
 
-Last updated: **2026-12-18** (Reinforced final v3 release, calculated from the final STLs in `STL_DEFINITIVO_v3/` using OrcaSlicer `0.45 mm` spiral vase mode and PLA/PETG, with real scale-measured weights incorporated as parts are printed).
+Last updated: **2026-12-26** (Reinforced final v3 release, calculated from the final STLs in `STL_DEFINITIVO_v3/` using OrcaSlicer `0.45 mm` spiral vase mode and PLA/PETG, with real scale-measured weights incorporated as parts are printed).
 
 > **How to read the weight estimates:**
 > - **LW-PLA (`0.45 mm` spiral vase, `55%` flow)**: real physical scale weight for eSUN ePLA-LW (`1.60 g/m` nominal toolpath length, matching `1.15 g/cm³` density × `0.55` flow in Anycubic Slicer Next / OrcaSlicer).
@@ -15,12 +15,12 @@ Last updated: **2026-12-18** (Reinforced final v3 release, calculated from the f
 
 | ID | Part | Qty | Filament Length (100%) | Weight (g) | Source |
 |---|---|---:|---:|---:|---|
-| **F01** | Fuselage Ring 1 – Tail (`8+8` cross zigzag truss, M2 GPS wells & cable duct) | 1 | 26.92 m | 43.1 | OrcaSlicer |
-| **F02** | Fuselage Ring 2 – Center | 1 | 22.04 m | 35.3 | OrcaSlicer |
-| **F03** | Fuselage Ring 3 – Front (Layer-1 male neck, full-density lattice) | 1 | 36.09 m | 57.7 | OrcaSlicer |
+| **F01** | Fuselage Ring 1 – Tail (`8+8` cross zigzag truss, M2 GPS wells & cable duct) | 1 | 26.92 m | **45.2** | **Measured** |
+| **F02** | Fuselage Ring 2 – Center | 1 | 22.04 m | **36.8** | **Measured** |
+| **F03** | Fuselage Ring 3 – Front (Layer-1 male neck, full-density lattice) | 1 | 36.09 m | **61.6** | **Measured** |
 | **F04** | Detachable Nose (Layer-1 360° monocoque, male neck, zero holes) | 1 | 12.52 m | **21.3** | **Measured** |
 | **F05** | Upper Bay Canopy | 1 | 11.39 m | 18.2 | OrcaSlicer |
-| | **Fuselage LW-PLA Subtotal** | **5** | | **~176 g** | |
+| | **Fuselage LW-PLA Subtotal** | **5** | | **~183 g** | |
 
 ---
 
@@ -54,13 +54,13 @@ Last updated: **2026-12-18** (Reinforced final v3 release, calculated from the f
 
 | ID | Part | Qty | Fil. each (100%) | Est. Pair Weight (g) | Source |
 |---|---|---:|---:|---:|---|
-| **A01** | Wing Root Section (L + R, `±45°` `20 mm` pitch geodesic ribs) | 2 | 43.60 m | 139.5 | OrcaSlicer |
-| **A02** | Wing Tip Section (L + R, `±45°` `20 mm` pitch ribs to tip) | 2 | 22.49 m | 72.0 | OrcaSlicer |
+| **A01** | Wing Root Section (L + R, `±45°` `20 mm` pitch geodesic ribs) | 2 | 43.60 m | **147.2** *(73.6 ea.)* | **Measured** |
+| **A02** | Wing Tip Section (L + R, `±45°` `20 mm` pitch ribs to tip) | 2 | 22.49 m | **75.0** *(37.5 ea.)* | **Measured** |
 | **A04** | Inner Elevon Half A (L + R) | 2 | 1.91 m | 6.1 | OrcaSlicer |
 | **A05** | Outer Elevon Half B (L + R) | 2 | 1.75 m | 5.6 | OrcaSlicer |
-| **A06** | Winglet Root Half (L + R, 15 zigzag ribs, no carbon pins) | 2 | 3.13 m | 10.0 | OrcaSlicer |
-| **A07** | Winglet Tip Half (L + R, 11 zigzag ribs, no carbon pins) | 2 | 4.60 m | 14.7 | OrcaSlicer |
-| | **Wings LW-PLA Subtotal** | **12** | | **~248 g** | |
+| **A06** | Winglet Root Half (L + R, 15 zigzag ribs, no carbon pins) | 2 | 3.13 m | **11.0** *(5.5 ea.)* | **Measured** |
+| **A07** | Winglet Tip Half (L + R, 11 zigzag ribs, no carbon pins) | 2 | 4.60 m | **16.0** *(8.0 ea.)* | **Measured** |
+| | **Wings LW-PLA Subtotal** | **12** | | **~261 g** | |
 
 ---
 
@@ -101,12 +101,12 @@ Last updated: **2026-12-18** (Reinforced final v3 release, calculated from the f
 
 | Block | Est. Weight (g) |
 |---|---:|
-| Printed LW-PLA Airframe (`01A` + `02A`) | ~424 |
+| Printed LW-PLA Airframe (`01A` + `02A`) | ~444 |
 | Printed PLA / PETG / TPU Auxiliaries (`01B` + `02B`) | ~156 |
-| **Total Printed Airframe** | **~580 g** |
+| **Total Printed Airframe** | **~600 g** |
 | Electronics + propulsion + carbon + hardware (no battery) | ~278 |
 | 4S 1500 mAh LiPo Battery | 183 |
-| **All-Up Weight (AUW)** | **~1,041 g** *(±30 g · ~1,005 g without DJI O4 Pro)* |
+| **All-Up Weight (AUW)** | **~1,061 g** *(±30 g · ~1,025 g without DJI O4 Pro)* |
 
 - **Total weight delta from all structural reinforcements** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** over initial v3.
 - **Estimated wing loading** (on `22 dm²`): **`~47–48.5 g/dm²`** (`~15.5 oz/ft²`), ideal for a fast 4S 2207.5 FPV flying wing.

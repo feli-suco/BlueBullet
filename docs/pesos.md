@@ -2,7 +2,7 @@
 
 # Blue Bullet v3 — Tabla de Pesos
 
-Última actualización: **18/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA/PETG, con pesos reales medidos en báscula incorporados).
+Última actualización: **26/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA/PETG, con pesos reales medidos en báscula incorporados).
 
 > **Cómo interpretar los pesos estimados:**
 > - **LW-PLA (modo espiral `0,45 mm`, flujo `55 %`)**: peso real físico en báscula para eSUN ePLA-LW (`1,60 g/m` de trayectoria a flujo nominal, equivalente a `55 %` de filamento sin espumar a `1,21 g/cm³`).
@@ -15,12 +15,12 @@
 
 | ID | Pieza | Cant. | Longitud fil. (100 %) | Peso est. real (g) | Dato |
 |---|---|---:|---:|---:|---|
-| **F01** | Fuselaje Anillo 1 – Cola (costillado cruzado `8+8`, pozos M2 y pasacables GPS) | 1 | 26,92 m | 43,1 | OrcaSlicer |
-| **F02** | Fuselaje Anillo 2 – Centro | 1 | 22,04 m | 35,3 | OrcaSlicer |
-| **F03** | Fuselaje Anillo 3 – Delantero (cuello macho Capa 1, celosía completa) | 1 | 36,09 m | 57,7 | OrcaSlicer |
+| **F01** | Fuselaje Anillo 1 – Cola (costillado cruzado `8+8`, pozos M2 y pasacables GPS) | 1 | 26,92 m | **45,2** | **Medido** |
+| **F02** | Fuselaje Anillo 2 – Centro | 1 | 22,04 m | **36,8** | **Medido** |
+| **F03** | Fuselaje Anillo 3 – Delantero (cuello macho Capa 1, celosía completa) | 1 | 36,09 m | **61,6** | **Medido** |
 | **F04** | Morro desmontable (monocasco 360° Capa 1, cuello macho, 0 huecos) | 1 | 12,52 m | **21,3** | **Medido** |
 | **F05** | Tapa bahía superior | 1 | 11,39 m | 18,2 | OrcaSlicer |
-| | **Subtotal Fuselaje LW-PLA** | **5** | | **~176 g** | |
+| | **Subtotal Fuselaje LW-PLA** | **5** | | **~183 g** | |
 
 ---
 
@@ -54,13 +54,13 @@
 
 | ID | Pieza | Cant. | Fil. c/u (100 %) | Peso est. par (g) | Dato |
 |---|---|---:|---:|---:|---|
-| **A01** | Ala tramo raíz (IZQ + DER, costillado `±45°` paso `20 mm`) | 2 | 43,60 m | 139,5 | OrcaSlicer |
-| **A02** | Ala tramo punta (IZQ + DER, costillado `±45°` paso `20 mm` hasta punta) | 2 | 22,49 m | 72,0 | OrcaSlicer |
+| **A01** | Ala tramo raíz (IZQ + DER, costillado `±45°` paso `20 mm`) | 2 | 43,60 m | **147,2** *(73,6 c/u)* | **Medido** |
+| **A02** | Ala tramo punta (IZQ + DER, costillado `±45°` paso `20 mm` hasta punta) | 2 | 22,49 m | **75,0** *(37,5 c/u)* | **Medido** |
 | **A04** | Elevón mitad A interior (IZQ + DER) | 2 | 1,91 m | 6,1 | OrcaSlicer |
 | **A05** | Elevón mitad B exterior (IZQ + DER) | 2 | 1,75 m | 5,6 | OrcaSlicer |
-| **A06** | Winglet mitad raíz (IZQ + DER, 15 costillas zigzag, sin pines carbono) | 2 | 3,13 m | 10,0 | OrcaSlicer |
-| **A07** | Winglet mitad punta (IZQ + DER, 11 costillas zigzag, sin pines carbono) | 2 | 4,60 m | 14,7 | OrcaSlicer |
-| | **Subtotal Alas LW-PLA** | **12** | | **~248 g** | |
+| **A06** | Winglet mitad raíz (IZQ + DER, 15 costillas zigzag, sin pines carbono) | 2 | 3,13 m | **11,0** *(5,5 c/u)* | **Medido** |
+| **A07** | Winglet mitad punta (IZQ + DER, 11 costillas zigzag, sin pines carbono) | 2 | 4,60 m | **16,0** *(8,0 c/u)* | **Medido** |
+| | **Subtotal Alas LW-PLA** | **12** | | **~261 g** | |
 
 ---
 
@@ -101,12 +101,12 @@
 
 | Bloque | Peso estimado (g) |
 |---|---:|
-| Estructura impresa LW-PLA (`01A` + `02A`) | ~424 |
+| Estructura impresa LW-PLA (`01A` + `02A`) | ~444 |
 | Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~156 |
-| **Total estructura impresa completa** | **~580 g** |
+| **Total estructura impresa completa** | **~600 g** |
 | Electrónica + propulsión + carbono + tornillería (sin batería) | ~278 |
 | Batería LiPo 4S 1500 mAh | 183 |
-| **Peso total listo para volar (AUW)** | **~1.041 g** *(±30 g · ~1.005 g sin DJI O4 Pro)* |
+| **Peso total listo para volar (AUW)** | **~1.061 g** *(±30 g · ~1.025 g sin DJI O4 Pro)* |
 
 - **Incremento total de los refuerzos estructurales** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** respecto a la v3 inicial.
 - **Carga alar estimada** (sobre `22 dm²`): **`~47–48,5 g/dm²`** (`~15,5 oz/ft²`), excelente para un ala volante FPV rápida con propulsión 4S 2207.5.

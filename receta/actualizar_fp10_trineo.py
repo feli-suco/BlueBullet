@@ -61,6 +61,8 @@ def run(_context: str):
     occ_fp13, b_fp13 = get_body('FP13.')
     occ_fp11, b_fp11 = get_body('FP11.')
     occ_fp15, b_fp15 = get_body('FP15.')
+    occ_fp16, b_fp16 = get_body('FP16.')
+    occ_fp20, b_fp20 = get_body('FP20.')
     occ_fp21, b_fp21 = get_body('FP21.')
 
     # Envolvente maestra del morro (para comprobar piel real 0.60 mm de F04!)
@@ -123,6 +125,10 @@ def run(_context: str):
     tm.booleanOperation(wing_r, semi((2.0*XC - 12.78, 201.7, z_w1), (K, 0.0, K)), DIFF)
     tm.booleanOperation(fp10_new, wing_l, UNION)
     tm.booleanOperation(fp10_new, wing_r, UNION)
+    # 5. Prolongar la trasera de la base hasta Z = 662.70 mm (tope axial a 0.20 mm contra FP20 en Z=662.50,
+    #    triplicando ademas el apoyo en los carriles de FP21 de 1.8 mm a 5.8 mm!)
+    rear_ext = box(12.28, 2.0*XC - 12.28, Y_DECK_0, Y_DECK_1, 662.70, 667.20)
+    tm.booleanOperation(fp10_new, rear_ext, UNION)
     tm.booleanOperation(fp10_new, walls_root, UNION)
     tm.booleanOperation(fp10_new, walls_root_r, UNION)
     tm.booleanOperation(fp10_new, walls, UNION)
@@ -137,7 +143,9 @@ def run(_context: str):
 
     checks = [
         ('FP10 vs FP21 (ajuste 0.08mm)', fp10_new, b_fp21),
+        ('FP10 vs FP20 (tope 0.20mm)',   fp10_new, b_fp20),
         ('FP10 vs FP13 (tope 0.10mm)',   fp10_new, b_fp13),
+        ('FP10 vs FP16 (Matek +3.0mm)',  fp10_new, b_fp16),
         ('FP10 vs F03 (tope trasero)',   fp10_new, b_f03),
         ('FP10 vs F04_belly_0.60mm',     fp10_new, f04_belly_shell),
         ('FP10 vs FP11 (rejilla)',       fp10_new, b_fp11),

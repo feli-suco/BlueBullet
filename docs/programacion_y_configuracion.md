@@ -2,7 +2,7 @@
 
 # Blue Bullet v3: programación y configuración (INAV 8.0.1)
 
-Última actualización: **08/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).
+Última actualización: **22/12/2026** — Sincronizado con el volcado real `diff all` de la controladora montada en el avión ([inav_diff_all_v3.txt](inav_diff_all_v3.txt)).
 
 ---
 
@@ -55,8 +55,10 @@
 | `nav_overrides_motor_stop` | **`ALL_NAV`** | Permite a `RTH`, `POSHOLD` y `NAV LAUNCH` acelerar solos aunque el stick esté abajo |
 | `nav_fw_launch_idle_thr` | **`1000`** | Motor **100 % parado** en mano mientras espera el lanzamiento |
 | `nav_fw_launch_motor_delay` | **`500 ms`** | Retardo de `0,5 s` tras soltar el avión antes de acelerar (protege la mano) |
-| `nav_fw_launch_thr` | **`1850`** | `85 %` de gas automático en lanzamiento (`battery_profile 1`) |
-| `nav_fw_launch_climb_angle` | **`18°`** | Ángulo de trepada estabilizada |
+| `nav_fw_launch_spinup_time` | **`50 ms`** | Subida casi instantánea a gas máximo tras el retardo |
+| `nav_fw_launch_accel` / `detect_time` | **`1350` / `25 ms`** | Disparo sensible (`1,35 G`) adaptado a lanzamiento suave con la palma |
+| `nav_fw_launch_thr` | **`2000`** | **`100 %`** de gas automático en lanzamiento (`battery_profile 1/2/3`) |
+| `nav_fw_launch_climb_angle` | **`28°`** | Ángulo de trepada agresiva y estabilizada |
 | `nav_fw_launch_min_time` | **`1000 ms`** | Bloqueo `1 s` contra aborto accidental al volver la mano al stick |
 | `nav_fw_launch_timeout` | **`5000 ms`** | Duración máxima automática (`5 s` o `50 m` en `nav_fw_launch_max_altitude = 5000`) |
 | `nav_fw_launch_max_angle` | **`75°`** | Permite lanzar con inclinación sin bloquearse |
@@ -69,7 +71,7 @@
 1. **Esperar GPS Fix (`> 6` satélites)** (la emisora avisa con `gps_fixed`). *Si no hubiera GPS y quieres probar en visual, arma con bypass (**Yaw a la derecha + ARM**) y no uses `RTH`/`POSHOLD`.*
 2. **`AUX2` en `ANGLE`** + **`SW1` (`NAV LAUNCH`) en ON** + **gas abajo (`0 %`)**.
 3. **Armar (`AUX1`)** y **subir el stick de gas al `60–70 %`** (el motor sigue parado; así al acabar `NAV LAUNCH` no se corta el motor en el aire).
-4. **Lanzar contra el viento**, firme y casi horizontal (`10°–15°`), sujetando el fuselaje por delante lejos de la cola. A los `0,5 s` entra el motor al `85 %` y trepa recto a `18°`.
+4. **Lanzar contra el viento**, firme y casi horizontal (`10°–15°`), sujetando el fuselaje por delante lejos de la cola. A los `0,5 s` entra el motor al **`100 %`** y trepa recto a **`28°`**.
 5. Pasados `2–4 s` a altura segura, mover suavemente sticks para tomar el control en `ANGLE` y desactivar `SW1` cuando estés cómodo.
 
 ---

@@ -2,7 +2,7 @@
 
 # Blue Bullet v3: Programming & Configuration (INAV 8.0.1)
 
-Last updated: **2026-12-08** — Synced with the actual `diff all` dump from the flight controller installed in the aircraft ([inav_diff_all_v3.txt](../inav_diff_all_v3.txt)).
+Last updated: **2026-12-22** — Synced with the actual `diff all` dump from the flight controller installed in the aircraft ([inav_diff_all_v3.txt](../inav_diff_all_v3.txt)).
 
 ---
 
@@ -55,8 +55,10 @@ Last updated: **2026-12-08** — Synced with the actual `diff all` dump from the
 | `nav_overrides_motor_stop` | **`ALL_NAV`** | Lets `RTH`, `POSHOLD`, and `NAV LAUNCH` control throttle even if the stick is low |
 | `nav_fw_launch_idle_thr` | **`1000`** | Motor **100% stopped** in hand while waiting for the toss |
 | `nav_fw_launch_motor_delay` | **`500 ms`** | `0.5 s` delay after release before spinning up the prop (protects hand) |
-| `nav_fw_launch_thr` | **`1850`** | `85%` automatic launch throttle (`battery_profile 1`) |
-| `nav_fw_launch_climb_angle` | **`18°`** | Stabilized climb pitch angle |
+| `nav_fw_launch_spinup_time` | **`50 ms`** | Near-instant spool-up to full launch power after delay |
+| `nav_fw_launch_accel` / `detect_time` | **`1350` / `25 ms`** | Sensitive trigger (`1.35 G`) tuned for smooth palm-launch |
+| `nav_fw_launch_thr` | **`2000`** | **`100%`** automatic launch throttle (`battery_profile 1/2/3`) |
+| `nav_fw_launch_climb_angle` | **`28°`** | Aggressive stabilized climb pitch angle |
 | `nav_fw_launch_min_time` | **`1000 ms`** | `1 s` lockout preventing accidental abort while moving hand back to sticks |
 | `nav_fw_launch_timeout` | **`5000 ms`** | Maximum auto-climb duration (`5 s` or `50 m` via `nav_fw_launch_max_altitude = 5000`) |
 | `nav_fw_launch_max_angle` | **`75°`** | Allows angled throws without refusing launch |
@@ -69,7 +71,7 @@ Last updated: **2026-12-08** — Synced with the actual `diff all` dump from the
 1. **Wait for GPS Fix (`> 6` satellites)** (radio announces `gps_fixed`). *If testing LOS without GPS, arm with bypass (**full right Yaw + ARM**) and do not engage `RTH`/`POSHOLD`.*
 2. Set **`AUX2` to `ANGLE`** + **`SW1` (`NAV LAUNCH`) ON** + **throttle at `0%`**.
 3. **Arm (`AUX1`)** and **raise throttle stick to `60–70%`** (the motor remains stopped; this prevents the motor from shutting off in mid-air when `NAV LAUNCH` exits).
-4. **Launch into the wind**, firmly and nearly level (`10°–15°` nose up), gripping the forward fuselage well clear of the rear prop. After `0.5 s`, the motor spools up to `85%` and climbs straight at `18°`.
+4. **Launch into the wind**, firmly and nearly level (`10°–15°` nose up), gripping the forward fuselage well clear of the rear prop. After `0.5 s`, the motor spools up to **`100%`** and climbs straight at **`28°`**.
 5. After `2–4 s` at safe altitude, gently move sticks to take over in `ANGLE`, and switch `SW1` off whenever convenient.
 
 ---
