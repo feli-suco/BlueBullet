@@ -2,7 +2,7 @@
 
 # Blue Bullet v3 — Weight Table
 
-Last updated: **2026-12-26** (Reinforced final v3 release, calculated from the final STLs in `STL_DEFINITIVO_v3/` using OrcaSlicer `0.45 mm` spiral vase mode and PLA/PETG, with real scale-measured weights incorporated as parts are printed).
+Last updated: **2026-12-28** (Reinforced final v3 release, updated with real scale-measured weights of the completed aircraft: **`917 g` dry without battery / `1,100 g` AUW with 4S 1500 mAh LiPo**).
 
 > **How to read the weight estimates:**
 > - **LW-PLA (`0.45 mm` spiral vase, `55%` flow)**: real physical scale weight for eSUN ePLA-LW (`1.60 g/m` nominal toolpath length, matching `1.15 g/cm³` density × `0.55` flow in Anycubic Slicer Next / OrcaSlicer).
@@ -39,12 +39,14 @@ Last updated: **2026-12-26** (Reinforced final v3 release, calculated from the f
 | **FP14** | 45° DJI Antenna Tubes (L + R) | PLA | 2 | 0.48 | 0.6 | Estimated |
 | **FP15** | Front Vent Retaining Clip | PLA | 1 | 0.18 | 0.2 | Estimated |
 | **FP16** | Matek F405-Wing V2 Tray (`FP20` stops + clips + dual `FP17` tongues/stops) | PLA | 1 | 8.25 | 9.2 | Estimated |
-| **FP17** | Battery Tray (`121 mm`, direct butt-stop to `FP16`) | PLA | 1 | 18.00 | 14.5 | Estimated |
+| **FP17** | Battery Tray (`121 mm`, 4× recessed pockets for `FP22` clips, glue-free) | PLA | 1 | 18.37 | 14.8 | Estimated |
 | **FP18** | GEP-M10-DQ GPS Cradle (M2) | TPU | 1 | 1.60 | 2.0 | Estimated |
 | **FP19** | `F01–F02` Interlocking U-Sleeve | PLA | 1 | 4.11 | 4.7 | Estimated |
 | **FP20** | `F03` Nose Mating Ring (outer collar + 4× M3 + `FP07` slot) | **PETG** | 1 | 9.30 | **9.9** | **Measured** |
 | **FP21** | `F04` Nose Mating Ring (`6 mm` flange + collar + 4× M3 + integrated M2 `FP11` lug) | **PETG** | 1 | 20.52 | **17.1** | **Measured** *(10%, 3 walls)* |
-| | **Fuselage Auxiliaries Subtotal** | | **18** | **118.92** | **~116 g** | |
+| **FP22** | Battery Tray Retaining Clips (press-fit upper rail + `FP17` recessed pockets) | **PETG** | 4 | 3.50 | 4.4 | Estimated *(1.1 g ea.)* |
+| **FP23** | External ELRS Antenna Clips (`Ø 2.2 mm`, snap-in C-clip) | **PETG** | 4 | 0.53 | 0.7 | Estimated *(0.17 g ea.)* |
+| | **Fuselage Auxiliaries Subtotal** | | **26** | **123.32** | **~121 g** | |
 
 *(Legacy `FP04`, `FP08`, `FP09`, and `FP12` were replaced and integrated into rings `FP20` and `FP21`.)*
 
@@ -97,17 +99,17 @@ Last updated: **2026-12-26** (Reinforced final v3 release, calculated from the f
 
 ---
 
-## 6. Total All-Up Weight (AUW) Summary
+## 6. Total All-Up Weight (Real Measured AUW)
 
-| Block | Est. Weight (g) |
-|---|---:|
-| Printed LW-PLA Airframe (`01A` + `02A`) | ~444 |
-| Printed PLA / PETG / TPU Auxiliaries (`01B` + `02B`) | ~156 |
-| **Total Printed Airframe** | **~600 g** |
-| Electronics + propulsion + carbon + hardware (no battery) | ~278 |
-| 4S 1500 mAh LiPo Battery | 183 |
-| **All-Up Weight (AUW)** | **~1,061 g** *(±30 g · ~1,025 g without DJI O4 Pro)* |
+| Block | Weight (g) | Source |
+|---|---:|---|
+| Printed LW-PLA Airframe (`01A` + `02A`) | ~444 | Mostly measured |
+| Printed PLA / PETG / TPU Auxiliaries (`01B` + `02B`, incl. `FP22` & `FP23`) | ~161 | Partially measured |
+| Electronics, propulsion, carbon, hardware, CA & paint (no battery) | ~312 | Measured delta |
+| **Complete Finished Aircraft (no battery)** | **917 g** | **Scale-measured** |
+| 4S 1500 mAh LiPo Battery | **183 g** | **Scale-measured** |
+| **All-Up Weight (AUW)** | **1,100 g** | **Real measured** |
 
 - **Total weight delta from all structural reinforcements** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** over initial v3.
-- **Estimated wing loading** (on `22 dm²`): **`~47–48.5 g/dm²`** (`~15.5 oz/ft²`), ideal for a fast 4S 2207.5 FPV flying wing.
-- **Approximate airspeeds**: stall `~36–40 km/h`, cruise `~65–80 km/h`.
+- **Actual wing loading** (on `22 dm²`): **`50.0 g/dm²`** (`16.4 oz/ft²`), right in the sweet spot for a fast 4S 2207.5 FPV flying wing (`~1.1:1` thrust-to-weight ratio).
+- **Approximate airspeeds**: stall `~38–42 km/h`, cruise `~70–85 km/h`.

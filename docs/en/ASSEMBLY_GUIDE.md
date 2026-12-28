@@ -113,17 +113,20 @@ Before gluing anything, complete these 3 quick prep steps:
 
 ![Electronics bay interior with FP16 and FP17 trays](../imagenes/04_bahia_electronica_bandejas.png)
 
-1. **Glue the battery tray (`FP17`) onto the two lateral bay rails**:
-   - Insert **`FP17`** angled through the top bay opening (or slide it in from the front before gluing `FP20`), with the **front crash-stop wall facing forward** (`Z = 601.0 mm`).
-   - **Self-aligning jig & gluing:** dry-fit **`FP20`** (or have it already glued on `F03`) and snap **`FP16`** dry into `F03` (with its front stops resting against `FP20`). Slide **`FP17`** forward on the **two lateral bay rails of `F02+F03` (`Y = 205.0 mm`)** until its front face (`Z = 601.0`) **butts cleanly against the two rear stops of `FP16`**, clamping its 2 lower tongues *(do not get CA on `FP16`!)*, and glue `FP17` with CA to both rails and the bay walls. Everything self-indexes to the millimeter.
+1. **Install the battery tray (`FP17`) GLUE-FREE using the `4×` press-fit clips (`FP22`)**:
+   - Insert **`FP17`** angled through the top bay opening (or slide it in from the front before gluing `FP20`), with the **front crash-stop wall facing forward** (`Z = 601.0 mm`), until it rests flat across the **two lateral bay rails of `F02+F03` (`Y = 205.0 mm`)** spanning the full `70.2 mm` bay width.
+   - **Removable mechanical retention (`4× FP22`):** snap the **4× `FP22` PETG clips** flush against the `F02/F03` side walls (2 front, 2 rear): their lower foot seats **`1.2 mm` deep into the 4 solid recessed pockets of `FP17`** while the upper lip locks **press-fit against the `F03/F02` upper rail** — zero glue required and 100% removable for maintenance.
    - **`5.1 mm` lower cable tunnel**: underneath **`FP17`**, a full-width `5.1 mm` clearance channel lets you route the **2× 20 mm Velcro battery straps** through the vertical slots plus all motor/ESC/GPS wiring.
    - Add a strip of adhesive Velcro or non-slip pad on top so the 4S LiPo cannot slide. The **ESC mounted upright** (`12 × 28 mm`) fits directly into the integrated left-side rail of `FP17` (`12.4 mm` clearance, with cooling windows).
-2. **Mount the flight controller on the Matek tray (`FP16`)**:
+2. **Mount the flight controller on the Matek tray (`FP16`) & route external ELRS antennas (`4× FP23`)**:
    - Outside the aircraft, bolt the **Matek F405-Wing V2** onto the 4 standoffs of **`FP16`** using **4× M2 × 8–10 mm screws from underneath** (screw heads sit completely flush in the conical countersinks).
    - Plug in servos, ESC, GPS, and receiver (the **ELRS GemX C3** mounts with double-sided tape on top of the Matek).
-   - **Tool-free 3-point retention:** tilt **`FP16`** slightly to slide its **2 rear locking tongues (`5.5 mm`) underneath the front edge of `FP17`**, pinch the two front pull tabs inward, lower it flat onto the floor of `F03`, and release — **both teeth click into the lateral `F03` pockets (`Y = 211.8..220.4`)**, locking it front and rear with zero vertical play. To remove, pinch the two tabs, lift the front ~15°, and pull up and out.
+   - **External ELRS antenna mounting (`4× FP23`):** route both ELRS T-antennas outside the fuselage (e.g. onto the wings, well clear of the LiPo, carbon spar, and DJI O4 Pro) and snap each of the **4 dipole ends** into the **4× `FP23` C-clips** (`Ø 2.2 mm` bore, flat `10 × 6 mm` base glued with a drop of CA — antennas click in and out effortlessly).
+   - **Tool-free 3-point retention of `FP16`:** tilt **`FP16`** slightly to slide its **2 rear locking tongues (`5.5 mm`) underneath the front edge of `FP17`** (with a low `2.3 mm` positive stop clearing the Matek PCB), pinch the two front pull tabs inward, lower it flat onto the floor of `F03`, and release — **both teeth click into the lateral `F03` pockets (`Y = 211.8..220.4`)**, locking it front and rear with zero vertical play. To remove, pinch the two tabs, lift the front ~15°, and pull up and out.
 
 ![3-point interlocking detail: FP16 front positive stops against FP20 and dual rear tongues tucked under FP17](../imagenes/04b_detalle_lenguetas_fp16_fp17.png)
+
+![Glue-free battery tray retention with 4x FP22 clips and external ELRS antenna mounting with 4x FP23 clips](../imagenes/05b_clips_bateria_y_antena.png)
 
 ---
 

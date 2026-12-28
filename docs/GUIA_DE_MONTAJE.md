@@ -112,17 +112,20 @@ Antes de empezar a pegar, prepara estos 3 detalles rápidos:
 
 ![Interior de la bahía electrónica con bandejas FP16 y FP17](imagenes/04_bahia_electronica_bandejas.png)
 
-1. **Pegar la bandeja de batería (`FP17`) apoyada sobre los dos raíles laterales**:
-   - Introduce **`FP17`** inclinada por la abertura superior de la bahía (o deslizando desde delante antes de pegar `FP20`), con el **tope delantero anti-impacto mirando hacia delante** (`Z = 601,0 mm`).
-   - **Apoyo, autocentrado y pegado:** presenta primero **`FP20`** (en seco o ya pegado en `F03`) y **`FP16`** encajada en seco en `F03` (con sus topes delanteros apoyando contra `FP20`), desliza **`FP17`** apoyada sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** hasta que su cara delantera (`Z = 601,0`) **haga tope limpio contra los dos topes traseros de `FP16`** abrazando sus 2 lengüetas inferiores *(sin manchar `FP16` de CA!)* y pega `FP17` con CA sobre ambos raíles y contra las paredes de la bahía. Así queda todo autocentrando al milímetro.
+1. **Instalar la bandeja de batería (`FP17`) SIN PEGAMENTO con los `4×` clips a presión (`FP22`)**:
+   - Introduce **`FP17`** inclinada por la abertura superior de la bahía (o deslizando desde delante antes de pegar `FP20`), con el **tope delantero anti-impacto mirando hacia delante** (`Z = 601,0 mm`), hasta que apoye plana sobre los **dos raíles laterales de `F02+F03` (`Y = 205,0 mm`)** cubriendo todo el ancho (`70,2 mm`).
+   - **Fijación mecánica desmontable (`4× FP22`):** encaja los **4 clips `FP22` (PETG)** pegados a las paredes laterales de `F02/F03` (2 delante y 2 detrás): su pie inferior se empotra **`1,2 mm` dentro de los 4 cajeados macizos de `FP17`** y su uña superior entra **a presión contra el raíl superior de `F03/F02`**, dejando `FP17` completamente inmovilizada sin usar una gota de CA y 100 % desmontable para mantenimiento.
    - **Túnel inferior de `5,1 mm`**: debajo de **`FP17`** queda un paso libre de `5,1 mm` de alto de lado a lado para pasar cómodamente las **2 cintas de velcro de 20 mm** por sus ranuras verticales y todos los cables del motor/ESC/GPS.
    - Añade una tira de velcro adhesivo o goma antideslizante encima para que la LiPo 4S no resbale. El **ESC de pie** (`12 × 28 mm`) encaja directamente sobre el carril izquierdo integrado de la propia bandeja (`12,4 mm` libres, con ventanas de refrigeración).
-2. **Montar la controladora en la bandeja Matek (`FP16`)**:
+2. **Montar la controladora en la bandeja Matek (`FP16`) y sujetar las antenas ELRS (`4× FP23`)**:
    - Fuera del avión, atornilla la **Matek F405-Wing V2** sobre las 4 torretas de **`FP16`** metiendo **4× tornillos M2 × 8–10 mm desde la cara inferior** (sus cabezas quedan totalmente embutidas en los avellanados cónicos).
    - Conecta servos, ESC, GPS y receptor (el receptor ELRS **GemX C3** se fija con doble cara encima de la Matek).
-   - **Anclaje sin herramientas (3 puntos):** inclina ligeramente **`FP16`** para meter primero sus **2 lengüetas traseras (`5,5 mm`) por debajo del borde delantero de `FP17`**, aprieta los dos tiradores delanteros hacia dentro, bájala hasta apoyar en el suelo de `F03` y suelta — **los dos dientes harán clic dentro de las muescas laterales de `F03` (`Y = 211,8..220,4`)**, dejándola bloqueada delante y detrás sin juego vertical. Para sacarla, pinza los dos tiradores, levanta el morro ~15° y extrae hacia arriba.
+   - **Sujeción exterior de las antenas ELRS (`4× FP23`):** saca las 2 antenas en "T" del receptor ELRS hacia el exterior (por ejemplo sobre las alas, separadas de la LiPo, carbono y DJI O4 Pro) y fija cada uno de los **4 extremos** usando los **4 clips elásticos `FP23`** (`Ø 2,2 mm` interior, base plana de `10 × 6 mm` pegada con una gotita de CA — las antenas entran y salen haciendo *clic*).
+   - **Anclaje sin herramientas de `FP16` (3 puntos):** inclina ligeramente **`FP16`** para meter primero sus **2 lengüetas traseras (`5,5 mm`) por debajo del borde delantero de `FP17`** (con escalón bajo de `2,3 mm` que hace tope con `FP17` sin rozar la Matek), aprieta los dos tiradores delanteros hacia dentro, bájala hasta apoyar en el suelo de `F03` y suelta — **los dos dientes harán clic dentro de las muescas laterales de `F03` (`Y = 211,8..220,4`)**, dejándola bloqueada delante y detrás sin juego vertical. Para sacarla, pinza los dos tiradores, levanta el morro ~15° y extrae hacia arriba.
 
 ![Detalle del enclavamiento en 3 puntos: topes delanteros de FP16 contra FP20 y doble lengüeta trasera de FP16 encajada bajo FP17](imagenes/04b_detalle_lenguetas_fp16_fp17.png)
+
+![Esquema de fijacion sin pegamento con 4x clips FP22 en FP17 y sujecion exterior de antenas ELRS con 4x clips FP23](imagenes/05b_clips_bateria_y_antena.png)
 
 ---
 

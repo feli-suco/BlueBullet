@@ -2,7 +2,7 @@
 
 # Blue Bullet v3 — Tabla de Pesos
 
-Última actualización: **26/12/2026** (Versión definitiva v3 reforzada, calculada sobre los STLs definitivos de `STL_DEFINITIVO_v3/` en OrcaSlicer `0,45 mm` modo espiral y PLA/PETG, con pesos reales medidos en báscula incorporados).
+Última actualización: **28/12/2026** (Versión definitiva v3 reforzada, con pesos reales medidos en báscula del avión completo terminado: **`917 g` sin batería / `1.100 g` AUW con LiPo 4S 1500 mAh**).
 
 > **Cómo interpretar los pesos estimados:**
 > - **LW-PLA (modo espiral `0,45 mm`, flujo `55 %`)**: peso real físico en báscula para eSUN ePLA-LW (`1,60 g/m` de trayectoria a flujo nominal, equivalente a `55 %` de filamento sin espumar a `1,21 g/cm³`).
@@ -39,12 +39,14 @@
 | **FP14** | Vainas antenas DJI 45° (IZQ + DER) | PLA | 2 | 0,48 | 0,6 | Estimado |
 | **FP15** | Pestaña delantera rejilla | PLA | 1 | 0,18 | 0,2 | Estimado |
 | **FP16** | Bandeja Matek F405-Wing V2 (tope `FP20` + clips + 2 lengüetas/tope `FP17`) | PLA | 1 | 8,25 | 9,2 | Estimado |
-| **FP17** | Bandeja batería (`121 mm`, tope directo con `FP16`) | PLA | 1 | 18,00 | 14,5 | Estimado |
+| **FP17** | Bandeja batería (`121 mm`, 4 cajeados para clips `FP22`, sin CA) | PLA | 1 | 18,37 | 14,8 | Estimado |
 | **FP18** | Soporte GPS GEP-M10-DQ (M2) | TPU | 1 | 1,60 | 2,0 | Estimado |
 | **FP19** | Camisa machihembrada `F01–F02` | PLA | 1 | 4,11 | 4,7 | Estimado |
 | **FP20** | Anillo unión morro `F03` (collar exterior + 4× M3 + ranura `FP07`) | **PETG** | 1 | 9,30 | **9,9** | **Medido** |
 | **FP21** | Anillo unión morro `F04` (brida `6 mm` + collar + 4× M3 + orejeta M2 `FP11` integrada) | **PETG** | 1 | 20,52 | **17,1** | **Medido** *(10 %, 3 par.)* |
-| | **Subtotal Auxiliares Fuselaje** | | **18** | **118,92** | **~116 g** | |
+| **FP22** | Clips sujeción bandeja batería (encaje a presión raíl superior + cajeado `FP17`) | **PETG** | 4 | 3,50 | 4,4 | Estimado *(1,1 g c/u)* |
+| **FP23** | Clips sujeción exterior antenas ELRS (`Ø 2,2 mm`, clic elástico) | **PETG** | 4 | 0,53 | 0,7 | Estimado *(0,17 g c/u)* |
+| | **Subtotal Auxiliares Fuselaje** | | **26** | **123,32** | **~121 g** | |
 
 *(Las antiguas `FP04`, `FP08`, `FP09` y `FP12` fueron sustituidas e integradas en los anillos `FP20` y `FP21`.)*
 
@@ -97,17 +99,17 @@
 
 ---
 
-## 6. Resumen Total (AUW)
+## 6. Resumen Total (AUW Real Medido)
 
-| Bloque | Peso estimado (g) |
-|---|---:|
-| Estructura impresa LW-PLA (`01A` + `02A`) | ~444 |
-| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`) | ~156 |
-| **Total estructura impresa completa** | **~600 g** |
-| Electrónica + propulsión + carbono + tornillería (sin batería) | ~278 |
-| Batería LiPo 4S 1500 mAh | 183 |
-| **Peso total listo para volar (AUW)** | **~1.061 g** *(±30 g · ~1.025 g sin DJI O4 Pro)* |
+| Bloque | Peso (g) | Dato |
+|---|---:|---|
+| Estructura impresa LW-PLA (`01A` + `02A`) | ~444 | Mayoría medido |
+| Piezas auxiliares impresas PLA / PETG / TPU (`01B` + `02B`, incl. `FP22` y `FP23`) | ~161 | Parcial medido |
+| Electrónica, propulsión, carbono, tornillería, CA y pintura (sin batería) | ~312 | Diferencia real |
+| **Avión completo terminado sin batería** | **917 g** | **Medido en báscula** |
+| Batería LiPo 4S 1500 mAh | **183 g** | **Medido en báscula** |
+| **Peso total listo para volar (AUW)** | **1.100 g** | **Medido real** |
 
 - **Incremento total de los refuerzos estructurales** (`F01`, `F03`, `F04`, `FP20/FP21`, `A01`, `A02`, `A06`, `A07`): **`~+105 g`** respecto a la v3 inicial.
-- **Carga alar estimada** (sobre `22 dm²`): **`~47–48,5 g/dm²`** (`~15,5 oz/ft²`), excelente para un ala volante FPV rápida con propulsión 4S 2207.5.
-- **Velocidades orientativas**: pérdida `~36–40 km/h`, crucero `~65–80 km/h`.
+- **Carga alar real** (sobre `22 dm²`): **`50,0 g/dm²`** (`16,4 oz/ft²`), en el punto dulce para un ala volante FPV rápida con propulsión 4S 2207.5 (empuje/peso `~1,1:1`).
+- **Velocidades orientativas**: pérdida `~38–42 km/h`, crucero `~70–85 km/h`.
